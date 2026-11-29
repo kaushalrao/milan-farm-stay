@@ -49,7 +49,7 @@ export default function CoffeeShowcaseCard() {
           <div className="flex items-start gap-3 text-dark">
             <i className="ph-fill ph-tag text-text-muted text-xl mt-0.5 shrink-0"></i>
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">From ₹200</span>
+              <span className="text-sm font-medium">From ₹150</span>
               <span className="text-[13px] text-emerald-600 dark:text-emerald-400 font-medium">250g, 500g & 1kg packs</span>
             </div>
           </div>

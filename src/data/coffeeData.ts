@@ -2,7 +2,7 @@ export interface CoffeePack {
   id: string;
   weightLabel: string;
   weightGrams: number;
-  price: number;
+  prices: Record<CoffeeTypeId, number>;
   badge?: string;
   isPopular?: boolean;
 }
@@ -79,14 +79,20 @@ export const COFFEE_PACKS: CoffeePack[] = [
     id: "250g",
     weightLabel: "250g",
     weightGrams: 250,
-    price: 200,
+    prices: {
+      arabica: 175,
+      robusta: 150,
+    },
     badge: "Trial Pack",
   },
   {
     id: "500g",
     weightLabel: "500g",
     weightGrams: 500,
-    price: 400,
+    prices: {
+      arabica: 350,
+      robusta: 300,
+    },
     badge: "Most Popular",
     isPopular: true,
   },
@@ -94,7 +100,22 @@ export const COFFEE_PACKS: CoffeePack[] = [
     id: "1kg",
     weightLabel: "1 kg",
     weightGrams: 1000,
-    price: 700,
+    prices: {
+      arabica: 700,
+      robusta: 600,
+    },
     badge: "Best Value",
   },
 ];
+
+export function getPackPrice(pack: CoffeePack, coffeeType: CoffeeTypeId): number {
+  return pack.prices[coffeeType];
+}
+
+export function getPackPriceRange(pack: CoffeePack): { min: number; max: number } {
+  const values = Object.values(pack.prices);
+  return {
+    min: Math.min(...values),
+    max: Math.max(...values),
+  };
+}

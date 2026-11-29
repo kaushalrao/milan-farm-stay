@@ -14,6 +14,8 @@ import {
   POWDER_TYPES,
   CoffeeTypeId,
   PowderTypeId,
+  getPackPrice,
+  getPackPriceRange,
 } from "@/data/coffeeData";
 
 export default function CoffeeOrderForm() {
@@ -69,8 +71,18 @@ export default function CoffeeOrderForm() {
   // Calculations
   const totalItemsCount = Object.values(quantities).reduce((acc, qty) => acc + qty, 0);
 
-  const totalAmount = COFFEE_PACKS.reduce((acc, pack) => {
-    return acc + pack.price * (quantities[pack.id] || 0);
+  const totalAmount = selectedCoffeeType
+    ? COFFEE_PACKS.reduce((acc, pack) => {
+        return acc + getPackPrice(pack, selectedCoffeeType) * (quantities[pack.id] || 0);
+      }, 0)
+    : 0;
+
+  const minTotalAmount = COFFEE_PACKS.reduce((acc, pack) => {
+    return acc + getPackPriceRange(pack).min * (quantities[pack.id] || 0);
+  }, 0);
+
+  const maxTotalAmount = COFFEE_PACKS.reduce((acc, pack) => {
+    return acc + getPackPriceRange(pack).max * (quantities[pack.id] || 0);
   }, 0);
 
   const totalWeightGrams = COFFEE_PACKS.reduce((acc, pack) => {
@@ -112,6 +124,7 @@ export default function CoffeeOrderForm() {
   };
 
   const handleConfirmOrder = () => {
+    if (!selectedCoffeeType || !selectedPowderType) return;
     setIsConfirmModalOpen(false);
 
     const coffeeOption = COFFEE_TYPES.find((c) => c.id === selectedCoffeeType);
@@ -136,7 +149,7 @@ export default function CoffeeOrderForm() {
     COFFEE_PACKS.forEach((pack) => {
       const qty = quantities[pack.id] || 0;
       if (qty > 0) {
-        const itemTotal = pack.price * qty;
+        const itemTotal = getPackPrice(pack, selectedCoffeeType) * qty;
         message += `- ${qty}x ${pack.weightLabel} — ₹${itemTotal}\n`;
       }
     });
@@ -347,9 +360,12 @@ export default function CoffeeOrderForm() {
                 <h4 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-[#FDFBF7] mb-1">
                   {t("arabicaTitle")}
                 </h4>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#4A3B2C]/[0.08] dark:bg-[#d4a373]/15 text-[11px] font-semibold text-[#4A3B2C] dark:text-[#d4a373] mb-2.5 border border-[#4A3B2C]/12 dark:border-[#d4a373]/25">
+                <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#4A3B2C]/[0.08] dark:bg-[#d4a373]/15 text-[11px] font-semibold text-[#4A3B2C] dark:text-[#d4a373] mb-2 border border-[#4A3B2C]/12 dark:border-[#d4a373]/25">
                   {t("arabicaRatio")}
                 </div>
+                <p className="text-[11px] font-bold text-[#4A3B2C] dark:text-[#d4a373] mb-2">
+                  250g ₹175 · 500g ₹350 · 1 kg ₹700
+                </p>
 
                 <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-3">
                   {t("arabicaDesc")}
@@ -401,9 +417,12 @@ export default function CoffeeOrderForm() {
                 <h4 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-[#FDFBF7] mb-1">
                   {t("robustaTitle")}
                 </h4>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/10 dark:bg-amber-500/20 text-[11px] font-semibold text-amber-800 dark:text-amber-300 mb-2.5 border border-amber-500/20 dark:border-amber-500/30">
+                <div className="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/10 dark:bg-amber-500/20 text-[11px] font-semibold text-amber-800 dark:text-amber-300 mb-2 border border-amber-500/20 dark:border-amber-500/30">
                   {t("robustaRatio")}
                 </div>
+                <p className="text-[11px] font-bold text-amber-900 dark:text-amber-300 mb-2">
+                  250g ₹150 · 500g ₹300 · 1 kg ₹600
+                </p>
 
                 <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-3">
                   {t("robustaDesc")}
@@ -599,6 +618,10 @@ export default function CoffeeOrderForm() {
             {COFFEE_PACKS.map((pack) => {
               const qty = quantities[pack.id] || 0;
               const isSelected = qty > 0;
+              const unitPrice = selectedCoffeeType
+                ? getPackPrice(pack, selectedCoffeeType)
+                : null;
+              const priceRange = getPackPriceRange(pack);
               const desc =
                 pack.id === "250g"
                   ? t("pack250gDesc")
@@ -639,7 +662,9 @@ export default function CoffeeOrderForm() {
                           {pack.weightLabel}
                         </h4>
                         <span className="text-lg sm:text-xl font-bold text-[#4A3B2C] dark:text-[#d4a373]">
-                          ₹{pack.price}
+                          {unitPrice !== null
+                            ? `₹${unitPrice}`
+                            : `₹${priceRange.min} – ₹${priceRange.max}`}
                         </span>
                       </div>
                       <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
@@ -653,7 +678,9 @@ export default function CoffeeOrderForm() {
                     <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
                       {qty > 0 ? (
                         <span className="text-[#4A3B2C] dark:text-[#d4a373] font-bold bg-[#4A3B2C]/10 dark:bg-[#d4a373]/20 px-2.5 py-1 rounded-md border border-[#4A3B2C]/15 dark:border-[#d4a373]/30">
-                          Subtotal: ₹{pack.price * qty}
+                          {unitPrice !== null
+                            ? `Subtotal: ₹${unitPrice * qty}`
+                            : `Subtotal: ₹${priceRange.min * qty} – ₹${priceRange.max * qty}`}
                         </span>
                       ) : (
                         <span className="text-stone-400 dark:text-stone-500">Tap + to add</span>
@@ -707,7 +734,9 @@ export default function CoffeeOrderForm() {
             <div className="flex items-baseline gap-1 mt-0.5">
               <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">₹</span>
               <span className="text-2xl font-bold font-serif text-[#4A3B2C] dark:text-[#d4a373]">
-                {totalAmount}
+                {totalItemsCount > 0 && !selectedCoffeeType
+                  ? `${minTotalAmount}–${maxTotalAmount}`
+                  : totalAmount}
               </span>
             </div>
           </div>
@@ -802,20 +831,22 @@ export default function CoffeeOrderForm() {
               </div>
 
               {/* Packs */}
-              {COFFEE_PACKS.map((pack) => {
-                const qty = quantities[pack.id] || 0;
-                if (qty === 0) return null;
-                return (
-                  <div key={pack.id} className="flex justify-between items-center text-sm">
-                    <span className="font-semibold text-stone-900 dark:text-white">
-                      {qty}x {pack.weightLabel}
-                    </span>
-                    <span className="font-bold text-[#4A3B2C] dark:text-[#d4a373]">
-                      ₹{pack.price * qty}
-                    </span>
-                  </div>
-                );
-              })}
+              {selectedCoffeeType &&
+                COFFEE_PACKS.map((pack) => {
+                  const qty = quantities[pack.id] || 0;
+                  if (qty === 0) return null;
+                  const unitPrice = getPackPrice(pack, selectedCoffeeType);
+                  return (
+                    <div key={pack.id} className="flex justify-between items-center text-sm">
+                      <span className="font-semibold text-stone-900 dark:text-white">
+                        {qty}x {pack.weightLabel}
+                      </span>
+                      <span className="font-bold text-[#4A3B2C] dark:text-[#d4a373]">
+                        ₹{unitPrice * qty}
+                      </span>
+                    </div>
+                  );
+                })}
 
               <div className="flex justify-between items-center pt-2.5 mt-1 border-t border-stone-200/80 dark:border-white/5 font-bold">
                 <span className="text-sm text-stone-900 dark:text-white">{t("totalAmount")}</span>
