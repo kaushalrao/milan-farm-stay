@@ -15,6 +15,7 @@ export interface MapStop {
   lng?: number;
   isFood?: boolean;
   stepNumber?: number;
+  etaWindow?: string;
 }
 
 interface MapViewLabels {
@@ -450,6 +451,11 @@ export default function MapView({
                         {stop.title}
                       </h3>
                       <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] text-text-muted font-medium mb-2.5">
+                        {stop.etaWindow && (
+                          <span className="flex items-center gap-1 font-bold text-dark dark:text-white">
+                            <i className="ph-fill ph-clock-countdown text-airbnb-coral" aria-hidden="true"></i> {stop.etaWindow}
+                          </span>
+                        )}
                         {stop.drivingTime && stop.drivingTime !== "N/A" && (
                           <span className="flex items-center gap-1 text-airbnb-coral">
                             <i className="ph-bold ph-car" aria-hidden="true"></i> {stop.drivingTime}
@@ -548,9 +554,11 @@ export default function MapView({
                       {stop.title}
                     </button>
                     <div className="text-[11px] text-text-muted truncate mt-0.5">
-                      {stop.drivingTime && stop.drivingTime !== "N/A"
-                        ? stop.drivingTime
-                        : stop.category || ""}
+                      {stop.etaWindow
+                        ? `${stop.etaWindow}${stop.drivingTime ? ` • ${stop.drivingTime}` : ""}`
+                        : stop.drivingTime && stop.drivingTime !== "N/A"
+                          ? stop.drivingTime
+                          : stop.category || ""}
                     </div>
                     <div className="relative z-10 flex items-center gap-1.5 mt-1.5">
                       {onOpenDetails && (
