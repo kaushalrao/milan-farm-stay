@@ -633,7 +633,20 @@
     "advanceBookingMsg5": "ಚಿಕ್ಕಮಗಳೂರು ಚಾರಣಗಳಿಗಾಗಿ ಅನುಮತಿಗಳು ಮತ್ತು ಸ್ಲಾಟ್‌ಗಳನ್ನು ಕರ್ನಾಟಕ ಪರಿಸರ ಪ್ರವಾಸೋದ್ಯಮ (ಅರಣ್ಯ ವಿಹಾರ) ಮೂಲಕ ಮುಂಚಿತವಾಗಿ ಕಾಯ್ದಿರಿಸಬೇಕು.",
     "bookEntrySlots": "ಪ್ರವೇಶ ಸ್ಲಾಟ್‌ಗಳನ್ನು ಕಾಯ್ದಿರಿಸಿ",
     "recommendedRestaurants": "ಶಿಫಾರಸು ಮಾಡಿದ ರೆಸ್ಟೋರೆಂಟ್‌ಗಳು",
-    "openCompleteRoute": "ಸಂಪೂರ್ಣ ದಿನದ ಮಾರ್ಗವನ್ನು ತೆರೆಯಿರಿ"
+    "openCompleteRoute": "ಸಂಪೂರ್ಣ ದಿನದ ಮಾರ್ಗವನ್ನು ತೆರೆಯಿರಿ",
+    "fullRoute": "ಪೂರ್ಣ ಮಾರ್ಗ",
+    "locateOnMap": "ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ",
+    "resetMapView": "ಮರುಹೊಂದಿಸಿ",
+    "filterAll": "ಎಲ್ಲಾ",
+    "filterSightseeing": "ಪ್ರವಾಸಿ ತಾಣಗಳು",
+    "filterFood": "ಆಹಾರ",
+    "legendStops": "ತಾಣಗಳು",
+    "legendFood": "ಆಹಾರ",
+    "legendStay": "ವಸತಿ",
+    "tipsIncluded": "ಸಲಹೆಗಳು",
+    "switchDayLabel": "ದಿನ ಬದಲಾಯಿಸಿ",
+    "expandMap": "ಪೂರ್ಣ ಪರದೆ",
+    "closeMap": "ನಕ್ಷೆ ಮುಚ್ಚಿ"
   },
   "Footer": {
     "title": "ಮಿಲನ್ ಫಾರ್ಮ್ ಸ್ಟೇಸ್",

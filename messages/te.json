@@ -633,7 +633,20 @@
     "advanceBookingMsg5": "చిక్కమగళూరు ట్రెక్‌ల కోసం అనుమతులు మరియు స్లాట్‌లను కర్ణాటక ఎకో టూరిజం (అరణ్య విహార) ద్వారా ముందుగానే బుక్ చేసుకోవాలి.",
     "bookEntrySlots": "ఎంట్రీ స్లాట్‌లను బుక్ చేయండి",
     "recommendedRestaurants": "సిఫార్సు చేయబడిన రెస్టారెంట్లు",
-    "openCompleteRoute": "పూర్తి రోజు మార్గాన్ని తెరవండి"
+    "openCompleteRoute": "పూర్తి రోజు మార్గాన్ని తెరవండి",
+    "fullRoute": "పూర్తి రూట్",
+    "locateOnMap": "మ్యాప్‌లో చూడు",
+    "resetMapView": "రీసెట్ చేయండి",
+    "filterAll": "అన్నీ",
+    "filterSightseeing": "దర్శనీయ స్థలాలు",
+    "filterFood": "భోజనం",
+    "legendStops": "స్టాప్‌లు",
+    "legendFood": "భోజనం",
+    "legendStay": "స్టే",
+    "tipsIncluded": "టిప్స్ & వివరాలు",
+    "switchDayLabel": "రోజు మార్చండి",
+    "expandMap": "ఫుల్ స్క్రీన్",
+    "closeMap": "మ్యాప్ మూసివేయండి"
   },
   "Footer": {
     "title": "మిలన్ ఫార్మ్ స్టేస్",

@@ -46,16 +46,22 @@ export default function TripCards() {
     return () => window.removeEventListener("milan:select-trip", handleCustomSelect);
   }, []);
 
-  const handleSelect = (trip: typeof tripOptions[0]) => {
-    setSelectedDays(trip.id);
-    
-    // Update URL without reloading
-    const newUrl = `${window.location.pathname}?day=${trip.id}`;
-    window.history.pushState(null, '', newUrl);
+  const handleSelectDay = (dayId: string, scrollToView = true) => {
+    setSelectedDays(dayId);
 
-    setTimeout(() => {
-      document.getElementById("itinerary-view")?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+    // Update URL without reloading
+    const newUrl = `${window.location.pathname}?day=${dayId}`;
+    window.history.pushState(null, "", newUrl);
+
+    if (scrollToView) {
+      setTimeout(() => {
+        document.getElementById("itinerary-view")?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    }
+  };
+
+  const handleSelect = (trip: typeof tripOptions[0]) => {
+    handleSelectDay(trip.id, true);
   };
 
   const getStopCount = (dayId: string) => {
@@ -95,7 +101,7 @@ export default function TripCards() {
         </div>
 
         {/* Horizontal Scroll Container */}
-        <div className="flex lg:grid lg:grid-cols-5 gap-3 md:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none pb-4 pt-4 px-4 md:px-2 lg:px-0 w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex lg:grid lg:grid-cols-5 gap-3 md:gap-4 overflow-x-auto lg:overflow-visible overscroll-x-contain snap-x snap-proximity lg:snap-none pt-5 pb-6 px-4 scroll-px-4 md:px-2 lg:px-0 lg:pt-4 lg:pb-4 w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {tripOptions.map((trip) => {
             const isSelected = selectedDays === trip.id;
             const stopCount = getStopCount(trip.id);
@@ -103,18 +109,9 @@ export default function TripCards() {
             const cleanedMetadata = (trip.metadata || "").replace(/^(Day|ದಿನ|రోజు|நாள்|ദിവസം)\s*\d+\s*[•·-]\s*/i, "");
 
             return (
-              <motion.article
+              <article
                 key={trip.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0 }
-                    : { duration: 0.5, delay: 0.1 + parseInt(trip.id) * 0.05, ease: [0.22, 1, 0.36, 1] }
-                }
-                whileHover={shouldReduceMotion ? undefined : { y: -4, scale: 1.01 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-                className={`group relative snap-center md:snap-start shrink-0 w-[232px] md:w-[272px] lg:w-auto bg-warm-white rounded-3xl cursor-pointer flex flex-col transition-all duration-300 has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-airbnb-coral has-[button:focus-visible]:outline-offset-2 ${
+                className={`group relative snap-center md:snap-start shrink-0 w-[232px] md:w-[272px] lg:w-auto bg-warm-white rounded-3xl cursor-pointer flex flex-col transition-[transform,border-color,box-shadow] duration-200 md:hover:-translate-y-1 has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-airbnb-coral has-[button:focus-visible]:outline-offset-2 ${
                   isSelected 
                     ? "border border-transparent shadow-[0_8px_30px_rgb(0,0,0,0.12)]" 
                     : "border border-border/60 hover:border-airbnb-coral/45 shadow-sm hover:shadow-md"
@@ -139,12 +136,10 @@ export default function TripCards() {
 
                 {/* Top Image Banner (Compact) */}
                 <div className="h-[90px] w-full relative overflow-hidden bg-soft-beige rounded-t-3xl">
-                  <motion.img 
+                  <img 
                     src={trip.img} 
                     alt={trip.destination} 
-                    className="w-full h-full object-cover" 
-                    whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
-                    transition={{ duration: 0.5 }}
+                    className="w-full h-full object-cover transition-transform duration-500 md:group-hover:scale-105" 
                     loading="lazy" 
                   />
                   {/* Subtle Top Indicator for Selected */}
@@ -235,7 +230,7 @@ export default function TripCards() {
                     </button>
                   </footer>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>
@@ -253,7 +248,7 @@ export default function TripCards() {
 
       {selectedDays && (
         <div id="itinerary-view" className="mt-2 pt-8 border-t border-border scroll-mt-14 relative z-10 bg-cream">
-          <ItineraryTimeline day={selectedDays} />
+          <ItineraryTimeline day={selectedDays} onSelectDay={(dayId) => handleSelectDay(dayId, false)} />
         </div>
       )}
     </section>

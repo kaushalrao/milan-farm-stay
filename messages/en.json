@@ -633,7 +633,20 @@
     "advanceBookingMsg5": "Permissions and slots for Chikmagalur treks must be booked beforehand via Karnataka Eco Tourism (Aranya Vihara).",
     "bookEntrySlots": "Book Entry Slots",
     "recommendedRestaurants": "Recommended Restaurants",
-    "openCompleteRoute": "Open Complete Day Route"
+    "openCompleteRoute": "Open Complete Day Route",
+    "fullRoute": "Full Route",
+    "locateOnMap": "Locate",
+    "resetMapView": "Reset View",
+    "filterAll": "All",
+    "filterSightseeing": "Sightseeing",
+    "filterFood": "Food",
+    "legendStops": "Stops",
+    "legendFood": "Food",
+    "legendStay": "Stay",
+    "tipsIncluded": "Tips & Info",
+    "switchDayLabel": "Switch Day",
+    "expandMap": "Full Screen",
+    "closeMap": "Close map"
   },
   "Footer": {
     "title": "Milan Farm Stays",

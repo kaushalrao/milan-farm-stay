@@ -1,13 +1,18 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import type { MapStop } from "./MapView";
 
-const MapView = dynamic(() => import("./MapView"), { 
-  ssr: false, 
-  loading: () => <div className="h-[500px] w-full bg-soft-beige rounded-2xl animate-pulse flex items-center justify-center text-text-muted font-bold text-sm">Loading Map...</div> 
+const MapView = dynamic(() => import("./MapView"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-full w-full bg-soft-beige rounded-2xl animate-pulse flex items-center justify-center text-text-muted font-bold text-sm">
+      Loading Map...
+    </div>
+  ),
 });
 
 interface TimelineStop {
@@ -25,96 +30,242 @@ interface TimelineStop {
   localTips?: string;
   nearbyCafes?: string;
   bookingLink?: string;
+  lat?: number;
+  lng?: number;
 }
 
-function CompactStopCard({ stop, index }: { stop: TimelineStop, index: number }) {
+interface RestaurantStop {
+  title: string;
+  category: string;
+  tags: string[];
+  desc: string;
+  img: string;
+  mapsUrl: string;
+  lat?: number;
+  lng?: number;
+}
+
+interface DaySummaryEntry {
+  day: string;
+  title: string;
+  text: string;
+}
+
+interface WeatherSnapshot {
+  temperature: number;
+  weathercode: number;
+  is_day: number;
+}
+
+type CategoryFilter = "all" | "sightseeing" | "food";
+
+const DAY_IDS = ["1", "2", "3", "4", "5"] as const;
+const WEATHER_API =
+  "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true";
+
+/** Build a Google Maps multi-stop directions URL for a day's itinerary stops. */
+function buildCompleteRouteUrl(stops: TimelineStop[]): string {
+  if (!stops || stops.length === 0) return "https://maps.google.com";
+
+  const cleanTitle = (title?: string) =>
+    (title || "").replace("Departure from ", "").replace("Arrival at ", "");
+
+  if (stops.length === 1) {
+    return `https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=${encodeURIComponent(
+      cleanTitle(stops[0].title)
+    )}`;
+  }
+
+  const validStops = stops.map((s) => ({ ...s, searchTitle: cleanTitle(s.title) }));
+  const lastStop = validStops[validStops.length - 1];
+
+  const waypointsList = validStops.slice(0, -1);
+  if (waypointsList.length > 0 && stops[0].category === "Starting Point") {
+    waypointsList.shift();
+  }
+
+  const waypoints = waypointsList.map((s) => s.searchTitle).join("|");
+
+  return `https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=${encodeURIComponent(
+    lastStop.searchTitle
+  )}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""}`;
+}
+
+function CompactStopCard({
+  stop,
+  index,
+  stepNumber,
+  isActive,
+  expandSignal,
+  onLocate,
+  cardRef,
+}: {
+  stop: TimelineStop;
+  index: number;
+  stepNumber: number;
+  isActive: boolean;
+  expandSignal: number;
+  onLocate: () => void;
+  cardRef: (el: HTMLDivElement | null) => void;
+}) {
   const [isExpanded, setIsExpanded] = useState(false);
   const t = useTranslations("ItineraryTimeline");
-  const stopId = stop.title ? `stop-${stop.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : `stop-${index}`;
+  const shouldReduceMotion = useReducedMotion();
+  const stopId = stop.title
+    ? `stop-${stop.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+    : `stop-${index}`;
+
+  const hasDetails = Boolean(
+    stop.bestTime ||
+      stop.entryFee ||
+      stop.parkingInfo ||
+      stop.tips ||
+      stop.localTips ||
+      stop.nearbyCafes
+  );
+
+  useEffect(() => {
+    if (expandSignal > 0 && hasDetails) {
+      setTimeout(() => setIsExpanded(true), 0);
+    }
+  }, [expandSignal, hasDetails]);
 
   return (
-    <motion.div
+    <div
+      ref={cardRef}
       id={stopId}
-      layout
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mb-6 group stop-card scroll-mt-28"
+      className="relative mb-3.5 group stop-card scroll-mt-40"
       data-stop-title={stop.title}
     >
-
-      <motion.div layout className="bg-warm-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300 border border-border/50 hover:shadow-md">
-        <motion.div layout className="relative h-[120px] sm:h-[140px] w-full overflow-hidden cursor-pointer" onClick={() => setIsExpanded(!isExpanded)}>
-          <span className="absolute top-2 left-2 bg-warm-white/95 dark:bg-[#1A1A1A]/90 dark:border dark:border-white/10 backdrop-blur-md px-2 py-0.5 rounded-md text-[10px] font-bold uppercase text-dark dark:text-white z-10 shadow-sm tracking-wider">
-            {stop.category}
-          </span>
-          <motion.img
-            whileHover={{ scale: 1.04 }}
-            transition={{ duration: 0.6 }}
-            src={stop.img}
-            alt={stop.title}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
-        </motion.div>
-
-        <div className="p-4">
-          <h4 className="font-serif text-[18px] leading-tight font-semibold text-dark mb-2">{stop.title}</h4>
-
-          <div className="flex flex-wrap gap-1.5 text-text-muted text-[11px] font-medium mb-2">
-            <span className="bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-2 py-1 rounded-md flex items-center gap-1 dark:text-gray-300"><i className="ph ph-car"></i> {stop.drivingTime}</span>
-            {stop.duration !== "N/A" && (
-              <span className="bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-2 py-1 rounded-md flex items-center gap-1 dark:text-gray-300"><i className="ph ph-clock"></i> {stop.duration}</span>
+      <div
+        className={`bg-warm-white rounded-2xl overflow-hidden shadow-sm transition-shadow duration-200 border ${
+          isActive
+            ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 shadow-md"
+            : "border-border/50 hover:shadow-md"
+        }`}
+      >
+        <div
+          className={`relative h-[104px] sm:h-[120px] w-full overflow-hidden ${
+            hasDetails ? "cursor-pointer" : ""
+          }`}
+          onClick={hasDetails ? () => setIsExpanded((prev) => !prev) : undefined}
+        >
+          {/* Number Badge + Category Pill Inside Card Top-Left */}
+          <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
+            <span className="w-6 h-6 rounded-full bg-airbnb-coral text-white text-[11px] font-bold flex items-center justify-center shadow-sm border border-white/80">
+              {stepNumber}
+            </span>
+            {stop.category && (
+              <span className="bg-warm-white/95 dark:bg-[#1A1A1A]/90 dark:border dark:border-white/10 backdrop-blur-md px-2 py-0.5 rounded-md text-[10px] font-bold uppercase text-dark dark:text-white shadow-sm tracking-wider">
+                {stop.category}
+              </span>
             )}
           </div>
 
-          <p className="text-text-muted text-[13px] leading-snug mb-3 line-clamp-2">
-            {stop.desc}
-          </p>
+          <img
+            src={stop.img}
+            alt={stop.title || ""}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover transition-transform duration-300 md:group-hover:scale-[1.03]"
+          />
+        </div>
 
-          <motion.div layout className="flex items-center justify-between mt-1">
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-[13px] font-semibold text-airbnb-coral flex items-center gap-1 py-1"
-            >
-              {isExpanded ? t("hideDetails") : t("viewDetails")}
-            </button>
-            <div className="flex items-center gap-2">
-              <motion.a
-                whileTap={{ scale: 0.95 }}
-                href={stop.mapsUrl} target="_blank" rel="noreferrer"
-                className="inline-flex items-center justify-center px-4 h-[36px] border border-border rounded-full text-[12px] font-semibold text-dark transition-colors hover:bg-soft-beige gap-1"
+        <div className="p-3.5">
+          <h4 className="font-serif text-[17px] sm:text-[18px] leading-tight font-semibold text-dark mb-1.5">
+            {stop.title}
+          </h4>
+
+          <div className="flex flex-wrap gap-1.5 text-text-muted text-[11px] font-medium mb-2">
+            {stop.drivingTime && (
+              <span className="bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-2 py-0.5 rounded-md flex items-center gap-1 dark:text-gray-300">
+                <i className="ph ph-car" aria-hidden="true"></i> {stop.drivingTime}
+              </span>
+            )}
+            {stop.duration && stop.duration !== "N/A" && (
+              <span className="bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-2 py-0.5 rounded-md flex items-center gap-1 dark:text-gray-300">
+                <i className="ph ph-clock" aria-hidden="true"></i> {stop.duration}
+              </span>
+            )}
+          </div>
+
+          {stop.desc && (
+            <p className="text-text-muted text-[12.5px] sm:text-[13px] leading-snug mb-2.5 line-clamp-2">
+              {stop.desc}
+            </p>
+          )}
+
+          {/* Clean Single-Line Action Bar */}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            {hasDetails ? (
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                aria-expanded={isExpanded}
+                className="text-[12px] sm:text-[13px] font-semibold text-airbnb-coral flex items-center gap-1 py-1.5 pr-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 rounded-md whitespace-nowrap"
               >
-                <i className="ph-bold ph-map-pin text-[14px]"></i> {t("maps")}
-              </motion.a>
+                {isExpanded ? t("hideDetails") : t("viewDetails")}
+              </button>
+            ) : (
+              <span />
+            )}
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {typeof stop.lat === "number" && typeof stop.lng === "number" && (
+                <button
+                  type="button"
+                  onClick={onLocate}
+                  className={`inline-flex items-center justify-center px-3 min-h-[34px] border rounded-full text-[11.5px] font-semibold transition-colors gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                    isActive
+                      ? "border-airbnb-coral bg-airbnb-coral/10 text-airbnb-coral"
+                      : "border-border text-dark hover:bg-soft-beige"
+                  }`}
+                >
+                  <i className="ph-bold ph-crosshair text-[13px]" aria-hidden="true"></i>
+                  <span>{t("locateOnMap")}</span>
+                </button>
+              )}
+
+              {stop.mapsUrl && (
+                <motion.a
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                  href={stop.mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center px-3 min-h-[34px] border border-border rounded-full text-[11.5px] font-semibold text-dark transition-colors hover:bg-soft-beige gap-1 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                >
+                  <i className="ph-bold ph-map-pin text-[13px]" aria-hidden="true"></i> {t("maps")}
+                </motion.a>
+              )}
+
               {stop.bookingLink && (
                 <motion.a
-                  whileTap={{ scale: 0.95 }}
-                  href={stop.bookingLink} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center justify-center px-4 h-[36px] bg-airbnb-coral text-white rounded-full text-[12px] font-semibold transition-colors hover:bg-rose-600 gap-1"
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                  href={stop.bookingLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center px-3 min-h-[34px] bg-airbnb-coral text-white rounded-full text-[11.5px] font-semibold transition-colors hover:bg-rose-600 gap-1 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
-                  <i className="ph-bold ph-ticket text-[14px]"></i> {t("bookEntry")}
+                  <i className="ph-bold ph-ticket text-[13px]" aria-hidden="true"></i> {t("bookEntry")}
                 </motion.a>
               )}
             </div>
-          </motion.div>
+          </div>
 
           {/* Expandable Section */}
-          <AnimatePresence>
-            {isExpanded && (
+          <AnimatePresence initial={false}>
+            {isExpanded && hasDetails && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="overflow-hidden mt-3 pt-3 border-t border-border"
+                exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: "easeOut" }}
+                className="overflow-hidden"
               >
-                <div className="grid grid-cols-1 gap-2">
+                <div className="mt-3 pt-3 border-t border-border grid grid-cols-1 gap-2">
                   {stop.bestTime && (
                     <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-clock text-airbnb-coral text-[14px] mt-0.5"></i>
+                      <i className="ph-fill ph-clock text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
                       <div>
                         <h5 className="font-semibold text-dark text-[11px]">{t("bestTime")}</h5>
                         <p className="text-[11px] text-text-muted">{stop.bestTime}</p>
@@ -123,7 +274,7 @@ function CompactStopCard({ stop, index }: { stop: TimelineStop, index: number })
                   )}
                   {stop.entryFee && (
                     <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-ticket text-airbnb-coral text-[14px] mt-0.5"></i>
+                      <i className="ph-fill ph-ticket text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
                       <div>
                         <h5 className="font-semibold text-dark text-[11px]">{t("entryFee")}</h5>
                         <p className="text-[11px] text-text-muted">{stop.entryFee}</p>
@@ -132,7 +283,7 @@ function CompactStopCard({ stop, index }: { stop: TimelineStop, index: number })
                   )}
                   {stop.parkingInfo && (
                     <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-car-profile text-airbnb-coral text-[14px] mt-0.5"></i>
+                      <i className="ph-fill ph-car-profile text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
                       <div>
                         <h5 className="font-semibold text-dark text-[11px]">{t("parking")}</h5>
                         <p className="text-[11px] text-text-muted">{stop.parkingInfo}</p>
@@ -141,7 +292,7 @@ function CompactStopCard({ stop, index }: { stop: TimelineStop, index: number })
                   )}
                   {stop.tips && (
                     <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-camera text-airbnb-coral text-[14px] mt-0.5"></i>
+                      <i className="ph-fill ph-camera text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
                       <div>
                         <h5 className="font-semibold text-dark text-[11px]">{t("photoTip")}</h5>
                         <p className="text-[11px] text-text-muted">{stop.tips}</p>
@@ -150,7 +301,7 @@ function CompactStopCard({ stop, index }: { stop: TimelineStop, index: number })
                   )}
                   {stop.localTips && (
                     <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-info text-airbnb-coral text-[14px] mt-0.5"></i>
+                      <i className="ph-fill ph-info text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
                       <div>
                         <h5 className="font-semibold text-dark text-[11px]">{t("localTip")}</h5>
                         <p className="text-[11px] text-text-muted">{stop.localTips}</p>
@@ -159,7 +310,7 @@ function CompactStopCard({ stop, index }: { stop: TimelineStop, index: number })
                   )}
                   {stop.nearbyCafes && (
                     <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-coffee text-airbnb-coral text-[14px] mt-0.5"></i>
+                      <i className="ph-fill ph-coffee text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
                       <div>
                         <h5 className="font-semibold text-dark text-[11px]">{t("nearbyFood")}</h5>
                         <p className="text-[11px] text-text-muted">{stop.nearbyCafes}</p>
@@ -171,27 +322,35 @@ function CompactStopCard({ stop, index }: { stop: TimelineStop, index: number })
             )}
           </AnimatePresence>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
-const WEATHER_API = "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true";
-
-function DaySummaryCard({ dayNum, numDays, viewMode, setViewMode }: { dayNum: number, numDays: number, viewMode: "list" | "map", setViewMode: (mode: "list" | "map") => void }) {
+function DaySummaryCard({
+  dayNum,
+  onSelectDay,
+  onOpenMapModal,
+  completeRouteUrl,
+}: {
+  dayNum: number;
+  onSelectDay?: (day: string) => void;
+  onOpenMapModal: () => void;
+  completeRouteUrl: string;
+}) {
   const data = useTranslations("Data");
-  const daySummaries = data.raw("daySummaries");
-  const summary = daySummaries[dayNum];
+  const daySummaries = data.raw("daySummaries") as Record<string, DaySummaryEntry>;
+  const summary = daySummaries[String(dayNum)] || daySummaries["1"];
   const [copied, setCopied] = useState(false);
-  const [weather, setWeather] = useState<any>(null);
+  const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const t = useTranslations("ItineraryTimeline");
 
   useEffect(() => {
     fetch(WEATHER_API)
-      .then(res => res.json())
-      .then(data => {
-        if (data.current_weather) {
-          setWeather(data.current_weather);
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.current_weather) {
+          setWeather(json.current_weather);
         }
       })
       .catch(() => {});
@@ -214,7 +373,7 @@ function DaySummaryCard({ dayNum, numDays, viewMode, setViewMode }: { dayNum: nu
         await navigator.share({
           title: `Day ${dayNum}: ${summary.title} - Milan Farm Stays`,
           text: `Check out Day ${dayNum} of the Milan Farm Stays itinerary!`,
-          url: url,
+          url,
         });
       } catch (err) {
         console.log("Error sharing", err);
@@ -227,61 +386,100 @@ function DaySummaryCard({ dayNum, numDays, viewMode, setViewMode }: { dayNum: nu
   };
 
   return (
-    <div className="sticky top-[70px] md:top-[80px] z-30 mb-6 mx-auto max-w-xl shadow-[0_4px_20px_-10px_rgba(0,0,0,0.1)] rounded-2xl">
-      <div className="bg-warm-white/95 backdrop-blur-md border border-border/50 rounded-2xl p-3 flex flex-col gap-3">
-        
-        {/* Top Row: Title & Actions */}
-        <div className="flex items-center justify-between gap-3">
+    <div className="sticky top-[62px] md:top-[68px] z-30 mb-4 mx-auto max-w-xl lg:max-w-7xl shadow-[0_4px_20px_-10px_rgba(0,0,0,0.12)] rounded-2xl">
+      <div className="bg-warm-white/95 backdrop-blur-md border border-border/50 rounded-2xl p-3 flex flex-col gap-2">
+        {/* Row 1: Day Title + Weather / Full Route (Desktop) / Share */}
+        <div className="flex items-center justify-between gap-2">
           <div className="flex-1 min-w-0 text-left">
-            <h3 className="font-serif text-[15px] md:text-[17px] text-dark leading-tight flex items-center gap-1.5 flex-wrap mb-0.5">
-              <span className="font-bold">{summary.day}</span>
-              <span className="text-text-muted/40 text-[10px] leading-none mt-0.5">•</span>
-              <span className="font-medium text-dark/90 line-clamp-1">{summary.title}</span>
+            <h3 className="font-serif text-[14px] sm:text-[16px] md:text-[18px] text-dark leading-tight flex items-center gap-1.5 flex-nowrap min-w-0 mb-0.5">
+              <span className="font-bold shrink-0">{summary.day}</span>
+              <span className="text-text-muted/40 text-[10px] leading-none shrink-0" aria-hidden="true">•</span>
+              <span className="font-medium text-dark/90 truncate min-w-0">{summary.title}</span>
             </h3>
             <div className="text-[10.5px] md:text-[12px] font-medium text-text-muted line-clamp-1">
               {summary.text}
             </div>
           </div>
-    
+
           <div className="flex items-center gap-1.5 shrink-0">
             {weather && (
-              <div className="flex items-center gap-1 bg-soft-beige dark:bg-white/5 px-2 py-1.5 rounded-xl text-[10.5px] font-bold text-dark dark:text-white border border-border/50 dark:border-white/10" title="Chikmagalur Current Weather">
-                <i className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-airbnb-coral text-[12px]`}></i>
+              <div
+                className="flex items-center gap-1 bg-soft-beige dark:bg-white/5 px-2 py-1.5 rounded-xl text-[10.5px] font-bold text-dark dark:text-white border border-border/50 dark:border-white/10"
+                title="Chikmagalur Current Weather"
+              >
+                <i
+                  className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-airbnb-coral text-[12px]`}
+                  aria-hidden="true"
+                ></i>
                 <span>{Math.round(weather.temperature)}°C</span>
               </div>
             )}
+
+            <a
+              href={completeRouteUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-airbnb-coral hover:bg-rose-600 text-white text-[11px] font-bold transition-colors shadow-2xs"
+            >
+              <i className="ph-fill ph-map-trifold text-[13px]" aria-hidden="true"></i>
+              <span>{t("fullRoute")}</span>
+            </a>
+
             <motion.button
+              type="button"
               whileTap={{ scale: 0.9 }}
               onClick={handleShare}
-              className="w-8 h-8 flex items-center justify-center bg-cream dark:bg-[#1A1A1A] rounded-full text-dark dark:text-white hover:bg-soft-beige dark:hover:bg-white/10 transition-colors border border-border/50 dark:border-white/10"
+              aria-label="Share this Day"
+              className="w-8 h-8 flex items-center justify-center bg-cream dark:bg-[#1A1A1A] rounded-full text-dark dark:text-white hover:bg-soft-beige dark:hover:bg-white/10 transition-colors border border-border/50 dark:border-white/10 cursor-pointer"
               title="Share this Day"
             >
-              <i className={`ph-bold ${copied ? 'ph-check text-green-600' : 'ph-share-network'} text-[15px]`}></i>
+              <i
+                className={`ph-bold ${copied ? "ph-check text-green-600" : "ph-share-network"} text-[15px]`}
+                aria-hidden="true"
+              ></i>
             </motion.button>
           </div>
         </div>
 
-        {/* Bottom Row: View Toggle (Segmented Control) */}
-        <div className="bg-cream/80 p-1 rounded-[10px] flex w-full relative lg:hidden">
-          {/* Animated Background Slider */}
-          <motion.div 
-            layout
-            className="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-warm-white rounded-lg shadow-[0_2px_8px_-2px_rgba(0,0,0,0.15)] border border-border/50 z-0"
-            animate={{ left: viewMode === "list" ? "4px" : "calc(50%)" }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          />
-          
-          <button 
-            onClick={() => setViewMode("list")}
-            className={`flex-1 py-1.5 text-[12px] font-bold transition-colors z-10 rounded-lg ${viewMode === "list" ? "text-dark" : "text-text-muted hover:text-dark"}`}
+        {/* Row 2: Compact Day Pills + Mobile Full-Screen Map Trigger */}
+        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/40 dark:border-white/5">
+          {onSelectDay ? (
+            <nav
+              aria-label={t("switchDayLabel")}
+              className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto py-0.5 px-0.5 pr-4 [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] md:[mask-image:none] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            >
+              {DAY_IDS.map((id) => {
+                const isCurrent = String(dayNum) === id;
+                const label = daySummaries[id]?.day || `Day ${id}`;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onSelectDay(id)}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                      isCurrent
+                        ? "bg-airbnb-coral text-white shadow-2xs"
+                        : "bg-cream dark:bg-white/5 text-text-muted hover:text-dark border border-border/60 dark:border-white/10"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <span />
+          )}
+
+          {/* Mobile Map Modal Trigger (replaces bulky segmented bar) */}
+          <button
+            type="button"
+            onClick={onOpenMapModal}
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-airbnb-coral hover:bg-rose-600 text-white text-[11.5px] font-bold shadow-xs shrink-0 cursor-pointer transition-colors"
           >
-            <i className="ph-bold ph-list-bullets mr-1 text-[14px] align-middle"></i> {t("listView")}
-          </button>
-          <button 
-            onClick={() => setViewMode("map")}
-            className={`flex-1 py-1.5 text-[12px] font-bold transition-colors z-10 rounded-lg ${viewMode === "map" ? "text-dark" : "text-text-muted hover:text-dark"}`}
-          >
-            <i className="ph-bold ph-map-trifold mr-1 text-[14px] align-middle"></i> {t("mapView")}
+            <i className="ph-bold ph-map-trifold text-[13px]" aria-hidden="true"></i>
+            <span>{t("mapView")}</span>
           </button>
         </div>
       </div>
@@ -289,29 +487,79 @@ function DaySummaryCard({ dayNum, numDays, viewMode, setViewMode }: { dayNum: nu
   );
 }
 
-function RestaurantCard({ stop }: { stop: any }) {
+function RestaurantCard({
+  stop,
+  isActive,
+  onLocate,
+  cardRef,
+}: {
+  stop: RestaurantStop;
+  isActive: boolean;
+  onLocate: () => void;
+  cardRef: (el: HTMLDivElement | null) => void;
+}) {
   const t = useTranslations("ItineraryTimeline");
   return (
-    <div className="bg-warm-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300 border border-border/50 hover:shadow-md mb-4 flex">
-      <div className="w-[100px] h-[100px] shrink-0 p-2">
-        <img src={stop.img} alt={stop.title} loading="lazy" decoding="async" className="w-full h-full object-cover rounded-xl" />
+    <div
+      ref={cardRef}
+      className={`bg-warm-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300 border mb-3.5 flex scroll-mt-40 ${
+        isActive
+          ? "border-emerald-500 ring-2 ring-emerald-500/25 shadow-md"
+          : "border-border/50 hover:shadow-md"
+      }`}
+    >
+      <div className="w-[96px] h-[96px] sm:w-[104px] sm:h-[104px] shrink-0 p-2">
+        <img
+          src={stop.img}
+          alt={stop.title}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover rounded-xl"
+        />
       </div>
-      <div className="p-3 flex-1 flex flex-col justify-between">
+      <div className="p-3 flex-1 flex flex-col justify-between min-w-0">
         <div>
-          <div className="flex items-start justify-between mb-1">
-            <h4 className="font-serif text-[15px] font-bold text-dark">{stop.title}</h4>
-            <span className="bg-soft-beige text-dark px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ml-2">{stop.category}</span>
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <h4 className="font-serif text-[15px] font-bold text-dark truncate">{stop.title}</h4>
+            <span className="bg-soft-beige text-dark px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0">
+              {stop.category}
+            </span>
           </div>
-          <div className="flex flex-wrap gap-1 mb-2">
+          <div className="flex flex-wrap gap-1 mb-1.5">
             {stop.tags.map((tag: string, i: number) => (
-              <span key={i} className="text-[10px] text-text-muted dark:text-gray-300 bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-1.5 py-0.5 rounded-md">{tag}</span>
+              <span
+                key={i}
+                className="text-[10px] text-text-muted dark:text-gray-300 bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-1.5 py-0.5 rounded-md"
+              >
+                {tag}
+              </span>
             ))}
           </div>
           <p className="text-[11px] text-text-muted leading-tight line-clamp-1">{stop.desc}</p>
         </div>
-        <div className="flex justify-end mt-1">
-          <a href={stop.mapsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center px-3 py-1 bg-cream text-dark hover:bg-soft-beige rounded-full text-[10px] font-bold gap-1 transition-colors">
-            📍 {t("maps")}
+        <div className="flex justify-end items-center gap-1.5 mt-2">
+          {typeof stop.lat === "number" && typeof stop.lng === "number" && (
+            <button
+              type="button"
+              onClick={onLocate}
+              className={`inline-flex items-center justify-center px-2.5 min-h-[28px] rounded-full text-[10.5px] font-bold gap-1 border transition-colors cursor-pointer ${
+                isActive
+                  ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                  : "border-border text-dark hover:bg-soft-beige"
+              }`}
+            >
+              <i className="ph-bold ph-crosshair text-[11px]" aria-hidden="true"></i>
+              <span>{t("locateOnMap")}</span>
+            </button>
+          )}
+          <a
+            href={stop.mapsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center px-3 min-h-[28px] bg-cream text-dark hover:bg-soft-beige rounded-full text-[10.5px] font-bold gap-1 transition-colors border border-border/50"
+          >
+            <i className="ph-bold ph-map-pin text-[11px]" aria-hidden="true"></i>
+            <span>{t("maps")}</span>
           </a>
         </div>
       </div>
@@ -319,78 +567,203 @@ function RestaurantCard({ stop }: { stop: any }) {
   );
 }
 
-export default function ItineraryTimeline({ day }: { day: string }) {
-  const activeTab = parseInt(day) || 1;
-  const [viewMode, setViewMode] = useState<"list" | "map">("list");
+export default function ItineraryTimeline({
+  day,
+  onSelectDay,
+}: {
+  day: string;
+  onSelectDay?: (day: string) => void;
+}) {
+  const activeTab = parseInt(day, 10) || 1;
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
+  const [activeMapIndex, setActiveMapIndex] = useState<number | null>(null);
+  const [focusTrigger, setFocusTrigger] = useState(0);
+  const [expandSignals, setExpandSignals] = useState<Record<number, number>>({});
+
   const timelineRef = useRef<HTMLDivElement>(null);
+  const mapDialogRef = useRef<HTMLDialogElement>(null);
+  const stopCardRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const prevActiveTabRef = useRef<number>(activeTab);
+
   const data = useTranslations("Data");
   const t = useTranslations("ItineraryTimeline");
+  const shouldReduceMotion = useReducedMotion();
 
-  // Setup Intersection Observer for scroll reveal triggers
+  const daySummaries = data.raw("daySummaries") as Record<string, DaySummaryEntry>;
+  const activeSummary = daySummaries[String(activeTab)] || daySummaries["1"];
+
+  const currentStops = useMemo(() => {
+    if (activeTab === 1) return (data.raw("roadTripStops") as TimelineStop[]) || [];
+    if (activeTab === 2) return (data.raw("day2Stops") as TimelineStop[]) || [];
+    if (activeTab === 3) return (data.raw("day3Stops") as TimelineStop[]) || [];
+    if (activeTab === 4) return (data.raw("day4Stops") as TimelineStop[]) || [];
+    if (activeTab === 5) return (data.raw("day5Stops") as TimelineStop[]) || [];
+    return [];
+  }, [activeTab, data]);
+
+  const restaurants = useMemo(() => {
+    if (activeTab === 1) return (data.raw("day1Restaurants") as RestaurantStop[]) || [];
+    if (activeTab === 2) return (data.raw("day2Restaurants") as RestaurantStop[]) || [];
+    return [];
+  }, [activeTab, data]);
+
+  const hasRestaurants = restaurants.length > 0;
+  const effectiveFilter: CategoryFilter = hasRestaurants ? categoryFilter : "all";
+
+  // Reset per-day selection & filter cleanly when active day changes
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Trigger animation or tracking if needed
-          }
-        });
-      },
-      { rootMargin: "-20% 0px -60% 0px", threshold: 0.1 }
-    );
-
-    const stopCards = document.querySelectorAll(".stop-card");
-    stopCards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, [activeTab]);
-
-  // Prevent layout shift when switching views
-  useEffect(() => {
-    if (timelineRef.current) {
-      const rect = timelineRef.current.getBoundingClientRect();
-      if (rect.top < 80) {
-        const offset = window.scrollY + rect.top - 100;
-        window.scrollTo({ top: offset, behavior: "smooth" });
+    if (prevActiveTabRef.current !== activeTab) {
+      prevActiveTabRef.current = activeTab;
+      setTimeout(() => {
+        setCategoryFilter("all");
+        setActiveMapIndex(null);
+      }, 0);
+      if (timelineRef.current) {
+        const rect = timelineRef.current.getBoundingClientRect();
+        if (rect.top < 80) {
+          const offset = window.scrollY + rect.top - 96;
+          window.scrollTo({ top: offset, behavior: "smooth" });
+        }
       }
     }
-  }, [viewMode, activeTab]);
+  }, [activeTab]);
 
-  const getStopsForDay = (day: number) => {
-    if (day === 1) return data.raw("roadTripStops");
-    if (day === 2) return data.raw("day2Stops");
-    if (day === 3) return data.raw("day3Stops");
-    if (day === 4) return data.raw("day4Stops");
-    if (day === 5) return data.raw("day5Stops");
-    return [];
+  const openMapModal = () => {
+    setIsMapModalOpen(true);
+    const dialog = mapDialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
   };
 
-  const currentStops = getStopsForDay(activeTab);
-  const day1Restaurants = data.raw("day1Restaurants");
-  const day2Restaurants = data.raw("day2Restaurants");
+  const closeMapModal = () => {
+    const dialog = mapDialogRef.current;
+    if (dialog && dialog.open) {
+      dialog.close();
+    }
+    setIsMapModalOpen(false);
+  };
+
+  // Build unified stop list passed to MapView so marker indices match List View indices
+  const mapStops: MapStop[] = useMemo(() => {
+    const sightseeingEntries: MapStop[] =
+      effectiveFilter === "food"
+        ? []
+        : currentStops.map((stop, idx) => ({
+            title: stop.title,
+            category: stop.category,
+            img: stop.img,
+            drivingTime: stop.drivingTime,
+            duration: stop.duration,
+            mapsUrl: stop.mapsUrl,
+            lat: stop.lat,
+            lng: stop.lng,
+            isFood: false,
+            stepNumber: idx + 1,
+          }));
+
+    const foodEntries: MapStop[] =
+      effectiveFilter === "sightseeing"
+        ? []
+        : restaurants.map((rest) => ({
+            title: rest.title,
+            category: rest.category,
+            img: rest.img,
+            mapsUrl: rest.mapsUrl,
+            lat: rest.lat,
+            lng: rest.lng,
+            isFood: true,
+          }));
+
+    return [...sightseeingEntries, ...foodEntries];
+  }, [currentStops, restaurants, effectiveFilter]);
+
+  const completeRouteUrl = useMemo(() => buildCompleteRouteUrl(currentStops), [currentStops]);
+
+  const handleLocateStop = (mapIndex: number) => {
+    setActiveMapIndex(mapIndex);
+    setFocusTrigger((prev) => prev + 1);
+    // On mobile (< lg), open the full-screen map modal focused on this stop
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      openMapModal();
+    }
+  };
+
+  const handleSelectStopFromMap = (mapIndex: number) => {
+    setActiveMapIndex(mapIndex);
+    // On desktop inline map, scroll the matching card into view alongside the sticky map
+    if (!isMapModalOpen && typeof window !== "undefined" && window.innerWidth >= 1024) {
+      stopCardRefs.current[mapIndex]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
+  const handleOpenDetailsFromMap = (mapIndex: number) => {
+    setActiveMapIndex(mapIndex);
+    setExpandSignals((prev) => ({ ...prev, [mapIndex]: (prev[mapIndex] || 0) + 1 }));
+    closeMapModal();
+    setTimeout(() => {
+      stopCardRefs.current[mapIndex]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 100);
+  };
+
+  const sightseeingCountInMap = effectiveFilter === "food" ? 0 : currentStops.length;
+  const showSightseeingList = effectiveFilter !== "food";
+  const showFoodList = hasRestaurants && effectiveFilter !== "sightseeing";
+
+  const filterOptions: { id: CategoryFilter; label: string }[] = [
+    { id: "all", label: t("filterAll") },
+    { id: "sightseeing", label: t("filterSightseeing") },
+    { id: "food", label: t("filterFood") },
+  ];
+
+  const mapLabels = {
+    stops: t("legendStops"),
+    food: t("legendFood"),
+    stay: t("legendStay"),
+    resetView: t("resetMapView"),
+    details: t("viewDetails").replace(/^[▼▲]\s*/, ""),
+    openInMaps: t("maps"),
+    expandMap: t("expandMap"),
+  };
 
   return (
-    <div className="relative pb-8 px-4 max-w-xl lg:max-w-7xl mx-auto" ref={timelineRef}>
-
-      <DaySummaryCard dayNum={activeTab} numDays={4} viewMode={viewMode} setViewMode={setViewMode} />
+    <div className="relative pb-8 px-4 max-w-xl lg:max-w-7xl mx-auto overflow-x-clip" ref={timelineRef}>
+      <DaySummaryCard
+        dayNum={activeTab}
+        onSelectDay={onSelectDay}
+        onOpenMapModal={() => {
+          if (activeMapIndex == null && mapStops.length > 0) {
+            setActiveMapIndex(0);
+          }
+          openMapModal();
+        }}
+        completeRouteUrl={completeRouteUrl}
+      />
 
       {/* Timeline Container with Day Switching Animation */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={`${activeTab}-${viewMode}`}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 20 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          key={activeTab}
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
           className="relative flex flex-col gap-2"
         >
           {activeTab === 2 && (
-            <div key="warning-2" className="bg-orange-50/80 dark:bg-orange-500/10 backdrop-blur-sm border border-orange-200/60 dark:border-orange-500/20 rounded-2xl p-4 mb-4 flex flex-col gap-3 shadow-sm">
+            <div
+              key="warning-2"
+              className="bg-orange-50/80 dark:bg-orange-500/10 backdrop-blur-sm border border-orange-200/60 dark:border-orange-500/20 rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+            >
               <div className="flex items-start gap-3">
                 <div className="bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-                  <i className="ph-fill ph-warning-circle text-lg"></i>
+                  <i className="ph-fill ph-warning-circle text-lg" aria-hidden="true"></i>
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-bold text-orange-900 dark:text-orange-400 mb-0.5">{t("advanceBookingRequired")}</h4>
+                  <h4 className="text-[13px] font-bold text-orange-900 dark:text-orange-400 mb-0.5">
+                    {t("advanceBookingRequired")}
+                  </h4>
                   <p className="text-[11px] text-orange-800/80 dark:text-orange-300/80 leading-snug">
                     {t("advanceBookingMsg2")}
                   </p>
@@ -400,7 +773,7 @@ export default function ItineraryTimeline({ day }: { day: string }) {
                 href="https://pgbiz.omniware.in/chikkamagalurutourism"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 text-center bg-orange-500 hover:bg-orange-600 text-white text-[12px] font-bold py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                className="text-center bg-orange-500 hover:bg-orange-600 text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0"
               >
                 {t("bookEntrySlots")}
               </a>
@@ -408,13 +781,18 @@ export default function ItineraryTimeline({ day }: { day: string }) {
           )}
 
           {activeTab === 5 && (
-            <div key="warning-5" className="bg-orange-50/80 dark:bg-orange-500/10 backdrop-blur-sm border border-orange-200/60 dark:border-orange-500/20 rounded-2xl p-4 mb-4 flex flex-col gap-3 shadow-sm">
+            <div
+              key="warning-5"
+              className="bg-orange-50/80 dark:bg-orange-500/10 backdrop-blur-sm border border-orange-200/60 dark:border-orange-500/20 rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+            >
               <div className="flex items-start gap-3">
                 <div className="bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-                  <i className="ph-fill ph-warning-circle text-lg"></i>
+                  <i className="ph-fill ph-warning-circle text-lg" aria-hidden="true"></i>
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-bold text-orange-900 dark:text-orange-400 mb-0.5">{t("advanceBookingRequired")}</h4>
+                  <h4 className="text-[13px] font-bold text-orange-900 dark:text-orange-400 mb-0.5">
+                    {t("advanceBookingRequired")}
+                  </h4>
                   <p className="text-[11px] text-orange-800/80 dark:text-orange-300/80 leading-snug">
                     {t("advanceBookingMsg5")}
                   </p>
@@ -424,97 +802,219 @@ export default function ItineraryTimeline({ day }: { day: string }) {
                 href="https://aranyavihaara.karnataka.gov.in/"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 text-center bg-orange-500 hover:bg-orange-600 text-white text-[12px] font-bold py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                className="text-center bg-orange-500 hover:bg-orange-600 text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0"
               >
                 {t("bookEntrySlots")}
               </a>
             </div>
           )}
 
+          {/* Category Filter Chips (Outside sticky header to keep mobile sticky card uncluttered) */}
+          {hasRestaurants && (
+            <div className="flex items-center gap-1.5 mb-2" role="group" aria-label={t("filterAll")}>
+              {filterOptions.map((opt) => {
+                const active = effectiveFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setCategoryFilter(opt.id);
+                      setActiveMapIndex(null);
+                    }}
+                    aria-pressed={active}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                      active
+                        ? "bg-dark text-warm-white shadow-2xs"
+                        : "bg-warm-white dark:bg-white/5 text-text-muted hover:text-dark border border-border/60 dark:border-white/10"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Desktop & Mobile Layout wrapper */}
-          <div className="lg:grid lg:grid-cols-[1fr_450px] xl:grid-cols-[1fr_550px] lg:gap-8 lg:items-start">
-            
+          <div className="lg:grid lg:grid-cols-[1fr_460px] xl:grid-cols-[1fr_560px] lg:gap-8 lg:items-start">
             {/* List View */}
-            <div className={`${viewMode === "map" ? 'hidden lg:flex' : 'flex'} flex-col gap-2 w-full`}>
-              {currentStops.map((stop: any, idx: number) => (
-                <CompactStopCard key={stop.title || idx} stop={stop} index={idx} />
-              ))}
+            <div className="flex flex-col w-full">
+              {showSightseeingList &&
+                currentStops.map((stop, idx) => (
+                  <CompactStopCard
+                    key={stop.title || idx}
+                    stop={stop}
+                    index={idx}
+                    stepNumber={idx + 1}
+                    isActive={activeMapIndex === idx}
+                    expandSignal={expandSignals[idx] || 0}
+                    onLocate={() => handleLocateStop(idx)}
+                    cardRef={(el) => {
+                      stopCardRefs.current[idx] = el;
+                    }}
+                  />
+                ))}
 
-              {activeTab === 1 && day1Restaurants && (
-                <div key="restaurants-1" className="mt-4 pt-6 border-t border-border">
-                  <h3 className="font-serif text-xl font-bold text-dark mb-4 text-center flex items-center justify-center gap-2">
-                    <i className="ph-fill ph-fork-knife text-airbnb-coral"></i> {t("recommendedRestaurants")}
+              {showFoodList && (
+                <div
+                  key={`restaurants-${activeTab}`}
+                  className={showSightseeingList ? "mt-3 pt-5 border-t border-border" : ""}
+                >
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-dark mb-3.5 text-center flex items-center justify-center gap-2">
+                    <i className="ph-fill ph-fork-knife text-airbnb-coral" aria-hidden="true"></i>
+                    <span>{t("recommendedRestaurants")}</span>
                   </h3>
-                  {day1Restaurants.map((rest: any, idx: number) => (
-                    <RestaurantCard key={rest.title || idx} stop={rest} />
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 2 && day2Restaurants && (
-                <div key="restaurants-2" className="mt-4 pt-6 border-t border-border">
-                  <h3 className="font-serif text-xl font-bold text-dark mb-4 text-center flex items-center justify-center gap-2">
-                    <i className="ph-fill ph-fork-knife text-airbnb-coral"></i> {t("recommendedRestaurants")}
-                  </h3>
-                  {day2Restaurants.map((rest: any, idx: number) => (
-                    <RestaurantCard key={rest.title || idx} stop={rest} />
-                  ))}
+                  {restaurants.map((rest, idx) => {
+                    const mapIdx = sightseeingCountInMap + idx;
+                    return (
+                      <RestaurantCard
+                        key={rest.title || idx}
+                        stop={rest}
+                        isActive={activeMapIndex === mapIdx}
+                        onLocate={() => handleLocateStop(mapIdx)}
+                        cardRef={(el) => {
+                          stopCardRefs.current[mapIdx] = el;
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            {/* Map View */}
-            <div className={`${viewMode === "list" ? 'hidden lg:block' : 'block'} w-full lg:sticky lg:top-[160px] lg:h-[calc(100vh-200px)] rounded-[24px] overflow-hidden shadow-sm border border-border/50`}>
-              {(() => {
-                let mapStops: any[] = [...currentStops];
-                if (activeTab === 1 && typeof day1Restaurants !== 'undefined') {
-                  mapStops = [...mapStops, ...day1Restaurants];
-                } else if (activeTab === 2 && typeof day2Restaurants !== 'undefined') {
-                  mapStops = [...mapStops, ...day2Restaurants];
-                }
-                return <MapView stops={mapStops} />;
-              })()}
+            {/* Desktop Sticky Inline Map View (Hidden on mobile; mobile opens Full-Screen Modal) */}
+            <div className="hidden lg:block w-full lg:sticky lg:top-[184px] lg:h-[calc(100vh-212px)] rounded-[24px] overflow-hidden shadow-sm border border-border/50">
+              <MapView
+                stops={mapStops}
+                mode="inline"
+                activeStopIndex={activeMapIndex}
+                focusTrigger={focusTrigger}
+                onSelectStop={handleSelectStopFromMap}
+                onOpenDetails={handleOpenDetailsFromMap}
+                onExpandFullScreen={() => {
+                  if (activeMapIndex == null && mapStops.length > 0) {
+                    setActiveMapIndex(0);
+                  }
+                  openMapModal();
+                }}
+                labels={mapLabels}
+              />
             </div>
-
           </div>
         </motion.div>
       </AnimatePresence>
 
       {/* Complete Road Trip Route Button */}
-      <div className="text-center mt-8">
+      <div className="text-center mt-6">
         <motion.a
-          whileTap={{ scale: 0.97 }}
-          href={(() => {
-            if (!currentStops || currentStops.length === 0) return "https://maps.google.com";
-
-            const cleanTitle = (title: string) => title.replace("Departure from ", "").replace("Arrival at ", "");
-
-            if (currentStops.length === 1) {
-              return `https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=${encodeURIComponent(cleanTitle(currentStops[0].title))}`;
-            }
-
-            // Exclude the starting point from waypoints if it's just "Bangalore" since origin is My Location
-            // But to keep it simple, just clean the titles.
-            const validStops = currentStops.map((s: any) => ({ ...s, searchTitle: cleanTitle(s.title) }));
-            const lastStop = validStops[validStops.length - 1];
-
-            // If the first stop is a generic starting point, we can skip it in waypoints to avoid backtracking
-            const waypointsList = validStops.slice(0, -1);
-            if (waypointsList.length > 0 && currentStops[0].category === "Starting Point") {
-              waypointsList.shift();
-            }
-
-            const waypoints = waypointsList.map((s: any) => s.searchTitle).join('|');
-
-            return `https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=${encodeURIComponent(lastStop.searchTitle)}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ''}`;
-          })()}
-          target="_blank" rel="noreferrer"
-          className="inline-flex items-center justify-center px-6 py-3.5 bg-airbnb-coral text-white rounded-2xl font-semibold text-sm transition-all hover:bg-rose-600 shadow-sm w-full gap-2"
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+          href={completeRouteUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center justify-center px-6 py-3.5 bg-airbnb-coral text-white rounded-2xl font-semibold text-sm transition-all hover:bg-rose-600 shadow-sm w-full lg:max-w-md gap-2"
         >
-          <i className="ph-fill ph-map-trifold text-lg"></i> {t("openCompleteRoute")}
+          <i className="ph-fill ph-map-trifold text-lg" aria-hidden="true"></i> {t("openCompleteRoute")}
         </motion.a>
       </div>
 
+      {/* Native Full-Screen Interactive Map Modal (<dialog>) */}
+      <dialog
+        ref={mapDialogRef}
+        aria-labelledby="itinerary-map-modal-title"
+        onClose={() => setIsMapModalOpen(false)}
+        className="fixed inset-0 m-0 p-0 w-full h-full max-w-none max-h-none border-0 bg-cream dark:bg-[#121212] text-text-main open:flex flex-col overflow-hidden"
+      >
+        {isMapModalOpen && (
+          <>
+            {/* Dedicated Modal Top Bar (Zero overlap with Leaflet zoom or popups) */}
+            <header className="shrink-0 bg-warm-white dark:bg-[#1A1A1A] border-b border-border/70 dark:border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={closeMapModal}
+                  autoFocus
+                  aria-label={t("closeMap")}
+                  className="w-9 h-9 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 flex items-center justify-center text-dark dark:text-white shrink-0 cursor-pointer transition-colors"
+                >
+                  <i className="ph-bold ph-arrow-left text-base" aria-hidden="true"></i>
+                </button>
+                <div className="min-w-0">
+                  <h1
+                    id="itinerary-map-modal-title"
+                    className="font-serif text-sm sm:text-base font-bold text-dark dark:text-white truncate leading-tight"
+                  >
+                    {activeSummary.day} • {activeSummary.title}
+                  </h1>
+                  <p className="text-[10.5px] sm:text-xs text-text-muted truncate">
+                    {activeSummary.text}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <a
+                  href={completeRouteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-airbnb-coral hover:bg-rose-600 text-white text-[11px] font-bold transition-colors"
+                >
+                  <i className="ph-fill ph-map-trifold text-xs" aria-hidden="true"></i>
+                  <span>{t("fullRoute")}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={closeMapModal}
+                  aria-label={t("closeMap")}
+                  className="w-9 h-9 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 flex items-center justify-center text-dark dark:text-white cursor-pointer transition-colors"
+                >
+                  <i className="ph-bold ph-x text-base" aria-hidden="true"></i>
+                </button>
+              </div>
+            </header>
+
+            {/* Optional Filter Strip Inside Modal for Days 1 & 2 */}
+            {hasRestaurants && (
+              <div className="shrink-0 bg-warm-white/90 dark:bg-[#1A1A1A]/90 border-b border-border/50 dark:border-white/5 px-3 sm:px-5 py-1.5 flex items-center gap-1.5">
+                {filterOptions.map((opt) => {
+                  const active = effectiveFilter === opt.id;
+                  return (
+                    <button
+                      key={`modal-filter-${opt.id}`}
+                      type="button"
+                      onClick={() => {
+                        setCategoryFilter(opt.id);
+                        setActiveMapIndex(0);
+                      }}
+                      aria-pressed={active}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                        active
+                          ? "bg-dark text-warm-white"
+                          : "bg-cream dark:bg-white/5 text-text-muted hover:text-dark border border-border/60 dark:border-white/10"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Full-Screen Map + Grounded Bottom Carousel */}
+            <div className="flex-1 min-h-0 w-full">
+              <MapView
+                stops={mapStops}
+                mode="modal"
+                activeStopIndex={activeMapIndex}
+                focusTrigger={focusTrigger}
+                onSelectStop={handleSelectStopFromMap}
+                onOpenDetails={handleOpenDetailsFromMap}
+                labels={mapLabels}
+              />
+            </div>
+          </>
+        )}
+      </dialog>
     </div>
   );
 }

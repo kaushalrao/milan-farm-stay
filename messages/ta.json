@@ -633,7 +633,20 @@
     "advanceBookingMsg5": "சிக்மகளூர் மலையேற்றங்களுக்கான அனுமதிகள் மற்றும் இடங்களை கர்நாடகா எகோ டூரிசம் (அரண்ய விஹாரா) மூலம் முன்கூட்டியே முன்பதிவு செய்ய வேண்டும்.",
     "bookEntrySlots": "நுழைவு இடங்களை முன்பதிவு செய்",
     "recommendedRestaurants": "பரிந்துரைக்கப்பட்ட உணவகங்கள்",
-    "openCompleteRoute": "முழு நாள் வழியைத் திறக்கவும்"
+    "openCompleteRoute": "முழு நாள் வழியைத் திறக்கவும்",
+    "fullRoute": "முழு வழி",
+    "locateOnMap": "வரைபடத்தில் காண்",
+    "resetMapView": "மீட்டமை",
+    "filterAll": "அனைத்தும்",
+    "filterSightseeing": "சுற்றுலா",
+    "filterFood": "உணவு",
+    "legendStops": "நிறுத்தங்கள்",
+    "legendFood": "உணவு",
+    "legendStay": "தங்குமிடம்",
+    "tipsIncluded": "குறிப்புகள்",
+    "switchDayLabel": "நாளை மாற்று",
+    "expandMap": "முழுத்திரை",
+    "closeMap": "வரைபடத்தை மூடு"
   },
   "Footer": {
     "title": "மிலன் ஃபார்ம் ஸ்டேஸ்",

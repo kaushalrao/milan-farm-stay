@@ -633,7 +633,20 @@
     "advanceBookingMsg5": "ചിക്കമംഗളൂർ ട്രെക്കുകൾക്കുള്ള അനുമതികളും സ്ലോട്ടുകളും കർണാടക ഇക്കോ ടൂറിസം (അരണ്യ വിഹാര) വഴി മുൻകൂട്ടി ബുക്ക് ചെയ്യണം.",
     "bookEntrySlots": "എൻട്രി സ്ലോട്ടുകൾ ബുക്ക് ചെയ്യുക",
     "recommendedRestaurants": "ശുപാർശ ചെയ്യുന്ന റെസ്റ്റോറന്റുകൾ",
-    "openCompleteRoute": "മുഴുവൻ ദിവസത്തെ റൂട്ട് തുറക്കുക"
+    "openCompleteRoute": "മുഴുവൻ ദിവസത്തെ റൂട്ട് തുറക്കുക",
+    "fullRoute": "മുഴുവൻ റൂട്ട്",
+    "locateOnMap": "മാപ്പിൽ കാണുക",
+    "resetMapView": "റീസെറ്റ്",
+    "filterAll": "എല്ലാം",
+    "filterSightseeing": "കാഴ്ചകൾ",
+    "filterFood": "ഭക്ഷണം",
+    "legendStops": "സ്റ്റോപ്പുകൾ",
+    "legendFood": "ഭക്ഷണം",
+    "legendStay": "താമസം",
+    "tipsIncluded": "ടിപ്പുകൾ",
+    "switchDayLabel": "ദിവസം മാറ്റുക",
+    "expandMap": "ഫുൾ സ്ക്രീൻ",
+    "closeMap": "മാപ്പ് അടയ്ക്കുക"
   },
   "Footer": {
     "title": "മിലൻ ഫാം സ്റ്റേസ്",

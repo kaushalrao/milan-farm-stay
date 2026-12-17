@@ -632,7 +632,20 @@
     "advanceBookingMsg5": "चिकमगलूर ट्रेक के लिए अनुमति और स्लॉट कर्नाटक इको टूरिज्म (अरण्य विहार) के माध्यम से पहले से बुक होने चाहिए।",
     "bookEntrySlots": "एंट्री स्लॉट बुक करें",
     "recommendedRestaurants": "अनुशंसित रेस्टोरेंट",
-    "openCompleteRoute": "पूरे दिन का रूट खोलें"
+    "openCompleteRoute": "पूरे दिन का रूट खोलें",
+    "fullRoute": "पूरा रूट",
+    "locateOnMap": "मैप पर देखें",
+    "resetMapView": "रीसेट करें",
+    "filterAll": "सभी",
+    "filterSightseeing": "दर्शनीय स्थल",
+    "filterFood": "भोजन",
+    "legendStops": "स्टॉप",
+    "legendFood": "भोजन",
+    "legendStay": "स्टे",
+    "tipsIncluded": "टिप्स और जानकारी",
+    "switchDayLabel": "दिन बदलें",
+    "expandMap": "फ़ुल स्क्रीन",
+    "closeMap": "मैप बंद करें"
   },
   "Footer": {
     "title": "मिलन फार्म स्टे",

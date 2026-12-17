@@ -37,7 +37,7 @@ export default function TripPlanner() {
           </div>
         </div>
 
-        <ItineraryTimeline day={selectedDays} />
+        <ItineraryTimeline day={selectedDays} onSelectDay={setSelectedDays} />
       </div>
     </section>
   );

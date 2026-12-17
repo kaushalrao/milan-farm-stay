@@ -90,6 +90,12 @@ html {
   box-shadow: none;
   background: var(--color-warm-white);
 }
+.custom-popup .leaflet-popup-content a.map-cta-primary {
+  color: #ffffff;
+}
+.custom-popup .leaflet-popup-content a.map-cta-secondary {
+  color: var(--app-text-main);
+}
 
 
 /* Dark Mode Map Filter */
@@ -137,4 +143,15 @@ body.install-prompt-active #help-menu-container {
   scroll-margin-top: 110px;
   position: relative;
   z-index: 20;
+}
+
+/* Prevent underlying page scrolling while a native modal <dialog> is open */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.55);
 }
