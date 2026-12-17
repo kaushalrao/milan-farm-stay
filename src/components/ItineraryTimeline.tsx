@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import GoogleMapsIcon from "./GoogleMapsIcon";
 import type { MapStop } from "./MapView";
 import {
   DEFAULT_DEPARTURE_MINUTES,
@@ -297,7 +298,8 @@ function CompactStopCard({
                   rel="noreferrer"
                   className="inline-flex items-center justify-center px-3 min-h-[34px] border border-border rounded-full text-[11.5px] font-semibold text-dark transition-colors hover:bg-soft-beige gap-1 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
-                  <i className="ph-bold ph-map-pin text-[13px]" aria-hidden="true"></i> {t("maps")}
+                  <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
+                  <span>{t("maps")}</span>
                 </motion.a>
               )}
 
@@ -621,7 +623,7 @@ function RestaurantCard({
             rel="noreferrer"
             className="inline-flex items-center justify-center px-3 min-h-[28px] bg-cream text-dark hover:bg-soft-beige rounded-full text-[10.5px] font-bold gap-1 transition-colors border border-border/50"
           >
-            <i className="ph-bold ph-map-pin text-[11px]" aria-hidden="true"></i>
+            <GoogleMapsIcon className="h-3 w-auto shrink-0" />
             <span>{t("maps")}</span>
           </a>
         </div>
@@ -849,6 +851,12 @@ export default function ItineraryTimeline({
     details: t("viewDetails").replace(/^[▼▲]\s*/, ""),
     openInMaps: t("maps"),
     expandMap: t("expandMap"),
+    layerStreet: t("mapLayerStreet"),
+    layerTerrain: t("mapLayerTerrain"),
+    layerSatellite: t("mapLayerSatellite"),
+    myLocation: t("myLocation"),
+    locationUnavailable: t("locationUnavailable"),
+    focusStay: t("focusStay"),
   };
 
   return (
@@ -1140,6 +1148,7 @@ export default function ItineraryTimeline({
               <MapView
                 stops={mapStops}
                 mode="inline"
+                isTrekDay={activeTab === 5}
                 activeStopIndex={activeMapIndex}
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}
@@ -1464,6 +1473,7 @@ export default function ItineraryTimeline({
               <MapView
                 stops={mapStops}
                 mode="modal"
+                isTrekDay={activeTab === 5}
                 activeStopIndex={activeMapIndex}
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}

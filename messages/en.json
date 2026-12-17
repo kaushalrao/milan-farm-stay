@@ -259,8 +259,8 @@
         "duration": "Visit 1.5 hrs",
         "drivingTime": "Drive 30 mins",
         "mapsUrl": "https://www.google.com/maps/search/Jhari+Waterfalls",
-        "lat": 13.398,
-        "lng": 75.745,
+        "lat": 13.4236276,
+        "lng": 75.7409839,
         "entryFee": "Jeep ride costs approx ₹700 per vehicle."
       },
       {
@@ -272,8 +272,8 @@
         "duration": "Visit 1 hr",
         "drivingTime": "Drive 30 mins",
         "mapsUrl": "https://www.google.com/maps/search/Baba+Budangiri",
-        "lat": 13.415,
-        "lng": 75.755
+        "lat": 13.4210884,
+        "lng": 75.7606996
       },
       {
         "title": "Manikyadhara Falls",
@@ -284,8 +284,8 @@
         "duration": "Visit 45 mins",
         "drivingTime": "Drive 20 mins",
         "mapsUrl": "https://www.google.com/maps/search/Manikyadhara+Falls",
-        "lat": 13.425,
-        "lng": 75.765
+        "lat": 13.4221962,
+        "lng": 75.7698018
       },
       {
         "title": "Hirekolale Lake",
@@ -668,7 +668,13 @@
     "chooseStartTime": "Departure Time",
     "quickPresets": "Popular Start Times",
     "customTime": "Custom Time",
-    "doneButton": "Done"
+    "doneButton": "Done",
+    "mapLayerStreet": "Street",
+    "mapLayerTerrain": "Terrain",
+    "mapLayerSatellite": "Satellite",
+    "myLocation": "My Location",
+    "locationUnavailable": "Enable location access",
+    "focusStay": "Stay"
   },
   "Footer": {
     "title": "Milan Farm Stays",

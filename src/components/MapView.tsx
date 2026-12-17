@@ -1,8 +1,19 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Polyline,
+  Popup,
+  Tooltip,
+  Circle,
+  ScaleControl,
+  useMap,
+} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import GoogleMapsIcon from "./GoogleMapsIcon";
 
 export interface MapStop {
   title?: string;
@@ -18,6 +29,8 @@ export interface MapStop {
   etaWindow?: string;
 }
 
+export type MapLayerId = "street" | "terrain" | "satellite";
+
 interface MapViewLabels {
   stops?: string;
   food?: string;
@@ -26,11 +39,18 @@ interface MapViewLabels {
   details?: string;
   openInMaps?: string;
   expandMap?: string;
+  layerStreet?: string;
+  layerTerrain?: string;
+  layerSatellite?: string;
+  myLocation?: string;
+  locationUnavailable?: string;
+  focusStay?: string;
 }
 
 interface MapViewProps {
   stops: MapStop[];
   mode?: "inline" | "modal";
+  isTrekDay?: boolean;
   activeStopIndex?: number | null;
   focusTrigger?: number;
   onSelectStop?: (index: number) => void;
@@ -39,7 +59,16 @@ interface MapViewProps {
   labels?: MapViewLabels;
 }
 
+interface UserLocationState {
+  lat: number;
+  lng: number;
+  accuracy: number;
+}
+
 const STAY_COORDS: [number, number] = [13.1524102, 75.6523835];
+
+// In-memory cache for OSRM road-following routes keyed by waypoint coordinate string
+const osrmRouteCache = new Map<string, [number, number][]>();
 
 function isFoodStop(stop: MapStop): boolean {
   if (typeof stop.isFood === "boolean") return stop.isFood;
@@ -57,26 +86,61 @@ function isValidCoord(val: unknown): val is number {
   return typeof val === "number" && Number.isFinite(val);
 }
 
-// Handles bounds fitting, focus panning, and ResizeObserver invalidateSize when layout changes
+function getTileConfig(layer: MapLayerId) {
+  if (layer === "terrain") {
+    return {
+      url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+      maxZoom: 17,
+      attribution:
+        'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://viewfinderpanoramas.org">SRTM</a> | Style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a>',
+    };
+  }
+  if (layer === "satellite") {
+    return {
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      maxZoom: 18,
+      attribution:
+        "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
+    };
+  }
+  return {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    maxZoom: 19,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  };
+}
+
+// Handles bounds fitting, focus panning, GPS locate, Stay focus, and ResizeObserver invalidateSize
 function MapController({
   stops,
   activeStopIndex,
   focusTrigger,
   resetTrigger,
+  locateTrigger,
+  stayTrigger,
   markerRefs,
   openPopupOnFocus,
+  onLocationFound,
+  onLocationError,
 }: {
   stops: MapStop[];
   activeStopIndex?: number | null;
   focusTrigger: number;
   resetTrigger: number;
+  locateTrigger: number;
+  stayTrigger: number;
   markerRefs: React.MutableRefObject<(L.Marker | null)[]>;
   openPopupOnFocus: boolean;
+  onLocationFound: (loc: UserLocationState) => void;
+  onLocationError: () => void;
 }) {
   const map = useMap();
   const hasInitializedRef = useRef(false);
   const lastFocusTriggerRef = useRef(0);
   const lastResetTriggerRef = useRef(0);
+  const lastLocateTriggerRef = useRef(0);
+  const lastStayTriggerRef = useRef(0);
   const lastStopsRef = useRef(stops);
 
   const runInitialPositioning = React.useCallback(() => {
@@ -127,6 +191,26 @@ function MapController({
     observer.observe(container);
     return () => observer.disconnect();
   }, [map, runInitialPositioning]);
+
+  useEffect(() => {
+    const handleFound = (e: L.LocationEvent) => {
+      onLocationFound({
+        lat: e.latlng.lat,
+        lng: e.latlng.lng,
+        accuracy: Math.min(e.accuracy || 50, 1500),
+      });
+    };
+    const handleError = () => {
+      onLocationError();
+    };
+
+    map.on("locationfound", handleFound);
+    map.on("locationerror", handleError);
+    return () => {
+      map.off("locationfound", handleFound);
+      map.off("locationerror", handleError);
+    };
+  }, [map, onLocationFound, onLocationError]);
 
   useEffect(() => {
     if (!hasInitializedRef.current) {
@@ -194,12 +278,26 @@ function MapController({
     }
   }, [focusTrigger, activeStopIndex, stops, map, markerRefs, openPopupOnFocus]);
 
+  useEffect(() => {
+    if (locateTrigger === 0 || locateTrigger === lastLocateTriggerRef.current) return;
+    lastLocateTriggerRef.current = locateTrigger;
+    map.locate({ setView: true, maxZoom: 14, enableHighAccuracy: true });
+  }, [locateTrigger, map]);
+
+  useEffect(() => {
+    if (stayTrigger === 0 || stayTrigger === lastStayTriggerRef.current) return;
+    lastStayTriggerRef.current = stayTrigger;
+    map.stop();
+    map.flyTo(STAY_COORDS, 13, { duration: 0.6 });
+  }, [stayTrigger, map]);
+
   return null;
 }
 
 export default function MapView({
   stops,
   mode = "inline",
+  isTrekDay = false,
   activeStopIndex = null,
   focusTrigger = 0,
   onSelectStop,
@@ -208,8 +306,16 @@ export default function MapView({
   labels,
 }: MapViewProps) {
   const [mounted, setMounted] = useState(false);
+  const [mapLayer, setMapLayer] = useState<MapLayerId>(isTrekDay ? "terrain" : "street");
   const [localFocusTrigger, setLocalFocusTrigger] = useState(0);
   const [resetTrigger, setResetTrigger] = useState(0);
+  const [locateTrigger, setLocateTrigger] = useState(0);
+  const [stayTrigger, setStayTrigger] = useState(0);
+  const [isLocating, setIsLocating] = useState(false);
+  const [userLocation, setUserLocation] = useState<UserLocationState | null>(null);
+  const [locationError, setLocationError] = useState(false);
+  const [osrmRoute, setOsrmRoute] = useState<{ key: string; coords: [number, number][] } | null>(null);
+
   const markerRefs = useRef<(L.Marker | null)[]>([]);
   const previewRefs = useRef<(HTMLElement | null)[]>([]);
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -224,12 +330,25 @@ export default function MapView({
     details: labels?.details || "Details",
     openInMaps: labels?.openInMaps || "Maps",
     expandMap: labels?.expandMap || "Full Screen",
+    layerStreet: labels?.layerStreet || "Street",
+    layerTerrain: labels?.layerTerrain || "Terrain",
+    layerSatellite: labels?.layerSatellite || "Satellite",
+    myLocation: labels?.myLocation || "My Location",
+    locationUnavailable: labels?.locationUnavailable || "Enable location access",
+    focusStay: labels?.focusStay || "Stay",
   };
 
   useEffect(() => {
     const timeout = setTimeout(() => setMounted(true), 0);
     return () => clearTimeout(timeout);
   }, []);
+
+  // Auto-select Terrain for Day 5 treks and Street for Days 1-4 when day type changes
+  useEffect(() => {
+    setTimeout(() => {
+      setMapLayer(isTrekDay ? "terrain" : "street");
+    }, 0);
+  }, [isTrekDay]);
 
   const validStops = useMemo(
     () =>
@@ -239,6 +358,47 @@ export default function MapView({
       ),
     [stops]
   );
+
+  const routePositions = useMemo(
+    () => validStops.filter((s) => !isFoodStop(s)).map((s) => [s.lat, s.lng] as [number, number]),
+    [validStops]
+  );
+
+  const routeKey = useMemo(
+    () => routePositions.map(([lat, lng]) => `${lat.toFixed(4)},${lng.toFixed(4)}`).join(";"),
+    [routePositions]
+  );
+
+  // Fetch road-following route geometry via OpenStreetMap OSRM for Days 1-4 with straight-line fallback
+  useEffect(() => {
+    if (isTrekDay || routePositions.length < 2) return;
+
+    if (osrmRouteCache.has(routeKey)) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const coordsParam = routePositions.map(([lat, lng]) => `${lng},${lat}`).join(";");
+    const url = `https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`;
+
+    fetch(url, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const rawCoords = data?.routes?.[0]?.geometry?.coordinates;
+        if (Array.isArray(rawCoords) && rawCoords.length > 1) {
+          const latLngCoords = rawCoords.map(
+            ([lng, lat]: [number, number]) => [lat, lng] as [number, number]
+          );
+          osrmRouteCache.set(routeKey, latLngCoords);
+          setOsrmRoute({ key: routeKey, coords: latLngCoords });
+        }
+      })
+      .catch(() => {
+        // Offline or rate-limited: straight dashed Polyline fallback renders automatically
+      });
+
+    return () => controller.abort();
+  }, [isTrekDay, routePositions, routeKey]);
 
   useEffect(() => {
     if (!mounted || !isModal || activeStopIndex == null) return;
@@ -256,13 +416,27 @@ export default function MapView({
     return () => cancelAnimationFrame(rafId);
   }, [mounted, isModal, activeStopIndex, focusTrigger]);
 
+  const handleLocationFound = React.useCallback((loc: UserLocationState) => {
+    setIsLocating(false);
+    setLocationError(false);
+    setUserLocation(loc);
+  }, []);
+
+  const handleLocationError = React.useCallback(() => {
+    setIsLocating(false);
+    setLocationError(true);
+    setTimeout(() => setLocationError(false), 3500);
+  }, []);
+
   if (!mounted) {
     return <div className="h-full w-full bg-soft-beige animate-pulse" />;
   }
 
-  const routePositions = validStops
-    .filter((s) => !isFoodStop(s))
-    .map((s) => [s.lat, s.lng] as [number, number]);
+  const cachedRoadCoords = osrmRouteCache.get(routeKey);
+  const activeRoadCoords =
+    cachedRoadCoords || (osrmRoute?.key === routeKey ? osrmRoute.coords : null);
+  const hasOsrmRoute = !isTrekDay && Boolean(activeRoadCoords && activeRoadCoords.length > 1);
+  const tileConfig = getTileConfig(mapLayer);
 
   const createIcon = (stop: MapStop, idx: number, isActive: boolean) => {
     const food = isFoodStop(stop);
@@ -295,50 +469,128 @@ export default function MapView({
 
   const combinedFocusTrigger = focusTrigger + localFocusTrigger;
 
+  const layerOptions: { id: MapLayerId; label: string }[] = [
+    { id: "street", label: uiLabels.layerStreet },
+    { id: "terrain", label: uiLabels.layerTerrain },
+    { id: "satellite", label: uiLabels.layerSatellite },
+  ];
+
   return (
     <div className="flex flex-col h-full w-full bg-soft-beige overflow-hidden relative">
       {/* Interactive Map Canvas */}
       <div className="relative flex-1 min-h-0 w-full">
-        {/* Top-Right Map Legend, Reset View & Expand Controls */}
-        <div className="absolute top-3 right-3 z-[500] flex flex-wrap items-center justify-end gap-1.5 max-w-[calc(100%-64px)] pointer-events-none">
-          <div className="pointer-events-auto inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm">
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#ff5a5f]"></span>
-              <span>{uiLabels.stops}</span>
-            </span>
-            {validStops.some(isFoodStop) && (
+        {/* Top-Right Map HUD: Row 1 (Legend, Reset, Expand) + Row 2 (Layers, GPS, Stay) */}
+        <div className="absolute top-2.5 right-2.5 z-[500] flex flex-col items-end gap-1.5 max-w-[calc(100%-60px)] pointer-events-none">
+          {/* Row 1: Legend, Reset View, Full Screen */}
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <div className="pointer-events-auto inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm">
               <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#10b981]"></span>
-                <span>{uiLabels.food}</span>
+                <span className="w-2 h-2 rounded-full bg-[#ff5a5f]"></span>
+                <span>{uiLabels.stops}</span>
               </span>
-            )}
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#2C4A3B]"></span>
-              <span>{uiLabels.stay}</span>
-            </span>
-          </div>
+              {validStops.some(isFoodStop) && (
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#10b981]"></span>
+                  <span>{uiLabels.food}</span>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#2C4A3B]"></span>
+                <span>{uiLabels.stay}</span>
+              </span>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setResetTrigger((prev) => prev + 1)}
-            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title={uiLabels.resetView}
-          >
-            <i className="ph-bold ph-arrows-in-simple text-[11px]" aria-hidden="true"></i>
-            <span>{uiLabels.resetView}</span>
-          </button>
-
-          {!isModal && onExpandFullScreen && (
             <button
               type="button"
-              onClick={onExpandFullScreen}
-              className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title={uiLabels.expandMap}
-              aria-label={uiLabels.expandMap}
+              onClick={() => setResetTrigger((prev) => prev + 1)}
+              className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
+              title={uiLabels.resetView}
             >
-              <i className="ph-bold ph-arrows-out text-[11px]" aria-hidden="true"></i>
-              <span>{uiLabels.expandMap}</span>
+              <i className="ph-bold ph-arrows-in-simple text-[11px]" aria-hidden="true"></i>
+              <span>{uiLabels.resetView}</span>
             </button>
+
+            {!isModal && onExpandFullScreen && (
+              <button
+                type="button"
+                onClick={onExpandFullScreen}
+                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
+                title={uiLabels.expandMap}
+                aria-label={uiLabels.expandMap}
+              >
+                <i className="ph-bold ph-arrows-out text-[11px]" aria-hidden="true"></i>
+                <span>{uiLabels.expandMap}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Row 2: Map Layer Switcher + My Location + Focus Stay */}
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <div
+              className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 shadow-sm"
+              role="group"
+              aria-label="Map style"
+            >
+              {layerOptions.map((opt) => {
+                const active = mapLayer === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setMapLayer(opt.id)}
+                    aria-pressed={active}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                      active
+                        ? "bg-airbnb-coral text-white shadow-2xs"
+                        : "text-text-muted hover:text-dark dark:text-gray-300 dark:hover:text-white"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setLocationError(false);
+                setIsLocating(true);
+                setLocateTrigger((prev) => prev + 1);
+              }}
+              aria-label={uiLabels.myLocation}
+              title={uiLabels.myLocation}
+              className={`pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full backdrop-blur-md border text-[10px] font-bold shadow-sm transition-colors cursor-pointer ${
+                userLocation
+                  ? "bg-sky-500 text-white border-sky-400"
+                  : "bg-warm-white/95 dark:bg-[#1A1A1A]/90 border-border/70 dark:border-white/15 text-dark dark:text-white hover:bg-soft-beige dark:hover:bg-white/10"
+              }`}
+            >
+              <i
+                className={`ph-bold ${
+                  isLocating ? "ph-spinner animate-spin" : "ph-navigation-arrow"
+                } text-[11px]`}
+                aria-hidden="true"
+              ></i>
+              <span className="hidden sm:inline">{uiLabels.myLocation}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStayTrigger((prev) => prev + 1)}
+              aria-label={uiLabels.focusStay}
+              title={uiLabels.focusStay}
+              className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <i className="ph-fill ph-house text-[#2C4A3B] dark:text-emerald-400 text-[11px]" aria-hidden="true"></i>
+              <span className="hidden sm:inline">{uiLabels.focusStay}</span>
+            </button>
+          </div>
+
+          {locationError && (
+            <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-amber-500/95 text-white text-[10px] font-bold shadow-md">
+              {uiLabels.locationUnavailable}
+            </div>
           )}
         </div>
 
@@ -349,19 +601,55 @@ export default function MapView({
           scrollWheelZoom={isModal}
         >
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            maxZoom={19}
+            key={mapLayer}
+            attribution={tileConfig.attribution}
+            url={tileConfig.url}
+            maxZoom={tileConfig.maxZoom}
           />
+
+          <ScaleControl position="bottomleft" imperial={false} />
 
           <MapController
             stops={validStops}
             activeStopIndex={activeStopIndex}
             focusTrigger={combinedFocusTrigger}
             resetTrigger={resetTrigger}
+            locateTrigger={locateTrigger}
+            stayTrigger={stayTrigger}
             markerRefs={markerRefs}
             openPopupOnFocus={!isModal}
+            onLocationFound={handleLocationFound}
+            onLocationError={handleLocationError}
           />
+
+          {/* Live User GPS Marker + Accuracy Ring */}
+          {userLocation && (
+            <>
+              <Circle
+                center={[userLocation.lat, userLocation.lng]}
+                radius={userLocation.accuracy}
+                pathOptions={{
+                  color: "#0ea5e9",
+                  fillColor: "#0ea5e9",
+                  fillOpacity: 0.14,
+                  weight: 1.5,
+                }}
+              />
+              <Marker
+                position={[userLocation.lat, userLocation.lng]}
+                icon={L.divIcon({
+                  className: "custom-leaflet-icon",
+                  iconSize: [18, 18],
+                  iconAnchor: [9, 9],
+                  html: `<div style="background-color: #0ea5e9; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 4px rgba(14,165,233,0.3), 0 2px 6px rgba(0,0,0,0.35);"></div>`,
+                })}
+              >
+                <Tooltip direction="top" offset={[0, -10]}>
+                  <span className="font-bold text-[11px]">{uiLabels.myLocation}</span>
+                </Tooltip>
+              </Marker>
+            </>
+          )}
 
           {/* Milan Farm Stay Home Marker */}
           <Marker
@@ -374,6 +662,11 @@ export default function MapView({
               html: `<div style="background-color: #2C4A3B; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); border: 2px solid white;"><i class="ph-fill ph-house"></i></div>`,
             })}
           >
+            {!isModal && (
+              <Tooltip direction="top" offset={[0, -16]}>
+                <span className="font-bold text-[11px]">Milan Farm Stays</span>
+              </Tooltip>
+            )}
             <Popup className="custom-popup" closeButton={false} minWidth={200} maxWidth={200}>
               <div className="flex flex-col w-[200px]">
                 <div className="p-3 text-center">
@@ -388,24 +681,48 @@ export default function MapView({
                     href="https://maps.app.goo.gl/zvLZC6bhSsjBys9p7"
                     target="_blank"
                     rel="noreferrer"
-                    className="map-cta-secondary flex items-center justify-center w-full bg-cream dark:bg-white/5 text-dark! dark:text-white! dark:border dark:border-white/10 py-1.5 rounded-xl text-xs font-bold transition-colors hover:bg-soft-beige dark:hover:bg-white/10"
+                    className="map-cta-secondary flex items-center justify-center gap-1.5 w-full bg-cream dark:bg-white/5 text-dark! dark:text-white! dark:border dark:border-white/10 py-1.5 rounded-xl text-xs font-bold transition-colors hover:bg-soft-beige dark:hover:bg-white/10"
                   >
-                    {uiLabels.openInMaps}
+                    <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
+                    <span>{uiLabels.openInMaps}</span>
                   </a>
                 </div>
               </div>
             </Popup>
           </Marker>
 
-          {/* Connecting Route */}
-          {routePositions.length > 1 && (
+          {/* Route Polylines: OSRM Road Geometry (with straight-line fallback), or star rays for Day 5 treks */}
+          {isTrekDay ? (
+            routePositions.map((pos, idx) => (
+              <Polyline
+                key={`trek-ray-${idx}`}
+                positions={[STAY_COORDS, pos]}
+                color="#ff5a5f"
+                weight={3}
+                opacity={0.65}
+                dashArray="6, 8"
+              />
+            ))
+          ) : hasOsrmRoute && activeRoadCoords ? (
             <Polyline
-              positions={routePositions}
+              key={`osrm-route-${routeKey}`}
+              positions={activeRoadCoords}
               color="#ff5a5f"
-              weight={4}
-              opacity={0.8}
-              dashArray="10, 10"
+              weight={4.5}
+              opacity={0.88}
+              dashArray=""
             />
+          ) : (
+            routePositions.length > 1 && (
+              <Polyline
+                key={`fallback-route-${routeKey}`}
+                positions={routePositions}
+                color="#ff5a5f"
+                weight={4}
+                opacity={0.75}
+                dashArray="10, 10"
+              />
+            )
           )}
 
           {/* Stop Markers */}
@@ -421,6 +738,18 @@ export default function MapView({
                 click: () => handleMarkerClick(idx),
               }}
             >
+              {!isModal && (
+                <Tooltip direction="top" offset={[0, -16]}>
+                  <span className="font-bold text-[11px]">
+                    {!isFoodStop(stop) ? `#${stop.stepNumber ?? idx + 1} • ` : ""}
+                    {stop.title}
+                    {stop.drivingTime && stop.drivingTime !== "N/A"
+                      ? ` (${stop.drivingTime})`
+                      : ""}
+                  </span>
+                </Tooltip>
+              )}
+
               {/* In modal mode, the grounded bottom carousel displays rich details cleanly without covering the map */}
               {!isModal && (
                 <Popup className="custom-popup" closeButton={false} minWidth={220} maxWidth={220}>
@@ -453,7 +782,8 @@ export default function MapView({
                       <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] text-text-muted font-medium mb-2.5">
                         {stop.etaWindow && (
                           <span className="flex items-center gap-1 font-bold text-dark dark:text-white">
-                            <i className="ph-fill ph-clock-countdown text-airbnb-coral" aria-hidden="true"></i> {stop.etaWindow}
+                            <i className="ph-fill ph-clock-countdown text-airbnb-coral" aria-hidden="true"></i>{" "}
+                            {stop.etaWindow}
                           </span>
                         )}
                         {stop.drivingTime && stop.drivingTime !== "N/A" && (
@@ -482,9 +812,12 @@ export default function MapView({
                             href={stop.mapsUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="map-cta-primary flex-1 flex items-center justify-center bg-airbnb-coral text-white! py-1.5 rounded-xl text-[11px] font-bold transition-colors hover:bg-rose-600"
+                            className="map-cta-primary flex-1 flex items-center justify-center gap-1.5 bg-airbnb-coral text-white! py-1.5 rounded-xl text-[11px] font-bold transition-colors hover:bg-rose-600"
                           >
-                            {uiLabels.openInMaps}
+                            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
+                              <GoogleMapsIcon className="h-2.5 w-auto" />
+                            </span>
+                            <span>{uiLabels.openInMaps}</span>
                           </a>
                         )}
                       </div>
@@ -575,9 +908,12 @@ export default function MapView({
                           href={stop.mapsUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="map-cta-primary px-2.5 py-1 rounded-lg bg-airbnb-coral text-white! text-[10.5px] font-bold hover:bg-rose-600 transition-colors"
+                          className="map-cta-primary inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-airbnb-coral text-white! text-[10.5px] font-bold hover:bg-rose-600 transition-colors"
                         >
-                          {uiLabels.openInMaps}
+                          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
+                            <GoogleMapsIcon className="h-2.5 w-auto" />
+                          </span>
+                          <span>{uiLabels.openInMaps}</span>
                         </a>
                       )}
                     </div>

@@ -98,9 +98,11 @@ html {
 }
 
 
-/* Dark Mode Map Filter */
-.dark .leaflet-tile-pane, .dark .leaflet-control-zoom-in, .dark .leaflet-control-zoom-out, .dark .leaflet-control-attribution {
-  filter: invert(100%) hue-rotate(180deg) grayscale(80%) brightness(105%) contrast(100%);
+/* Keep map tiles and native Leaflet controls in crisp light mode for maximum map legibility */
+.dark .leaflet-control-scale-line {
+  background: rgba(255, 255, 255, 0.85);
+  color: #222222;
+  border-color: #777777;
 }
 
 /* Hide Help FAB when Install Prompt is visible */

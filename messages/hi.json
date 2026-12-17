@@ -258,8 +258,8 @@
         "duration": "भ्रमण 1.5 घंटे",
         "drivingTime": "ड्राइव 30 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Jhari+Waterfalls",
-        "lat": 13.398,
-        "lng": 75.745,
+        "lat": 13.4236276,
+        "lng": 75.7409839,
         "entryFee": "जीप की सवारी का खर्च लगभग ₹700 प्रति वाहन है।"
       },
       {
@@ -271,8 +271,8 @@
         "duration": "भ्रमण 1 घंटा",
         "drivingTime": "ड्राइव 30 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Baba+Budangiri",
-        "lat": 13.415,
-        "lng": 75.755
+        "lat": 13.4210884,
+        "lng": 75.7606996
       },
       {
         "title": "माणिक्यधारा वॉटरफॉल",
@@ -283,8 +283,8 @@
         "duration": "भ्रमण 45 मिनट",
         "drivingTime": "ड्राइव 20 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Manikyadhara+Falls",
-        "lat": 13.425,
-        "lng": 75.765
+        "lat": 13.4221962,
+        "lng": 75.7698018
       },
       {
         "title": "हीरेकोलाले झील",
@@ -667,7 +667,13 @@
     "chooseStartTime": "प्रस्थान समय",
     "quickPresets": "लोकप्रिय समय",
     "customTime": "कस्टम समय",
-    "doneButton": "हो गया"
+    "doneButton": "हो गया",
+    "mapLayerStreet": "सड़क",
+    "mapLayerTerrain": "टेरेन",
+    "mapLayerSatellite": "सैटेलाइट",
+    "myLocation": "मेरी लोकेशन",
+    "locationUnavailable": "लोकेशन अनुमति दें",
+    "focusStay": "स्टे"
   },
   "Footer": {
     "title": "मिलन फार्म स्टे",
