@@ -81,7 +81,7 @@
         "id": "5",
         "hash": "day-5",
         "destination": "Explore Treks",
-        "metadata": "Advance Booking Req.",
+        "metadata": "Pre-Book",
         "highlights": "📍 Netravati • Bandaje • Ettina Bhuja",
         "tags": [
           "Treks",
@@ -575,7 +575,10 @@
     "day": "Day",
     "stops": "Stops",
     "treks": "Treks",
-    "swipeToExplore": "Swipe to explore all itineraries"
+    "swipeToExplore": "Swipe to explore all itineraries",
+    "viewItinerary": "View Itinerary",
+    "viewingItinerary": "Viewing Itinerary",
+    "tapToViewItinerary": "Tap any card to view stops & map"
   },
   "HomeCook": {
     "title": "Home Cooked Veg Meals",

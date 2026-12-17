@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ItineraryTimeline from "./ItineraryTimeline";
 
 import { useTranslations } from "next-intl";
@@ -19,6 +19,7 @@ export default function TripCards() {
   const t = useTranslations("Data");
   const ui = useTranslations("UI");
   const tripOptions = (t.raw("tripOptions") as TripOption[]) || [];
+  const shouldReduceMotion = useReducedMotion();
 
   const [selectedDays, setSelectedDays] = useState<string | null>(null);
 
@@ -87,6 +88,12 @@ export default function TripCards() {
   return (
     <section className="pt-0 pb-0 md:pb-4 relative scroll-mt-24" id="plan">
       <div className="container mx-auto px-0 md:px-4 lg:max-w-7xl overflow-visible">
+        {/* Mobile / Tablet Swipe Cue (Top of Cards) */}
+        <div className="flex lg:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted/75 dark:text-neutral-400 px-4 mb-0.5">
+          <i className="ph-bold ph-arrows-left-right text-xs" aria-hidden="true"></i>
+          <span>{ui("swipeToExplore")}</span>
+        </div>
+
         {/* Horizontal Scroll Container */}
         <div className="flex lg:grid lg:grid-cols-5 gap-3 md:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none pb-4 pt-4 px-4 md:px-2 lg:px-0 w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {tripOptions.map((trip) => {
@@ -96,29 +103,22 @@ export default function TripCards() {
             const cleanedMetadata = (trip.metadata || "").replace(/^(Day|ದಿನ|రోజు|நாள்|ദിവസം)\s*\d+\s*[•·-]\s*/i, "");
 
             return (
-              <motion.div
+              <motion.article
                 key={trip.id}
-                initial={{ opacity: 0, x: 20 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 + parseInt(trip.id) * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -4, scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                className={`group relative snap-center md:snap-start shrink-0 w-[240px] md:w-[280px] lg:w-auto bg-warm-white rounded-3xl cursor-pointer flex flex-col transition-all duration-300 ${
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.5, delay: 0.1 + parseInt(trip.id) * 0.05, ease: [0.22, 1, 0.36, 1] }
+                }
+                whileHover={shouldReduceMotion ? undefined : { y: -4, scale: 1.01 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                className={`group relative snap-center md:snap-start shrink-0 w-[232px] md:w-[272px] lg:w-auto bg-warm-white rounded-3xl cursor-pointer flex flex-col transition-all duration-300 has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-airbnb-coral has-[button:focus-visible]:outline-offset-2 ${
                   isSelected 
-                    ? "border-transparent shadow-[0_8px_30px_rgb(0,0,0,0.12)]" 
-                    : "border border-border/60 hover:border-border shadow-sm hover:shadow-md"
+                    ? "border border-transparent shadow-[0_8px_30px_rgb(0,0,0,0.12)]" 
+                    : "border border-border/60 hover:border-airbnb-coral/45 shadow-sm hover:shadow-md"
                 }`}
-                onClick={() => handleSelect(trip)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Select ${trip.destination}`}
-                aria-current={isSelected ? "true" : "false"}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleSelect(trip);
-                  }
-                }}
                 style={isSelected ? { boxShadow: "0 4px 20px -2px rgba(255, 90, 95, 0.2), 0 0 0 1.5px rgba(255, 90, 95, 0.6)" } : {}}
               >
                 {/* Floating Day Badge (Half in, half out on top right) */}
@@ -143,7 +143,7 @@ export default function TripCards() {
                     src={trip.img} 
                     alt={trip.destination} 
                     className="w-full h-full object-cover" 
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
                     transition={{ duration: 0.5 }}
                     loading="lazy" 
                   />
@@ -151,9 +151,9 @@ export default function TripCards() {
                   <AnimatePresence>
                     {isSelected && (
                       <motion.div 
-                        initial={{ opacity: 0, y: -10 }}
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
+                        exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
                         className="absolute top-3 left-3 bg-warm-white/95 dark:bg-[#1A1A1A]/90 dark:border dark:border-white/10 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] uppercase tracking-wider font-bold text-airbnb-coral flex items-center gap-1.5 shadow-sm"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-airbnb-coral animate-pulse"></span>
@@ -164,57 +164,91 @@ export default function TripCards() {
                 </div>
 
                 {/* Info Section */}
-                <div className="p-4 flex flex-col gap-1.5 bg-warm-white flex-1 z-10 rounded-b-3xl">
-                  <div className="flex justify-between items-start gap-2">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-serif text-[19px] md:text-[21px] font-bold text-dark leading-tight tracking-tight truncate">
-                        {trip.destination}
-                      </h3>
-                      
-                      {/* Useful Info Row: Duration/Pace Pill + Stop Count */}
-                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted mt-1.5 flex-wrap">
-                        {cleanedMetadata && (
-                          <span className="inline-flex items-center gap-1 bg-cream/75 dark:bg-white/5 border border-border/70 dark:border-white/10 px-2 py-0.5 rounded-md font-semibold text-text-main dark:text-gray-200">
-                            <i className="ph-fill ph-clock text-airbnb-coral text-[11px]"></i>
-                            <span className="truncate max-w-[130px]">{cleanedMetadata}</span>
-                          </span>
-                        )}
-                        {stopCount > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted dark:text-gray-400">
-                            <i className="ph-fill ph-map-pin text-emerald-600 dark:text-emerald-400 text-[11px]"></i>
-                            <span>{stopCount} {stopLabel}</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                <div className="p-3.5 flex flex-col gap-1 bg-warm-white flex-1 rounded-b-3xl">
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-[19px] md:text-[21px] font-bold text-dark leading-tight tracking-tight truncate">
+                      {trip.destination}
+                    </h3>
                     
-                    <div className={`transition-all duration-300 shrink-0 mt-0.5 ${isSelected ? 'text-airbnb-coral translate-x-1' : 'text-text-muted/40 dark:text-gray-600 group-hover:text-text-main group-hover:translate-x-1'}`}>
-                      <i className="ph-bold ph-arrow-right text-lg"></i>
+                    {/* Useful Info Row: Duration/Pace Pill + Stop Count */}
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted mt-1 flex-nowrap min-w-0">
+                      {cleanedMetadata && (
+                        <span className="inline-flex items-center gap-1 bg-cream/75 dark:bg-white/5 border border-border/70 dark:border-white/10 px-1.5 py-0.5 rounded-md font-semibold text-text-main dark:text-gray-200 min-w-0">
+                          <i className="ph-fill ph-clock text-airbnb-coral text-[11px] shrink-0" aria-hidden="true"></i>
+                          <span className="truncate">{cleanedMetadata}</span>
+                        </span>
+                      )}
+                      {stopCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted dark:text-gray-400 shrink-0 whitespace-nowrap">
+                          <i className="ph-fill ph-map-pin text-emerald-600 dark:text-emerald-400 text-[11px]" aria-hidden="true"></i>
+                          <span>{stopCount} {stopLabel}</span>
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  <p className="text-[11px] font-medium text-text-main/80 mt-1 truncate">
+                  <p className="text-[11px] font-medium text-text-main/80 mt-0.5 truncate">
                     {trip.highlights}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 mt-2.5">
+                  <div className="flex flex-wrap gap-1.5 mt-1.5">
                     {trip.tags?.map((tag: string) => (
-                      <span key={tag} className="px-2 py-1 bg-soft-beige dark:bg-white/5 rounded-md text-[10px] font-bold uppercase tracking-wider text-dark/70 dark:text-gray-300 border border-border/50 dark:border-white/10 shadow-sm">
+                      <span key={tag} className="px-2 py-0.5 bg-soft-beige dark:bg-white/5 rounded-md text-[10px] font-bold uppercase tracking-wider text-dark/70 dark:text-gray-300 border border-border/50 dark:border-white/10 shadow-sm">
                         {tag}
                       </span>
                     ))}
                   </div>
+
+                  {/* Clear Interactive Footer CTA (Stretched Click Target) */}
+                  <footer className="mt-auto pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(trip)}
+                      aria-expanded={isSelected}
+                      aria-controls={isSelected ? "itinerary-view" : undefined}
+                      aria-label={`${isSelected ? ui("viewingItinerary") : ui("viewItinerary")} — ${ui("day")} ${trip.id}: ${trip.destination}`}
+                      className={`w-full min-h-[34px] flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-3xl ${
+                        isSelected
+                          ? "bg-airbnb-coral text-white border border-airbnb-coral shadow-sm"
+                          : "bg-cream/90 dark:bg-white/[0.06] text-text-main dark:text-gray-100 border border-border/80 dark:border-white/15 group-hover:bg-airbnb-coral group-hover:text-white group-hover:border-airbnb-coral"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {isSelected ? ui("viewingItinerary") : ui("viewItinerary")}
+                      </span>
+                      <span
+                        className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full shrink-0 flex items-center justify-center transition-all duration-200 ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-airbnb-coral text-white group-hover:bg-white group-hover:text-airbnb-coral"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <i
+                          className={`ph-bold ${
+                            isSelected
+                              ? "ph-arrow-down text-[11px]"
+                              : "ph-arrow-right text-[11px] group-hover:translate-x-0.5 transition-transform"
+                          }`}
+                        ></i>
+                      </span>
+                    </button>
+                  </footer>
                 </div>
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>
 
-        {/* Mobile / Tablet Swipe Cue */}
-        <div className="flex lg:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted/70 dark:text-neutral-400 mt-0.5 mb-2">
-          <i className="ph-bold ph-arrows-left-right text-xs"></i>
-          <span>{ui("swipeToExplore")}</span>
-        </div>
+        {/* Tap to View Details Cue */}
+        {!selectedDays && (
+          <div className="flex items-center justify-center mt-0.5 mb-3 px-4 text-center">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warm-white dark:bg-white/[0.05] border border-border/70 dark:border-white/10 text-[11px] font-medium text-text-main/85 dark:text-neutral-300 shadow-2xs">
+              <i className="ph-fill ph-hand-tap text-airbnb-coral text-xs" aria-hidden="true"></i>
+              <span>{ui("tapToViewItinerary")}</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {selectedDays && (
