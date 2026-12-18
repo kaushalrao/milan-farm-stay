@@ -93,7 +93,7 @@ export default function Hero() {
                 alt="Road Trip"
                 fill
                 sizes="(min-width: 1024px) 280px, 50vw"
-                loading="lazy"
+                loading="eager"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
             </div>
