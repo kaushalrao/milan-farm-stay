@@ -3,36 +3,12 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { SearchItem, SearchCategory } from "@/types/search";
+import type { TripOption, TimelineStop, RestaurantStop } from "@/types/itinerary";
 import { RENTAL_VENDORS } from "@/data/rentals";
 import { MENU_DATA } from "@/data/foodMenu";
 import { STAYS_DATA } from "@/data/staysData";
-
-interface RawTripOption {
-  id: string;
-  destination: string;
-  metadata?: string;
-  highlights?: string;
-  tags?: string[];
-}
-
-interface RawStop {
-  title: string;
-  category?: string;
-  desc?: string;
-  tips?: string;
-  drivingTime?: string;
-  duration?: string;
-  bestTime?: string;
-  mapsUrl?: string;
-}
-
-interface RawRestaurant {
-  title: string;
-  category?: string;
-  desc?: string;
-  tags?: string[];
-  mapsUrl?: string;
-}
+import { CONTACTS, EXTERNAL_LINKS } from "@/config/site";
+import { buildWhatsAppUrl, slugify } from "@/utils/browser";
 
 export function useSearchIndex() {
   const tData = useTranslations("Data");
@@ -44,7 +20,7 @@ export function useSearchIndex() {
 
     // 1. Trip Options / Days (Day 1 to 5)
     try {
-      const tripOptions = (tData.raw("tripOptions") as RawTripOption[]) || [];
+      const tripOptions = (tData.raw("tripOptions") as TripOption[]) || [];
       tripOptions.forEach((trip) => {
         items.push({
           id: `trip-${trip.id}`,
@@ -66,12 +42,12 @@ export function useSearchIndex() {
     }
 
     // 2. Itinerary Stops across all days
-    const stopLists: { dayId: string; stops: RawStop[] }[] = [
-      { dayId: "1", stops: (tData.raw("roadTripStops") as RawStop[]) || [] },
-      { dayId: "2", stops: (tData.raw("day2Stops") as RawStop[]) || [] },
-      { dayId: "3", stops: (tData.raw("day3Stops") as RawStop[]) || [] },
-      { dayId: "4", stops: (tData.raw("day4Stops") as RawStop[]) || [] },
-      { dayId: "5", stops: (tData.raw("day5Stops") as RawStop[]) || [] },
+    const stopLists: { dayId: string; stops: TimelineStop[] }[] = [
+      { dayId: "1", stops: (tData.raw("roadTripStops") as TimelineStop[]) || [] },
+      { dayId: "2", stops: (tData.raw("day2Stops") as TimelineStop[]) || [] },
+      { dayId: "3", stops: (tData.raw("day3Stops") as TimelineStop[]) || [] },
+      { dayId: "4", stops: (tData.raw("day4Stops") as TimelineStop[]) || [] },
+      { dayId: "5", stops: (tData.raw("day5Stops") as TimelineStop[]) || [] },
     ];
 
     stopLists.forEach(({ dayId, stops }) => {
@@ -79,7 +55,7 @@ export function useSearchIndex() {
         stops.forEach((stop, idx) => {
           if (!stop?.title) return;
           const tags = [stop.category, stop.drivingTime, stop.duration].filter((t): t is string => Boolean(t));
-          const stopSlug = stop.title ? `stop-${stop.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : `stop-${idx}`;
+          const stopSlug = `stop-${slugify(stop.title)}`;
           const lowerStopTitle = stop.title.toLowerCase();
 
           // Build stop-specific keywords to ensure search precision
@@ -123,9 +99,9 @@ export function useSearchIndex() {
     });
 
     // 3. Restaurants & Highway Food Stops
-    const restaurantLists: { dayId: string; list: RawRestaurant[] }[] = [
-      { dayId: "1", list: (tData.raw("day1Restaurants") as RawRestaurant[]) || [] },
-      { dayId: "2", list: (tData.raw("day2Restaurants") as RawRestaurant[]) || [] },
+    const restaurantLists: { dayId: string; list: RestaurantStop[] }[] = [
+      { dayId: "1", list: (tData.raw("day1Restaurants") as RestaurantStop[]) || [] },
+      { dayId: "2", list: (tData.raw("day2Restaurants") as RestaurantStop[]) || [] },
     ];
 
     restaurantLists.forEach(({ dayId, list }) => {
@@ -163,7 +139,7 @@ export function useSearchIndex() {
     // 4. Prasad Home Made Food Menu Items
     Object.entries(MENU_DATA).forEach(([catName, menuItems]) => {
       menuItems.forEach((food, idx) => {
-        const foodSlug = `food-${food.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const foodSlug = `food-${slugify(food.name)}`;
         items.push({
           id: `menu-${catName.toLowerCase()}-${idx}`,
           title: food.name,
@@ -306,7 +282,7 @@ export function useSearchIndex() {
       items.push({
         id: "host-athula",
         title: `${tPage("host1Name")} (${tPage("host1Role")})`,
-        description: `${tPage("host1Desc")} • Phone: +91 9448244666`,
+        description: `${tPage("host1Desc")} • Phone: +91 ${CONTACTS.hostAthula.phoneLocal}`,
         category: "actions",
         badge: tSearch("badgeQuickAction"),
         tags: ["Host", "Contact"],
@@ -321,7 +297,7 @@ export function useSearchIndex() {
       items.push({
         id: "host-kaushal",
         title: `${tPage("host2Name")} (${tPage("host2Role")})`,
-        description: `${tPage("host2Desc")} • Phone: +91 9448632666`,
+        description: `${tPage("host2Desc")} • Phone: +91 ${CONTACTS.hostKaushal.phoneLocal}`,
         category: "actions",
         badge: tSearch("badgeQuickAction"),
         tags: ["Host", "Contact"],
@@ -432,7 +408,7 @@ export function useSearchIndex() {
       icon: "ph-whatsapp-logo",
       action: {
         type: "external",
-        href: "https://wa.me/919448244666",
+        href: buildWhatsAppUrl(CONTACTS.hostAthula.whatsappNumber),
         external: true,
       },
       keywords: ["whatsapp", "chat", "message host", "help", "ವಾಟ್ಸಾಪ್", "ಸಹಾಯ"],
@@ -448,7 +424,7 @@ export function useSearchIndex() {
       icon: "ph-navigation-arrow",
       action: {
         type: "external",
-        href: "https://maps.app.goo.gl/27tXcbhyWdxo7We8A",
+        href: EXTERNAL_LINKS.stayMapsPrimary,
         external: true,
       },
       keywords: [

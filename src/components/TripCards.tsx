@@ -4,6 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import type { TripOption } from "@/types/itinerary";
 
 const ItineraryTimeline = dynamic(() => import("./ItineraryTimeline"), {
   loading: () => (
@@ -12,16 +13,6 @@ const ItineraryTimeline = dynamic(() => import("./ItineraryTimeline"), {
     </div>
   ),
 });
-
-interface TripOption {
-  id: string;
-  hash?: string;
-  destination: string;
-  metadata?: string;
-  highlights?: string;
-  tags?: string[];
-  img: string;
-}
 
 export default function TripCards() {
   const t = useTranslations("Data");
@@ -109,7 +100,7 @@ export default function TripCards() {
         </div>
 
         {/* Horizontal Scroll Container */}
-        <div className="flex lg:grid lg:grid-cols-5 gap-3 md:gap-4 overflow-x-auto lg:overflow-visible overscroll-x-contain snap-x snap-proximity lg:snap-none pt-5 pb-6 px-4 scroll-px-4 md:px-2 lg:px-0 lg:pt-4 lg:pb-4 w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex lg:grid lg:grid-cols-5 gap-3 md:gap-4 overflow-x-auto lg:overflow-visible overscroll-x-contain snap-x snap-proximity lg:snap-none pt-5 pb-6 px-4 scroll-px-4 md:px-2 lg:px-0 lg:pt-4 lg:pb-4 w-full no-scrollbar">
           {tripOptions.map((trip, idx) => {
             const isSelected = selectedDays === trip.id;
             const stopCount = getStopCount(trip.id);

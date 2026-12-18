@@ -8,15 +8,16 @@ import JioMartDelivery from "@/components/JioMartDelivery";
 import HostProfile from "@/components/HostProfile";
 import ShareButton from "@/components/ShareButton";
 import Footer from "@/components/Footer";
-import { useTranslations } from "next-intl";
-
 import TravelRentalsCard from "@/components/TravelRentalsCard";
 import CoffeeShowcaseCard from "@/components/CoffeeShowcaseCard";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { CONTACTS } from "@/config/site";
+import { useTranslations } from "next-intl";
 
 export default function Home() {
   const t = useTranslations("Page");
-  
+
   return (
     <>
       <Navbar />
@@ -27,15 +28,8 @@ export default function Home() {
         {/* Section 1: Contacts / Meet Your Hosts */}
         <section className="pt-2 md:pt-6 pb-2 md:pb-4 scroll-mt-24" id="contacts">
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
-            <div className="flex items-center gap-4 mb-3 md:mb-5">
-              <div className="flex-1 h-px bg-border"></div>
-              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
-                {t("yourHosts")}
-              </h2>
-              <div className="flex-1 h-px bg-border"></div>
-            </div>
+            <SectionHeading title={t("yourHosts")} />
 
-            {/* Host Profiles */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 max-w-4xl mx-auto lg:max-w-5xl items-stretch">
               <HostProfile
                 id="host-athula"
@@ -45,7 +39,7 @@ export default function Home() {
                 imgClass="w-full h-full object-cover scale-[1.7] origin-[30%_20%]"
                 desc={t("host1Desc")}
                 years={t("host1Years")}
-                phone="9448244666"
+                phone={CONTACTS.hostAthula.phoneLocal}
               />
               <HostProfile
                 id="host-kaushal"
@@ -54,7 +48,7 @@ export default function Home() {
                 image="/images/kaushal.jpg"
                 desc={t("host2Desc")}
                 years={t("host2Years")}
-                phone="9448632666"
+                phone={CONTACTS.hostKaushal.phoneLocal}
               />
             </div>
           </div>
@@ -63,13 +57,7 @@ export default function Home() {
         {/* Food & Delivery Section (including Estate Coffee) */}
         <section className="pt-2 pb-5 md:pt-4 md:pb-6 scroll-mt-24" id="food">
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
-            <div className="flex items-center gap-4 mb-3 md:mb-5">
-              <div className="flex-1 h-px bg-border"></div>
-              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
-                {t("foodAndDelivery")}
-              </h2>
-              <div className="flex-1 h-px bg-border"></div>
-            </div>
+            <SectionHeading title={t("foodAndDelivery")} />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 items-stretch">
               <HomeCook />
@@ -82,13 +70,7 @@ export default function Home() {
 
         <section className="pt-2 pb-5 md:pt-4 md:pb-6 scroll-mt-24" id="taxi">
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
-            <div className="flex items-center gap-4 mb-4 md:mb-5">
-              <div className="flex-1 h-px bg-border"></div>
-              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
-                {t("travelAndRentals")}
-              </h2>
-              <div className="flex-1 h-px bg-border"></div>
-            </div>
+            <SectionHeading title={t("travelAndRentals")} className="mb-4 md:mb-5" />
 
             <TravelRentalsCard />
           </div>
@@ -100,7 +82,6 @@ export default function Home() {
       </main>
       <Footer />
       <MobileBottomNav />
-      
     </>
   );
 }

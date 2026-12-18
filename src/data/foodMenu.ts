@@ -39,6 +39,8 @@ export const MENU_DATA: MenuCategory = {
   ]
 };
 
+import { CONTACTS } from "@/config/site";
+
 export const CATEGORIES = Object.keys(MENU_DATA);
-export const VENDOR_PHONE_NUMBER = "919482214882";
+export const VENDOR_PHONE_NUMBER = CONTACTS.prasadFood.whatsappNumber;
 

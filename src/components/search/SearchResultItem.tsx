@@ -16,16 +16,17 @@ export default function SearchResultItem({
   query,
   onSelect,
 }: SearchResultItemProps) {
-  // Highlight matched substrings in title
+  // Highlight matched substrings in title (avoid stateful /g regex.test inside map)
   const highlightedTitle = useMemo(() => {
-    if (!query.trim()) return item.title;
     const q = query.trim();
+    if (!q) return item.title;
+    const lowerQ = q.toLowerCase();
     const regex = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
     const parts = item.title.split(regex);
     return (
       <>
         {parts.map((part, i) =>
-          regex.test(part) ? (
+          part.toLowerCase() === lowerQ ? (
             <span key={i} className="text-airbnb-coral font-bold underline underline-offset-2">
               {part}
             </span>

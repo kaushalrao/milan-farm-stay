@@ -1,7 +1,8 @@
 import { Metadata } from "next";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import StayDirectory from "@/components/StayDirectory";
+import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   title: "Stay With Us - Airbnb Cottages & 4BHK Villa | Milan Farm Stays",
@@ -16,16 +17,9 @@ export const metadata: Metadata = {
 };
 
 export default async function StayPage() {
-  const messages = (await getMessages()) as Record<string, unknown>;
+  const messages = await getMessages();
   return (
-    <NextIntlClientProvider
-      messages={
-        {
-          Stays: messages.Stays,
-          PageShare: messages.PageShare,
-        } as AbstractIntlMessages
-      }
-    >
+    <NextIntlClientProvider messages={pickMessages(messages, ["Stays", "PageShare"])}>
       <StayDirectory />
     </NextIntlClientProvider>
   );

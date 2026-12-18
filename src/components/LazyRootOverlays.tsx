@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearch } from "@/context/SearchContext";
+import { isIOSDevice, isStandalonePWA } from "@/utils/browser";
 
 const SearchModal = dynamic(() => import("./search/SearchModal"), { ssr: false });
 const InstallPrompt = dynamic(() => import("./InstallPrompt"), { ssr: false });
 
-interface BeforeInstallPromptEvent extends Event {
+export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
@@ -23,21 +24,17 @@ export default function LazyRootOverlays() {
 
   useEffect(() => {
     if (isOpen && !hasOpenedSearch) {
-      setTimeout(() => setHasOpenedSearch(true), 0);
+      const timer = window.setTimeout(() => setHasOpenedSearch(true), 0);
+      return () => window.clearTimeout(timer);
     }
   }, [isOpen, hasOpenedSearch]);
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      ("standalone" in window.navigator &&
-        Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone));
-    if (isStandalone) return;
+    if (isStandalonePWA()) return;
 
-    const isIOSDevice = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-    if (isIOSDevice) {
-      const timer = setTimeout(() => setShouldShowInstall(true), 2000);
-      return () => clearTimeout(timer);
+    if (isIOSDevice()) {
+      const timer = window.setTimeout(() => setShouldShowInstall(true), 2000);
+      return () => window.clearTimeout(timer);
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {

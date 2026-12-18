@@ -1,19 +1,33 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Plus, Minus, Calendar, Send, Leaf, ArrowLeft, Info, Search, Users, ChevronUp, ChevronDown, User, Sun, Moon } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
-import PageShareButton from "./PageShareButton";
-import { useTranslations, useLocale } from "next-intl";
+import { Calendar, Send, Leaf, Info, Search, Users, ChevronUp, ChevronDown, User, Sun, Moon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { MENU_DATA, CATEGORIES, VENDOR_PHONE_NUMBER } from "@/data/foodMenu";
+import { STORAGE_KEYS } from "@/config/site";
+import {
+  getLocalDateString,
+  openWhatsApp,
+  safeLocalStorageGet,
+  safeLocalStorageSet,
+  slugify,
+} from "@/utils/browser";
+import SubpageHeader from "./ui/SubpageHeader";
+import QuantityStepper from "./ui/QuantityStepper";
+import Modal from "./ui/Modal";
+
+const ALL_MENU_ITEMS = Object.values(MENU_DATA).flat();
 
 export default function FoodOrderForm() {
   const [date, setDate] = useState("");
+  const [todayDate, setTodayDate] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
 
-  // Set default date to today to avoid native placeholder quirks
+  // Set default date to local today after mount to avoid UTC shift & SSR hydration mismatch
   useEffect(() => {
-    setDate(new Date().toISOString().split("T")[0]);
+    const localToday = getLocalDateString();
+    setTodayDate(localToday);
+    setDate(localToday);
   }, []);
   const [meal, setMeal] = useState<"Lunch" | "Dinner" | "">("Dinner");
   const [cart, setCart] = useState<{ [itemName: string]: number }>({});
@@ -22,7 +36,6 @@ export default function FoodOrderForm() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
-  const locale = useLocale();
   const t = useTranslations("FoodOrderForm");
 
   // Initialize with empty state to prevent hydration mismatch
@@ -31,28 +44,26 @@ export default function FoodOrderForm() {
 
   // Load from local storage on mount
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedName = localStorage.getItem("mfs_customerName");
-      const savedMeal = localStorage.getItem("mfs_meal");
-      const savedInstructions = localStorage.getItem("mfs_instructions");
+    const savedName = safeLocalStorageGet(STORAGE_KEYS.customerName);
+    const savedMeal = safeLocalStorageGet(STORAGE_KEYS.meal);
+    const savedInstructions = safeLocalStorageGet(STORAGE_KEYS.instructions);
 
-      if (savedName) setCustomerName(savedName);
-      if (savedMeal === "Lunch" || savedMeal === "Dinner") setMeal(savedMeal as "Lunch" | "Dinner");
-      if (savedInstructions) setSpecialInstructions(savedInstructions);
-    }
+    if (savedName) setCustomerName(savedName);
+    if (savedMeal === "Lunch" || savedMeal === "Dinner") setMeal(savedMeal);
+    if (savedInstructions) setSpecialInstructions(savedInstructions);
   }, []);
 
   // Save to local storage when values change
   useEffect(() => {
-    localStorage.setItem("mfs_customerName", customerName);
+    safeLocalStorageSet(STORAGE_KEYS.customerName, customerName);
   }, [customerName]);
 
   useEffect(() => {
-    localStorage.setItem("mfs_meal", meal);
+    safeLocalStorageSet(STORAGE_KEYS.meal, meal);
   }, [meal]);
 
   useEffect(() => {
-    localStorage.setItem("mfs_instructions", specialInstructions);
+    safeLocalStorageSet(STORAGE_KEYS.instructions, specialInstructions);
   }, [specialInstructions]);
 
   // Refs for scrollspy
@@ -142,8 +153,7 @@ export default function FoodOrderForm() {
 
   const getItemQuantity = (itemName: string) => cart[itemName] || 0;
 
-  const allItems = Object.values(MENU_DATA).flat();
-  const getPrice = (name: string) => allItems.find(item => item.name === name)?.price || 0;
+  const getPrice = (name: string) => ALL_MENU_ITEMS.find((item) => item.name === name)?.price || 0;
 
   const subTotal = Object.entries(cart).reduce((sum, [name, qty]) => sum + (getPrice(name) * qty), 0);
   const deliveryFee = (subTotal > 0 && subTotal < 600) ? 100 : 0;
@@ -186,69 +196,35 @@ export default function FoodOrderForm() {
       message += `\n\n*Special Instructions:*\n${specialInstructions.trim()}`;
     }
 
-    const encodedMessage = encodeURIComponent(message);
-    const url = `https://wa.me/${VENDOR_PHONE_NUMBER}?text=${encodedMessage}`;
-
-    if (typeof window !== "undefined") {
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      if (isMobile) {
-        window.location.href = url;
-      } else {
-        window.open(url, "_blank");
-      }
-    }
+    openWhatsApp(VENDOR_PHONE_NUMBER, message);
   };
+
+  const hasMatchingItems = ALL_MENU_ITEMS.some((item) =>
+    item.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <>
-      <div className="max-w-3xl mx-auto w-full relative">
-        {/* Fixed Top Navigation */}
-        <div className="fixed top-0 left-0 right-0 z-50 bg-cream/95 backdrop-blur-xl border-b border-border shadow-sm">
-          <div className="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
-              <button
-                onClick={() => window.history.back()}
-                className="p-1.5 sm:p-2 -ml-1 sm:-ml-2 hover:bg-soft-beige rounded-full transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
-                aria-label="Go back"
-              >
-                <ArrowLeft className="w-5 h-5 text-text-main" />
-              </button>
-
-              <div className="w-8 h-8 rounded-full bg-forest-soft flex items-center justify-center border border-forest-border shrink-0 hidden sm:flex">
-                <Leaf className="w-4 h-4 text-forest-text" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h1 className="text-base sm:text-lg md:text-xl font-bold text-forest-text leading-tight truncate">
-                  {t("title")}
-                </h1>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <PageShareButton />
-              <ThemeToggle />
-              <select
-                value={locale}
-                onChange={(e) => {
-                  document.cookie = `NEXT_LOCALE=${e.target.value}; path=/; max-age=31536000`;
-                  window.location.reload();
-                }}
-                className="bg-warm-white text-text-main font-medium border border-border-strong/70 hover:border-border-strong rounded-md px-1 sm:px-1.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text text-[11px] sm:text-xs cursor-pointer transition-colors"
-                aria-label="Select Language"
-              >
-                <option value="en">English</option>
-                <option value="kn">ಕನ್ನಡ</option>
-                <option value="te">తెలుగు</option>
-                <option value="ta">தமிழ்</option>
-                <option value="ml">മലയാളം</option>
-                <option value="hi">हिन्दी</option>
-              </select>
-            </div>
+      <SubpageHeader
+        useHistoryBack
+        backHref="/"
+        title={t("title")}
+        maxWidthClass="max-w-3xl"
+        accentHoverClass="hover:text-forest-text"
+        focusOutlineClass="focus-visible:outline-forest-text"
+        titleColorClass="text-forest-text"
+        surfaceClass="bg-cream/95"
+        showLanguageSelect
+        leadingIcon={
+          <div className="w-8 h-8 rounded-full bg-forest-soft flex items-center justify-center border border-forest-border">
+            <Leaf className="w-4 h-4 text-forest-text" />
           </div>
-        </div>
+        }
+      />
 
+      <div className="max-w-3xl mx-auto w-full relative">
         {/* Streamlined Hero Header */}
-        <header className="pt-28 pb-8 px-6 text-center relative">
+        <header className="pt-8 sm:pt-12 pb-8 px-6 text-center relative">
           <div className="inline-flex items-center justify-center p-3 bg-forest-soft text-forest-text rounded-full mb-4 shadow-sm border border-forest-border">
             <Leaf className="w-6 h-6" />
           </div>
@@ -307,7 +283,7 @@ export default function FoodOrderForm() {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     className="w-full bg-transparent border-none outline-none text-right text-base font-semibold cursor-pointer text-text-main"
-                    min={new Date().toISOString().split("T")[0]}
+                    min={todayDate || undefined}
                     onClick={(e) => {
                       e.stopPropagation();
                       try {
@@ -407,7 +383,7 @@ export default function FoodOrderForm() {
                     return (
                       <div
                         key={item.name}
-                        id={`food-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                        id={`food-${slugify(item.name)}`}
                         className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 md:p-6 rounded-3xl transition-all duration-300 scroll-mt-28 ${isActive
                           ? "bg-warm-white border-forest-text/40 shadow-lg ring-1 ring-forest-text/25 transform scale-[1.01] z-10 relative"
                           : "bg-warm-white border-border hover:border-border-strong hover:shadow-md"
@@ -441,31 +417,13 @@ export default function FoodOrderForm() {
 
                         {/* Quantity Controls */}
                         <div className="sm:self-center self-start mt-2 sm:mt-0">
-                          <div className={`flex items-center rounded-2xl p-1 transition-all duration-300 border shadow-sm ${isActive
-                              ? "bg-forest-solid text-white border-forest-solid"
-                              : "bg-soft-beige text-text-secondary border-border-strong/70"
-                            }`}>
-                            <button
-                              onClick={() => handleDecrement(item.name)}
-                              disabled={qty === 0}
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${isActive ? "hover:bg-black/20 cursor-pointer" : "opacity-50 cursor-not-allowed"
-                                }`}
-                            >
-                              <Minus className="w-5 h-5" />
-                            </button>
-
-                            <span className={`w-8 text-center font-bold text-base ${isActive ? "text-white" : "text-text-main"}`}>
-                              {qty}
-                            </span>
-
-                            <button
-                              onClick={() => handleIncrement(item.name)}
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${isActive ? "hover:bg-black/20" : "hover:bg-muted text-text-main"
-                                }`}
-                            >
-                              <Plus className="w-5 h-5" />
-                            </button>
-                          </div>
+                          <QuantityStepper
+                            value={qty}
+                            onIncrement={() => handleIncrement(item.name)}
+                            onDecrement={() => handleDecrement(item.name)}
+                            itemLabel={item.name}
+                            tone="forest"
+                          />
                         </div>
                       </div>
                     );
@@ -475,10 +433,10 @@ export default function FoodOrderForm() {
             );
           })}
 
-          {Object.values(MENU_DATA).flat().filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
+          {!hasMatchingItems && (
             <div className="text-center py-12 text-text-muted">
               <Search className="w-12 h-12 mx-auto mb-3 opacity-20" />
-              <p className="font-medium text-lg">No items found for "{searchQuery}"</p>
+              <p className="font-medium text-lg">No items found for &ldquo;{searchQuery}&rdquo;</p>
               <button
                 onClick={() => setSearchQuery("")}
                 className="mt-4 text-forest-green font-semibold hover:underline"
@@ -580,17 +538,16 @@ export default function FoodOrderForm() {
       </div>
 
       {/* Confirmation Modal */}
-      {isConfirmModalOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto touch-auto"
-          style={{ zIndex: 9999 }}
-          onClick={() => setIsConfirmModalOpen(false)}
-        >
-          <div
-            className="bg-warm-white border border-border rounded-3xl p-5 md:p-6 w-full max-w-md shadow-2xl transform transition-all relative pointer-events-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-xl font-black text-forest-text mb-4">Confirm Your Order</h3>
+      <Modal
+        isOpen={isConfirmModalOpen}
+        onClose={() => setIsConfirmModalOpen(false)}
+        ariaLabelledBy="food-confirm-title"
+        maxWidthClass="max-w-md"
+        className="p-5 md:p-6"
+      >
+        <h3 id="food-confirm-title" className="text-xl font-black text-forest-text mb-4">
+          Confirm Your Order
+        </h3>
 
             <div className="space-y-4 mb-6">
               <div className="bg-soft-beige/65 rounded-2xl p-4 text-sm border border-border">
@@ -669,9 +626,7 @@ export default function FoodOrderForm() {
                 Confirm & Send
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   );
 }

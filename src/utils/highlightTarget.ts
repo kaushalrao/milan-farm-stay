@@ -1,9 +1,11 @@
+import { slugify } from "@/utils/browser";
+
 export function highlightTargetElement(elementIdOrSelector: string, delay: number = 100) {
   if (typeof window === "undefined" || !elementIdOrSelector) return;
 
   const cleanId = elementIdOrSelector.replace(/^[#/?]+/, "");
 
-  setTimeout(() => {
+  window.setTimeout(() => {
     // 1. Try by exact ID
     let target = document.getElementById(cleanId);
 
@@ -22,7 +24,7 @@ export function highlightTargetElement(elementIdOrSelector: string, delay: numbe
       target =
         Array.from(document.querySelectorAll<HTMLElement>(".stop-card")).find((el) => {
           const title = el.getAttribute("data-stop-title") || "";
-          return title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === slug;
+          return slugify(title) === slug;
         }) || null;
     }
 
@@ -36,16 +38,13 @@ export function highlightTargetElement(elementIdOrSelector: string, delay: numbe
     }
 
     if (target) {
-      // Smooth scroll with offset positioning
       target.scrollIntoView({ behavior: "smooth", block: "center" });
 
-      // Apply highlight class
       target.classList.remove("search-highlight-target");
       void target.offsetWidth; // Force DOM reflow to restart CSS animation
       target.classList.add("search-highlight-target");
 
-      // Clean up class after animation finishes
-      setTimeout(() => {
+      window.setTimeout(() => {
         target?.classList.remove("search-highlight-target");
       }, 2600);
     }

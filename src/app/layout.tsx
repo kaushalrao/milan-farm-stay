@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -8,6 +8,8 @@ import { SearchProvider } from "@/context/SearchContext";
 import { MotionProvider } from "@/components/MotionProvider";
 import LazyRootOverlays from "@/components/LazyRootOverlays";
 import SearchTargetWatcher from "@/components/search/SearchTargetWatcher";
+import { SUB_ROUTE_MESSAGE_NAMESPACES } from "@/config/site";
+import { omitMessages } from "@/i18n/messages";
 import "../styles/phosphor.css";
 import "./globals.css";
 
@@ -49,21 +51,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
-
-  // Exclude sub-route-only namespaces (CoffeeOrderForm, FoodOrderForm, Rentals, PageShare, TripPlanner) from root HTML
-  const {
-    CoffeeOrderForm: _coffee,
-    FoodOrderForm: _food,
-    Rentals: _rentals,
-    PageShare: _pageShare,
-    TripPlanner: _tripPlanner,
-    ...rootMessages
-  } = messages as Record<string, unknown>;
-  void _coffee;
-  void _food;
-  void _rentals;
-  void _pageShare;
-  void _tripPlanner;
+  const rootMessages = omitMessages(messages, SUB_ROUTE_MESSAGE_NAMESPACES);
 
   return (
     <html
@@ -73,7 +61,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-cream text-text-main font-sans overflow-x-hidden">
-        <NextIntlClientProvider messages={rootMessages as AbstractIntlMessages}>
+        <NextIntlClientProvider messages={rootMessages}>
           <SerwistProvider
             swUrl="/serwist/sw.js"
             disable={process.env.NODE_ENV === "development"}

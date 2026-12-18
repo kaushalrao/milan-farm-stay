@@ -10,8 +10,8 @@ import SearchCategoryFilter from "./SearchCategoryFilter";
 import SearchResultItem from "./SearchResultItem";
 import SearchSuggestions from "./SearchSuggestions";
 import { useTranslations } from "next-intl";
-
-const RECENT_KEY = "milan_recent_searches";
+import { STORAGE_KEYS } from "@/config/site";
+import { safeLocalStorageGet, safeLocalStorageSet } from "@/utils/browser";
 
 export default function SearchModal() {
   const { isOpen } = useSearch();
@@ -24,8 +24,8 @@ export default function SearchModal() {
 }
 
 function SearchModalContent() {
-  const { isOpen, closeSearch, query, setQuery, activeCategory, setActiveCategory } = useSearch();
-  const { search, searchItems } = useSearchIndex();
+  const { closeSearch, query, setQuery, activeCategory, setActiveCategory } = useSearch();
+  const { search } = useSearchIndex();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -35,22 +35,22 @@ function SearchModalContent() {
 
   const tSearch = useTranslations("Search");
 
-  // Get filtered results
-  const results = search(query, activeCategory);
+  // Compute all matches once, then filter & count in O(n)
+  const allMatches = React.useMemo(() => search(query, "all"), [query, search]);
+  const results = React.useMemo(
+    () => (activeCategory === "all" ? allMatches : allMatches.filter((item) => item.category === activeCategory)),
+    [allMatches, activeCategory]
+  );
 
   // Category counts when a query is present
   const categoryCounts = React.useMemo(() => {
     if (!query.trim()) return undefined;
-    const counts: Partial<Record<SearchCategory, number>> = { all: 0 };
-    searchItems.forEach((item) => {
-      const matches = search(query, item.category).some((r) => r.id === item.id);
-      if (matches) {
-        counts[item.category] = (counts[item.category] || 0) + 1;
-        counts.all = (counts.all || 0) + 1;
-      }
-    });
+    const counts: Partial<Record<SearchCategory, number>> = { all: allMatches.length };
+    for (const item of allMatches) {
+      counts[item.category] = (counts[item.category] || 0) + 1;
+    }
     return counts;
-  }, [query, search, searchItems]);
+  }, [query, allMatches]);
 
   // Focus input on open/mount
   useEffect(() => {
@@ -72,14 +72,15 @@ function SearchModalContent() {
 
   // Save to recent searches
   const saveRecentSearch = useCallback((term: string) => {
-    if (!term.trim()) return;
+    const trimmed = term.trim();
+    if (!trimmed) return;
     try {
-      const stored = localStorage.getItem(RECENT_KEY);
+      const stored = safeLocalStorageGet(STORAGE_KEYS.recentSearches);
       const list: string[] = stored ? JSON.parse(stored) : [];
-      const updated = [term.trim(), ...list.filter((t) => t.toLowerCase() !== term.trim().toLowerCase())].slice(0, 8);
-      localStorage.setItem(RECENT_KEY, JSON.stringify(updated));
+      const updated = [trimmed, ...list.filter((t) => t.toLowerCase() !== trimmed.toLowerCase())].slice(0, 8);
+      safeLocalStorageSet(STORAGE_KEYS.recentSearches, JSON.stringify(updated));
     } catch {
-      // ignore
+      // ignore malformed JSON
     }
   }, []);
 
@@ -271,7 +272,7 @@ function SearchModalContent() {
                   onSelectCategory={handleCategorySelect}
                 />
               ) : results.length > 0 ? (
-                <div className="space-y-1">
+                <div className="space-y-1" role="listbox" aria-label="Search results">
                   {results.map((item, index) => (
                     <SearchResultItem
                       key={item.id}

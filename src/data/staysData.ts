@@ -27,7 +27,9 @@ export interface StayProperty {
   whatsappMessage: string;
 }
 
-export const HOST_PHONE = "9448244666";
+import { CONTACTS } from "@/config/site";
+
+export const HOST_PHONE = CONTACTS.hostAthula.phoneLocal;
 
 export const STAYS_DATA: StayProperty[] = [
   {

@@ -15,6 +15,7 @@ import {
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import GoogleMapsIcon from "./GoogleMapsIcon";
+import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
 
 export interface MapStop {
   title?: string;
@@ -69,13 +70,24 @@ interface UserLocationState {
   accuracy: number;
 }
 
-const STAY_COORDS: [number, number] = [13.1524102, 75.6523835];
+const STAY_COORDS: [number, number] = MAP_CONFIG.stayCoords;
+const NH75_KUNIGAL_HASSAN_VIA: [number, number][] = MAP_CONFIG.nh75ViaCoords;
 
-// Silent NH75 pass-through points (Kunigal & Hassan) so Day 1 routes via Kunigal-Hassan instead of Tumakuru-Arsikere
-const NH75_KUNIGAL_HASSAN_VIA: [number, number][] = [
-  [13.022, 77.025],
-  [13.003, 76.102],
-];
+// Static Leaflet icons created once at module scope instead of on every render
+const STAY_MARKER_ICON = L.divIcon({
+  className: "custom-leaflet-icon",
+  iconSize: [32, 32],
+  iconAnchor: [16, 16],
+  popupAnchor: [0, -16],
+  html: `<div style="background-color: #244234; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); border: 2px solid white;"><i class="ph-fill ph-house"></i></div>`,
+});
+
+const USER_LOCATION_ICON = L.divIcon({
+  className: "custom-leaflet-icon",
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+  html: `<div style="background-color: #0369A1; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 4px rgba(3,105,161,0.28), 0 2px 6px rgba(0,0,0,0.35);"></div>`,
+});
 
 // In-memory cache for OSRM road-following routes keyed by waypoint coordinate string
 const osrmRouteCache = new Map<string, [number, number][]>();
@@ -729,12 +741,7 @@ export default function MapView({
               />
               <Marker
                 position={[userLocation.lat, userLocation.lng]}
-                icon={L.divIcon({
-                  className: "custom-leaflet-icon",
-                  iconSize: [18, 18],
-                  iconAnchor: [9, 9],
-                  html: `<div style="background-color: #0369A1; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 4px rgba(3,105,161,0.28), 0 2px 6px rgba(0,0,0,0.35);"></div>`,
-                })}
+                icon={USER_LOCATION_ICON}
               >
                 <Tooltip direction="top" offset={[0, -10]}>
                   <span className="font-bold text-[11px]">{uiLabels.myLocation}</span>
@@ -746,13 +753,7 @@ export default function MapView({
           {/* Milan Farm Stay Home Marker */}
           <Marker
             position={STAY_COORDS}
-            icon={L.divIcon({
-              className: "custom-leaflet-icon",
-              iconSize: [32, 32],
-              iconAnchor: [16, 16],
-              popupAnchor: [0, -16],
-              html: `<div style="background-color: #244234; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); border: 2px solid white;"><i class="ph-fill ph-house"></i></div>`,
-            })}
+            icon={STAY_MARKER_ICON}
           >
             {!isModal && (
               <Tooltip direction="top" offset={[0, -16]}>
@@ -770,9 +771,9 @@ export default function MapView({
                   </h3>
                   <p className="text-[11px] text-text-muted mb-2.5">Your beautiful home base.</p>
                   <a
-                    href="https://maps.app.goo.gl/zvLZC6bhSsjBys9p7"
+                    href={EXTERNAL_LINKS.stayMapsPopup}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="map-cta-secondary flex items-center justify-center gap-1.5 w-full bg-soft-beige text-dark! border border-border py-1.5 rounded-xl text-xs font-bold transition-colors hover:bg-muted"
                   >
                     <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
@@ -966,7 +967,7 @@ export default function MapView({
         >
           <div
             ref={carouselRef}
-            className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-pl-3.5 px-3.5 py-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-pl-3.5 px-3.5 py-1 no-scrollbar"
           >
             {validStops.map((stop, idx) => {
               const food = isFoodStop(stop);

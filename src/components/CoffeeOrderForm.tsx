@@ -2,11 +2,14 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowLeft, Coffee, Plus, Minus, User, Sparkles, Check, Flame, Zap } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
-import PageShareButton from "./PageShareButton";
+import { Coffee, User, Sparkles, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Coffee3DHero from "./Coffee3DHero";
-import { useTranslations, useLocale } from "next-intl";
+import SubpageHeader from "./ui/SubpageHeader";
+import QuantityStepper from "./ui/QuantityStepper";
+import Modal from "./ui/Modal";
+import { STORAGE_KEYS } from "@/config/site";
+import { openWhatsApp, safeLocalStorageGet, safeLocalStorageSet } from "@/utils/browser";
 import {
   COFFEE_PACKS,
   HOST_PHONE_NUMBER,
@@ -20,7 +23,6 @@ import {
 
 export default function CoffeeOrderForm() {
   const t = useTranslations("CoffeeOrderForm");
-  const locale = useLocale();
 
   const [customerName, setCustomerName] = useState("");
   const [selectedCoffeeType, setSelectedCoffeeType] = useState<CoffeeTypeId | null>(null);
@@ -41,17 +43,16 @@ export default function CoffeeOrderForm() {
 
   // Load guest name from local storage on mount (shared with FoodOrderForm)
   useEffect(() => {
-    const savedName = localStorage.getItem("mfs_customerName");
+    const savedName = safeLocalStorageGet(STORAGE_KEYS.customerName);
     if (savedName) {
-      setTimeout(() => setCustomerName(savedName), 0);
+      const timer = window.setTimeout(() => setCustomerName(savedName), 0);
+      return () => window.clearTimeout(timer);
     }
   }, []);
 
   // Sync back to local storage
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("mfs_customerName", customerName);
-    }
+    safeLocalStorageSet(STORAGE_KEYS.customerName, customerName);
   }, [customerName]);
 
   const handleIncrement = (packId: string) => {
@@ -127,9 +128,6 @@ export default function CoffeeOrderForm() {
     if (!selectedCoffeeType || !selectedPowderType) return;
     setIsConfirmModalOpen(false);
 
-    const coffeeOption = COFFEE_TYPES.find((c) => c.id === selectedCoffeeType);
-    const powderOption = POWDER_TYPES.find((p) => p.id === selectedPowderType);
-
     const coffeeLabel =
       selectedCoffeeType === "arabica"
         ? `${t("arabicaTitle")} (${t("arabicaRatio")})`
@@ -158,91 +156,86 @@ export default function CoffeeOrderForm() {
     message += `*Total Payable:* ₹${totalAmount}\n\n`;
     message += `_Freshly roasted & ground at Milan Coffee Plantation_`;
 
-    const encodedMessage = encodeURIComponent(message);
-    const url = `https://wa.me/91${HOST_PHONE_NUMBER}?text=${encodedMessage}`;
+    openWhatsApp(`91${HOST_PHONE_NUMBER}`, message);
+  };
 
-    if (typeof window !== "undefined") {
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      if (isMobile) {
-        window.location.href = url;
-      } else {
-        window.open(url, "_blank");
-      }
+  const coffeeOptionCards = COFFEE_TYPES.map((option) => {
+    const isArabica = option.id === "arabica";
+    return {
+      id: option.id,
+      badge: isArabica ? t("arabicaBadge") : t("robustaBadge"),
+      title: isArabica ? t("arabicaTitle") : t("robustaTitle"),
+      ratio: isArabica ? t("arabicaRatio") : t("robustaRatio"),
+      desc: isArabica ? t("arabicaDesc") : t("robustaDesc"),
+      priceSummary: COFFEE_PACKS.map((p) => `${p.weightLabel} ₹${p.prices[option.id]}`).join(" · "),
+      notes: isArabica ? [t("note1"), t("note2"), t("note4")] : option.tastingNotes,
+      badgeClass: isArabica
+        ? "bg-coffee-soft text-coffee border-coffee-border"
+        : "bg-warning-soft text-warning border-warning-border",
+      priceClass: isArabica ? "text-coffee" : "text-warning",
+    };
+  });
+
+  const powderOptionCards = POWDER_TYPES.map((option) => {
+    const isFilter = option.id === "filter";
+    return {
+      id: option.id,
+      badge: isFilter ? "Traditional Drip" : "Fine Grind",
+      badgeClass: isFilter
+        ? "bg-coffee-soft text-coffee border-coffee-border"
+        : "bg-success-soft text-success border-success-border",
+      title: isFilter ? t("filterPowderTitle") : t("nicePowderTitle"),
+      subtitle: isFilter ? t("filterPowderSubtitle") : t("nicePowderSubtitle"),
+      desc: isFilter ? t("filterPowderDesc") : t("nicePowderDesc"),
+      idealFor: isFilter
+        ? "Brass/Steel Filter, French Press"
+        : "Stovetop Boil, Instant Decoction, Moka Pot",
+    };
+  });
+
+  const handleRadioKeyDown = (e: React.KeyboardEvent, action: () => void) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      action();
     }
   };
 
   return (
     <div className="min-h-screen bg-cream text-text-main font-sans pb-36 transition-colors duration-300">
-      <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 relative">
-        {/* Fixed Header */}
-        <header className="fixed top-0 left-0 right-0 z-50 bg-cream/95 backdrop-blur-xl border-b border-border shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <div className="max-w-2xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
-              <button
-                onClick={() => {
-                  if (typeof window !== "undefined" && window.history.length > 1) {
-                    window.history.back();
-                  } else {
-                    window.location.href = "/";
-                  }
-                }}
-                className="p-1.5 sm:p-2 -ml-1 sm:-ml-2 hover:bg-soft-beige rounded-full transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
-                aria-label="Go back"
-              >
-                <ArrowLeft className="w-5 h-5 text-text-main" />
-              </button>
-
-              <div className="w-8 h-8 rounded-full bg-coffee-soft flex items-center justify-center border border-coffee-border shrink-0 p-1 hidden sm:flex">
-                <Image
-                  src="/images/logo-emblem.png"
-                  alt="Milan Farm Stays"
-                  width={26}
-                  height={26}
-                  className="w-5 h-5 object-contain dark:hidden"
-                />
-                <Image
-                  src="/images/logo-emblem-dark.png"
-                  alt="Milan Farm Stays"
-                  width={26}
-                  height={26}
-                  className="w-5 h-5 object-contain hidden dark:block"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h1 className="text-sm sm:text-base md:text-lg font-bold text-coffee leading-tight truncate">
-                  {t("title")}
-                </h1>
-                <p className="text-[11px] text-text-muted font-medium leading-none truncate hidden sm:block">
-                  {t("subtitle")}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <PageShareButton />
-              <ThemeToggle />
-              <select
-                value={locale}
-                onChange={(e) => {
-                  document.cookie = `NEXT_LOCALE=${e.target.value}; path=/; max-age=31536000`;
-                  window.location.reload();
-                }}
-                className="bg-warm-white text-text-main font-semibold border border-border-strong/70 hover:border-border-strong rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee text-[11px] sm:text-xs cursor-pointer shadow-2xs transition-colors"
-                aria-label="Select Language"
-              >
-                <option value="en">English</option>
-                <option value="kn">ಕನ್ನಡ</option>
-                <option value="te">తెలుగు</option>
-                <option value="ta">தமிழ்</option>
-                <option value="ml">മലയാളം</option>
-                <option value="hi">हिन्दी</option>
-              </select>
-            </div>
+      <SubpageHeader
+        useHistoryBack
+        backHref="/"
+        title={t("title")}
+        subtitle={t("subtitle")}
+        maxWidthClass="max-w-2xl"
+        accentHoverClass="hover:text-coffee"
+        focusOutlineClass="focus-visible:outline-coffee"
+        titleColorClass="text-coffee"
+        surfaceClass="bg-cream/95"
+        showLanguageSelect
+        leadingIcon={
+          <div className="w-8 h-8 rounded-full bg-coffee-soft flex items-center justify-center border border-coffee-border p-1">
+            <Image
+              src="/images/logo-emblem.png"
+              alt="Milan Farm Stays"
+              width={26}
+              height={26}
+              className="w-5 h-5 object-contain dark:hidden"
+            />
+            <Image
+              src="/images/logo-emblem-dark.png"
+              alt="Milan Farm Stays"
+              width={26}
+              height={26}
+              className="w-5 h-5 object-contain hidden dark:block"
+            />
           </div>
-        </header>
+        }
+      />
 
+      <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 relative">
         {/* Hero Section */}
-        <div className="pt-24 sm:pt-28 pb-6 text-center">
+        <div className="pt-8 sm:pt-12 pb-6 text-center">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-coffee-soft text-coffee text-xs font-semibold uppercase tracking-wider mb-4 border border-coffee-border shadow-2xs">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t("directFromFarm")}</span>
@@ -328,119 +321,71 @@ export default function CoffeeOrderForm() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Coffee Blend Type">
-            {/* Option 1: Arabica Coffee */}
-            <div
-              onClick={() => setSelectedCoffeeType("arabica")}
-              role="radio"
-              aria-checked={selectedCoffeeType === "arabica"}
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setSelectedCoffeeType("arabica")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
-                selectedCoffeeType === "arabica"
-                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
-                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coffee-soft text-coffee border border-coffee-border">
-                    {t("arabicaBadge")}
-                  </span>
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
-                      selectedCoffeeType === "arabica"
-                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                        : "border-2 border-border-strong hover:border-coffee"
-                    }`}
-                  >
-                    {selectedCoffeeType === "arabica" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+            {coffeeOptionCards.map((card) => {
+              const isSelected = selectedCoffeeType === card.id;
+              return (
+                <div
+                  key={card.id}
+                  onClick={() => setSelectedCoffeeType(card.id)}
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={0}
+                  onKeyDown={(e) => handleRadioKeyDown(e, () => setSelectedCoffeeType(card.id))}
+                  className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                    isSelected
+                      ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
+                      : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span
+                        className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${card.badgeClass}`}
+                      >
+                        {card.badge}
+                      </span>
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                          isSelected
+                            ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                            : "border-2 border-border-strong hover:border-coffee"
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </div>
+                    </div>
+
+                    <h4 className="text-lg sm:text-xl font-serif font-bold text-dark mb-1">
+                      {card.title}
+                    </h4>
+                    <div
+                      className={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold mb-2 border ${card.badgeClass}`}
+                    >
+                      {card.ratio}
+                    </div>
+                    <p className={`text-[11px] font-bold mb-2 ${card.priceClass}`}>
+                      {card.priceSummary}
+                    </p>
+
+                    <p className="text-xs text-text-secondary leading-relaxed mb-3">
+                      {card.desc}
+                    </p>
+                  </div>
+
+                  {/* Tasting Notes */}
+                  <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
+                    {card.notes.map((note) => (
+                      <span
+                        key={note}
+                        className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-warm-white text-coffee border border-coffee-border"
+                      >
+                        {note}
+                      </span>
+                    ))}
                   </div>
                 </div>
-
-                <h4 className="text-lg sm:text-xl font-serif font-bold text-dark mb-1">
-                  {t("arabicaTitle")}
-                </h4>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-coffee-soft text-[11px] font-semibold text-coffee mb-2 border border-coffee-border">
-                  {t("arabicaRatio")}
-                </div>
-                <p className="text-[11px] font-bold text-coffee mb-2">
-                  250g ₹175 · 500g ₹350 · 1 kg ₹700
-                </p>
-
-                <p className="text-xs text-text-secondary leading-relaxed mb-3">
-                  {t("arabicaDesc")}
-                </p>
-              </div>
-
-              {/* Tasting Notes */}
-              <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
-                {[t("note1"), t("note2"), t("note4")].map((note, i) => (
-                  <span
-                    key={i}
-                    className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-warm-white text-coffee border border-coffee-border"
-                  >
-                    {note}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Option 2: Robusta Coffee */}
-            <div
-              onClick={() => setSelectedCoffeeType("robusta")}
-              role="radio"
-              aria-checked={selectedCoffeeType === "robusta"}
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setSelectedCoffeeType("robusta")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
-                selectedCoffeeType === "robusta"
-                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
-                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-warning-soft text-warning border border-warning-border">
-                    {t("robustaBadge")}
-                  </span>
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
-                      selectedCoffeeType === "robusta"
-                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                        : "border-2 border-border-strong hover:border-coffee"
-                    }`}
-                  >
-                    {selectedCoffeeType === "robusta" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                  </div>
-                </div>
-
-                <h4 className="text-lg sm:text-xl font-serif font-bold text-dark mb-1">
-                  {t("robustaTitle")}
-                </h4>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-warning-soft text-[11px] font-semibold text-warning mb-2 border border-warning-border">
-                  {t("robustaRatio")}
-                </div>
-                <p className="text-[11px] font-bold text-warning mb-2">
-                  250g ₹150 · 500g ₹300 · 1 kg ₹600
-                </p>
-
-                <p className="text-xs text-text-secondary leading-relaxed mb-3">
-                  {t("robustaDesc")}
-                </p>
-              </div>
-
-              {/* Tasting Notes */}
-              <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
-                {["Strong Body", "Roasted Cocoa", "Thick Crema"].map((note, i) => (
-                  <span
-                    key={i}
-                    className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-warm-white text-coffee border border-coffee-border"
-                  >
-                    {note}
-                  </span>
-                ))}
-              </div>
-            </div>
+              );
+            })}
           </div>
         </section>
 
@@ -477,103 +422,65 @@ export default function CoffeeOrderForm() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Powder Grind Type">
-            {/* Powder 1: Filter Coffee Powder */}
-            <div
-              onClick={() => setSelectedPowderType("filter")}
-              role="radio"
-              aria-checked={selectedPowderType === "filter"}
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setSelectedPowderType("filter")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
-                selectedPowderType === "filter"
-                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
-                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coffee-soft text-coffee border border-coffee-border">
-                    <Coffee className="w-3 h-3" />
-                    <span>Traditional Drip</span>
-                  </span>
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
-                      selectedPowderType === "filter"
-                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                        : "border-2 border-border-strong hover:border-coffee"
-                    }`}
-                  >
-                    {selectedPowderType === "filter" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+            {powderOptionCards.map((card) => {
+              const isSelected = selectedPowderType === card.id;
+              return (
+                <div
+                  key={card.id}
+                  onClick={() => setSelectedPowderType(card.id)}
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={0}
+                  onKeyDown={(e) => handleRadioKeyDown(e, () => setSelectedPowderType(card.id))}
+                  className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                    isSelected
+                      ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
+                      : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${card.badgeClass}`}
+                      >
+                        {card.id === "filter" ? (
+                          <Coffee className="w-3 h-3" />
+                        ) : (
+                          <Sparkles className="w-3 h-3" />
+                        )}
+                        <span>{card.badge}</span>
+                      </span>
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                          isSelected
+                            ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                            : "border-2 border-border-strong hover:border-coffee"
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </div>
+                    </div>
+
+                    <h4 className="text-base sm:text-lg font-serif font-bold text-dark mb-0.5">
+                      {card.title}
+                    </h4>
+                    <p className="text-[11px] font-semibold text-coffee mb-2">
+                      {card.subtitle}
+                    </p>
+
+                    <p className="text-xs text-text-secondary leading-relaxed">
+                      {card.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-3.5 pt-2.5 border-t border-border">
+                    <span className="text-[11px] text-text-muted">
+                      Ideal for: <strong className="text-dark font-semibold">{card.idealFor}</strong>
+                    </span>
                   </div>
                 </div>
-
-                <h4 className="text-base sm:text-lg font-serif font-bold text-dark mb-0.5">
-                  {t("filterPowderTitle")}
-                </h4>
-                <p className="text-[11px] font-semibold text-coffee mb-2">
-                  {t("filterPowderSubtitle")}
-                </p>
-
-                <p className="text-xs text-text-secondary leading-relaxed">
-                  {t("filterPowderDesc")}
-                </p>
-              </div>
-
-              <div className="mt-3.5 pt-2.5 border-t border-border">
-                <span className="text-[11px] text-text-muted">
-                  Ideal for: <strong className="text-dark font-semibold">Brass/Steel Filter, French Press</strong>
-                </span>
-              </div>
-            </div>
-
-            {/* Powder 2: Nice Powder */}
-            <div
-              onClick={() => setSelectedPowderType("nice")}
-              role="radio"
-              aria-checked={selectedPowderType === "nice"}
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setSelectedPowderType("nice")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
-                selectedPowderType === "nice"
-                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
-                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-success-soft text-success border border-success-border">
-                    <Sparkles className="w-3 h-3" />
-                    <span>Fine Grind</span>
-                  </span>
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
-                      selectedPowderType === "nice"
-                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                        : "border-2 border-border-strong hover:border-coffee"
-                    }`}
-                  >
-                    {selectedPowderType === "nice" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                  </div>
-                </div>
-
-                <h4 className="text-base sm:text-lg font-serif font-bold text-dark mb-0.5">
-                  {t("nicePowderTitle")}
-                </h4>
-                <p className="text-[11px] font-semibold text-coffee mb-2">
-                  {t("nicePowderSubtitle")}
-                </p>
-
-                <p className="text-xs text-text-secondary leading-relaxed">
-                  {t("nicePowderDesc")}
-                </p>
-              </div>
-
-              <div className="mt-3.5 pt-2.5 border-t border-border">
-                <span className="text-[11px] text-text-muted">
-                  Ideal for: <strong className="text-dark font-semibold">Stovetop Boil, Instant Decoction, Moka Pot</strong>
-                </span>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </section>
 
@@ -687,32 +594,13 @@ export default function CoffeeOrderForm() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleDecrement(pack.id)}
-                        disabled={qty === 0}
-                        aria-label={`Decrease ${pack.weightLabel}`}
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
-                          qty > 0
-                            ? "bg-soft-beige hover:bg-muted text-dark border border-border-strong active:scale-95 shadow-2xs cursor-pointer"
-                            : "bg-muted text-text-muted/60 border border-border opacity-65 cursor-not-allowed"
-                        }`}
-                      >
-                        <Minus className="w-4 h-4" />
-                      </button>
-
-                      <span className="w-8 text-center font-bold text-base text-dark">
-                        {qty}
-                      </span>
-
-                      <button
-                        onClick={() => handleIncrement(pack.id)}
-                        aria-label={`Increase ${pack.weightLabel}`}
-                        className="w-9 h-9 rounded-xl flex items-center justify-center bg-coffee-solid hover:bg-coffee-solid-hover text-coffee-solid-fg shadow-xs active:scale-95 transition-all cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
-                      >
-                        <Plus className="w-4 h-4 stroke-[2.5]" />
-                      </button>
-                    </div>
+                    <QuantityStepper
+                      value={qty}
+                      onIncrement={() => handleIncrement(pack.id)}
+                      onDecrement={() => handleDecrement(pack.id)}
+                      itemLabel={pack.weightLabel}
+                      tone="coffee"
+                    />
                   </div>
                 </div>
               );
@@ -770,19 +658,21 @@ export default function CoffeeOrderForm() {
       </div>
 
       {/* Order Confirmation Modal */}
-      {isConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
-          <div
-            className="w-full max-w-lg bg-warm-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-border max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal
+        isOpen={isConfirmModalOpen}
+        onClose={() => setIsConfirmModalOpen(false)}
+        ariaLabelledBy="coffee-confirm-title"
+        align="bottom-sheet"
+        maxWidthClass="max-w-lg"
+        className="p-6"
+      >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-full bg-coffee-soft flex items-center justify-center text-coffee border border-coffee-border">
                   <Coffee className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-serif font-bold text-dark">
+                  <h3 id="coffee-confirm-title" className="text-lg font-serif font-bold text-dark">
                     {t("confirmTitle")}
                   </h3>
                   <p className="text-xs text-text-muted">
@@ -873,9 +763,7 @@ export default function CoffeeOrderForm() {
                 <span className="whitespace-nowrap">{t("confirmButton")}</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 }

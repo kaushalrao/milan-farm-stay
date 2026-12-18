@@ -7,6 +7,10 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import type { MapStop } from "./MapView";
+import type { TimelineStop, RestaurantStop, DaySummaryEntry } from "@/types/itinerary";
+import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
+import { slugify, copyToClipboard } from "@/utils/browser";
+import { fetchCurrentWeather, getWeatherDetails, type CurrentWeather } from "@/utils/weather";
 import {
   DEFAULT_DEPARTURE_MINUTES,
   calculateDaySchedule,
@@ -25,53 +29,9 @@ const MapView = dynamic(() => import("./MapView"), {
   ),
 });
 
-interface TimelineStop {
-  title?: string;
-  category?: string;
-  img?: string;
-  drivingTime?: string;
-  duration?: string;
-  desc?: string;
-  mapsUrl?: string;
-  bestTime?: string;
-  entryFee?: string;
-  parkingInfo?: string;
-  tips?: string;
-  localTips?: string;
-  nearbyCafes?: string;
-  bookingLink?: string;
-  lat?: number;
-  lng?: number;
-}
-
-interface RestaurantStop {
-  title: string;
-  category: string;
-  tags: string[];
-  desc: string;
-  img: string;
-  mapsUrl: string;
-  lat?: number;
-  lng?: number;
-}
-
-interface DaySummaryEntry {
-  day: string;
-  title: string;
-  text: string;
-}
-
-interface WeatherSnapshot {
-  temperature: number;
-  weathercode: number;
-  is_day: number;
-}
-
 type CategoryFilter = "all" | "sightseeing" | "food";
 
 const DAY_IDS = ["1", "2", "3", "4", "5"] as const;
-const WEATHER_API =
-  "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true";
 
 function FilterSlidersIcon({ className = "w-3.5 h-3.5 shrink-0" }: { className?: string }) {
   return (
@@ -100,7 +60,7 @@ function buildCompleteRouteUrl(
 ): string {
   if (!stops || stops.length === 0) return "https://maps.google.com";
 
-  const stayCoord = "13.1524102,75.6523835";
+  const stayCoord = MAP_CONFIG.stayCoordsString;
   const cleanTitle = (title?: string) =>
     (title || "").replace("Departure from ", "").replace("Arrival at ", "");
   const toPoint = (stop: TimelineStop) =>
@@ -125,7 +85,7 @@ function buildCompleteRouteUrl(
     const origin = toPoint(stops[0]);
     const destination = toPoint(stops[stops.length - 1]);
     const middleStops = stops.slice(1, -1).map(toPoint);
-    const nh75Via = stops.length >= 2 ? ["13.022,77.025", "13.003,76.102"] : [];
+    const nh75Via = stops.length >= 2 ? [...MAP_CONFIG.nh75ViaStrings] : [];
     const waypoints = [...nh75Via, ...middleStops].join("|");
     return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
       origin
@@ -166,9 +126,7 @@ function CompactStopCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const t = useTranslations("ItineraryTimeline");
   const shouldReduceMotion = useReducedMotion();
-  const stopId = stop.title
-    ? `stop-${stop.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
-    : `stop-${index}`;
+  const stopId = stop.title ? `stop-${slugify(stop.title)}` : `stop-${index}`;
 
   const detailItems = [
     stop.bestTime && {
@@ -512,29 +470,21 @@ function DaySummaryCard({
   const daySummaries = data.raw("daySummaries") as Record<string, DaySummaryEntry>;
   const summary = daySummaries[String(dayNum)] || daySummaries["1"];
   const [copied, setCopied] = useState(false);
-  const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
+  const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const t = useTranslations("ItineraryTimeline");
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    fetch(WEATHER_API)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.current_weather) {
-          setWeather(json.current_weather);
-        }
+    const controller = new AbortController();
+    fetchCurrentWeather(controller.signal)
+      .then((data) => {
+        if (data) setWeather(data);
       })
       .catch(() => {});
+    return () => controller.abort();
   }, []);
 
-  const getWeatherIcon = (code: number, isDay: number) => {
-    if (code === 0) return isDay ? "ph-sun" : "ph-moon";
-    if (code <= 3) return isDay ? "ph-cloud-sun" : "ph-cloud-moon";
-    if (code <= 48) return "ph-cloud-fog";
-    if (code <= 67) return "ph-cloud-rain";
-    if (code <= 77) return "ph-snowflake";
-    return "ph-cloud-lightning";
-  };
+  const weatherIcon = weather ? getWeatherDetails(weather.weathercode, weather.is_day).icon : null;
 
   const handleShare = async () => {
     const url = `${window.location.origin}${window.location.pathname}?day=${dayNum}`;
@@ -547,12 +497,16 @@ function DaySummaryCard({
           url,
         });
       } catch (err) {
-        console.log("Error sharing", err);
+        if ((err as Error)?.name !== "AbortError") {
+          console.warn("Error sharing", err);
+        }
       }
     } else {
-      navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      const ok = await copyToClipboard(url);
+      if (ok) {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      }
     }
   };
 
@@ -566,11 +520,11 @@ function DaySummaryCard({
           </h3>
           <div className="text-[11.5px] md:text-[12.5px] font-medium text-text-secondary leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span>{summary.text}</span>
-            {weather && (
+            {weather && weatherIcon && (
               <span className="sm:hidden inline-flex items-center gap-1 text-dark font-semibold tabular-nums">
                 <span aria-hidden="true" className="text-text-muted">•</span>
                 <i
-                  className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-warning text-[12px]`}
+                  className={`ph-fill ${weatherIcon} text-warning text-[12px]`}
                   aria-hidden="true"
                 ></i>
                 <span>{Math.round(weather.temperature)}°C</span>
@@ -580,13 +534,13 @@ function DaySummaryCard({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {weather && (
+          {weather && weatherIcon && (
             <div
               className="hidden sm:inline-flex items-center gap-1.5 bg-soft-beige px-2.5 min-h-[32px] rounded-full text-[11px] font-semibold text-dark border border-border tabular-nums"
               title="Chikmagalur Current Weather"
             >
               <i
-                className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-warning text-[14px]`}
+                className={`ph-fill ${weatherIcon} text-warning text-[14px]`}
                 aria-hidden="true"
               ></i>
               <span>{Math.round(weather.temperature)}°C</span>
@@ -1126,9 +1080,9 @@ export default function ItineraryTimeline({
                 </div>
               </div>
               <a
-                href="https://pgbiz.omniware.in/chikkamagalurutourism"
+                href={EXTERNAL_LINKS.tourismBookingDay2}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-center bg-warning-solid hover:bg-warning-solid-hover text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
               >
                 {t("bookEntrySlots")}
@@ -1155,9 +1109,9 @@ export default function ItineraryTimeline({
                 </div>
               </div>
               <a
-                href="https://aranyavihaara.karnataka.gov.in/"
+                href={EXTERNAL_LINKS.forestBookingDay5}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-center bg-warning-solid hover:bg-warning-solid-hover text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
               >
                 {t("bookEntrySlots")}

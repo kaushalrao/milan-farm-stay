@@ -1,21 +1,17 @@
-"use client";
-
 import { useTranslations } from "next-intl";
+import SectionHeading from "@/components/ui/SectionHeading";
+import { SITE_URL } from "@/config/site";
+import { buildWhatsAppUrl } from "@/utils/browser";
 
 export default function ShareButton() {
   const t = useTranslations("ShareButton");
   const shareText = t("shareText");
-  const shareUrl = "https://milan-farm-stay.vercel.app/";
-  const whatsappLink = "https://wa.me/?text=" + encodeURIComponent(shareText + "\n\n" + shareUrl);
+  const whatsappLink = buildWhatsAppUrl(null, `${shareText}\n\n${SITE_URL}/`);
 
   return (
     <section className="pt-2 pb-4 md:pt-4 md:pb-6 px-4 md:px-6 relative z-10" id="share">
       <div className="container mx-auto max-w-4xl relative">
-        <div className="flex items-center gap-4 mb-4 md:mb-5">
-          <div className="flex-1 h-px bg-border"></div>
-          <h3 className="font-serif text-lg md:text-2xl font-semibold text-text-secondary tracking-wide text-center uppercase">{t("shareGuide")}</h3>
-          <div className="flex-1 h-px bg-border"></div>
-        </div>
+        <SectionHeading title={t("shareGuide")} as="h3" size="md" className="mb-4 md:mb-5" />
 
         <div className="bg-warm-white/95 backdrop-blur-md border border-success-border rounded-[1.5rem] p-5 md:p-6 shadow-md relative overflow-hidden flex flex-col md:flex-row items-center gap-4 md:gap-6">
           <i className="ph-fill ph-paper-plane-tilt absolute -top-4 -right-4 text-[120px] text-success/[0.04] rotate-[-15deg] pointer-events-none"></i>

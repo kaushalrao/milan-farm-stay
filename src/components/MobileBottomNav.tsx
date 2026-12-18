@@ -5,6 +5,8 @@ import { m } from "framer-motion";
 import { useTranslations } from "next-intl";
 import CookModal from "./CookModal";
 import { useSearch } from "@/context/SearchContext";
+import { CONTACTS, EXTERNAL_LINKS } from "@/config/site";
+import { buildWhatsAppUrl } from "@/utils/browser";
 
 export default function MobileBottomNav() {
   const [activeSection, setActiveSection] = useState<string>("plan");
@@ -120,9 +122,12 @@ export default function MobileBottomNav() {
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => scrollToSection(item.id)}
                 className="relative flex flex-col items-center justify-center w-full h-full gap-0.5 rounded-full tap-highlight-transparent group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
-                aria-label={`Scroll to ${item.label}`}
+                aria-label={item.id === "help" ? tFab("askUs") : `Scroll to ${item.label}`}
+                aria-expanded={item.id === "help" ? isHelpOpen : undefined}
+                aria-haspopup={item.id === "help" ? "menu" : undefined}
               >
                 {/* Icon Container with Pill */}
                 <div className="relative w-11 sm:w-14 h-8 flex items-center justify-center">
@@ -178,27 +183,27 @@ export default function MobileBottomNav() {
               Search Places & Food
             </button>
             <div className="h-px bg-border my-0.5"></div>
-            <a href="tel:+919448244666" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
-              <div className="w-7 h-7 rounded-full bg-soft-beige text-dark flex items-center justify-center shrink-0"><i className="ph-fill ph-phone text-sm"></i></div>
+            <a href={`tel:${CONTACTS.hostAthula.phoneE164}`} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
+              <div className="w-7 h-7 rounded-full bg-soft-beige text-dark flex items-center justify-center shrink-0"><i className="ph-fill ph-phone text-sm" aria-hidden="true"></i></div>
               {tFab("callHost")}
             </a>
-            <a href="https://wa.me/919448244666" target="_blank" rel="noreferrer" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
-              <div className="w-7 h-7 rounded-full bg-whatsapp-soft text-success flex items-center justify-center shrink-0"><i className="ph-fill ph-whatsapp-logo text-sm"></i></div>
+            <a href={buildWhatsAppUrl(CONTACTS.hostAthula.whatsappNumber)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
+              <div className="w-7 h-7 rounded-full bg-whatsapp-soft text-success flex items-center justify-center shrink-0"><i className="ph-fill ph-whatsapp-logo text-sm" aria-hidden="true"></i></div>
               {tFab("whatsappHost")}
             </a>
-            <button onClick={() => setCookModalOpen(true)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium group w-full text-left cursor-pointer">
+            <button type="button" onClick={() => setCookModalOpen(true)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium group w-full text-left cursor-pointer">
               <div className="w-7 h-7 rounded-full bg-accent-soft text-airbnb-coral flex items-center justify-center shrink-0">
                 <i className="ph-fill ph-cooking-pot text-sm" aria-hidden="true"></i>
               </div>
               {tFab("contactCook")}
             </button>
-            <a href="tel:+919702545810" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
-              <div className="w-7 h-7 rounded-full bg-warning-soft text-warning flex items-center justify-center shrink-0"><i className="ph-fill ph-package text-sm"></i></div>
+            <a href={`tel:${CONTACTS.localDelivery.phoneE164}`} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
+              <div className="w-7 h-7 rounded-full bg-warning-soft text-warning flex items-center justify-center shrink-0"><i className="ph-fill ph-package text-sm" aria-hidden="true"></i></div>
               {tFab("contactDelivery")}
             </a>
             <div className="h-px bg-border my-1"></div>
-            <a href="https://maps.app.goo.gl/27tXcbhyWdxo7We8A" target="_blank" rel="noreferrer" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
-              <div className="w-7 h-7 rounded-full bg-inverted text-inverted-fg flex items-center justify-center shrink-0"><i className="ph-fill ph-map-pin text-sm"></i></div>
+            <a href={EXTERNAL_LINKS.stayMapsPrimary} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">
+              <div className="w-7 h-7 rounded-full bg-inverted text-inverted-fg flex items-center justify-center shrink-0"><i className="ph-fill ph-map-pin text-sm" aria-hidden="true"></i></div>
               {tFab("milanFarmStays")}
             </a>
           </div>

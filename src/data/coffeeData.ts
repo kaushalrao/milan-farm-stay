@@ -27,7 +27,9 @@ export interface PowderTypeOption {
   idealFor: string;
 }
 
-export const HOST_PHONE_NUMBER = "9448244666";
+import { CONTACTS } from "@/config/site";
+
+export const HOST_PHONE_NUMBER = CONTACTS.hostAthula.phoneLocal;
 
 export const COFFEE_TYPES: CoffeeTypeOption[] = [
   {

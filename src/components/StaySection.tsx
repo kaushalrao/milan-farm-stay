@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { STAYS_DATA } from "@/data/staysData";
 import StayCard from "./StayCard";
+import SectionHeading from "./ui/SectionHeading";
+import StayFilterBar, { type StayFilterValue } from "./ui/StayFilterBar";
 
 export default function StaySection() {
   const t = useTranslations("Stays");
-  const [activeFilter, setActiveFilter] = useState<"all" | "2bhk" | "4bhk">("all");
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeFilter, setActiveFilter] = useState<StayFilterValue>("all");
 
   const filteredStays = useMemo(() => {
     if (activeFilter === "all") return STAYS_DATA;
@@ -19,62 +20,22 @@ export default function StaySection() {
   return (
     <section className="pt-2 md:pt-6 pb-8 md:pb-12 scroll-mt-24" id="stay">
       <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
-        {/* Section Header with Section Divider */}
-        <div className="flex items-center gap-4 mb-2.5 md:mb-3">
-          <div className="flex-1 h-px bg-border"></div>
-          <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
-            {t("sectionTitle")}
-          </h2>
-          <div className="flex-1 h-px bg-border"></div>
-        </div>
+        <SectionHeading title={t("sectionTitle")} className="mb-2.5 md:mb-3" />
 
         {/* Subtitle */}
         <p className="text-center text-xs md:text-sm text-text-muted max-w-2xl mx-auto mb-5 md:mb-6 leading-relaxed">
           {t("sectionSubtitle")}
         </p>
 
-        {/* Filter Pills - Single Line on Mobile */}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-6 max-w-full overflow-x-auto no-scrollbar py-0.5">
-          <button
-            onClick={() => setActiveFilter("all")}
-            className={`px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
-              activeFilter === "all"
-                ? "bg-inverted text-inverted-fg shadow-xs"
-                : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
-            }`}
-          >
-            <span className="hidden sm:inline">{t("filterAll")}</span>
-            <span className="sm:hidden">All</span> ({STAYS_DATA.length})
-          </button>
-          <button
-            onClick={() => setActiveFilter("2bhk")}
-            className={`px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
-              activeFilter === "2bhk"
-                ? "bg-inverted text-inverted-fg shadow-xs"
-                : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
-            }`}
-          >
-            <span className="hidden sm:inline">{t("filter2BHK")}</span>
-            <span className="sm:hidden">2 BHK</span> (2)
-          </button>
-          <button
-            onClick={() => setActiveFilter("4bhk")}
-            className={`px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
-              activeFilter === "4bhk"
-                ? "bg-inverted text-inverted-fg shadow-xs"
-                : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
-            }`}
-          >
-            <span className="hidden sm:inline">{t("filter4BHK")}</span>
-            <span className="sm:hidden">4 BHK</span> (1)
-          </button>
-        </div>
+        <StayFilterBar
+          activeFilter={activeFilter}
+          onChange={setActiveFilter}
+          size="sm"
+          className="mb-6"
+        />
 
         {/* Horizontal Scroll Container on Mobile, 3-Column Grid on Desktop */}
-        <div
-          ref={scrollRef}
-          className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-        >
+        <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
           {filteredStays.map((property) => (
             <div
               key={property.id}

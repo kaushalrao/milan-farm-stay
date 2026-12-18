@@ -3,11 +3,8 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { m, AnimatePresence } from "framer-motion";
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
+import { isIOSDevice, isStandalonePWA } from "@/utils/browser";
+import type { BeforeInstallPromptEvent } from "./LazyRootOverlays";
 
 export default function InstallPrompt({
   initialPrompt = null,
@@ -19,26 +16,22 @@ export default function InstallPrompt({
   const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      ("standalone" in window.navigator &&
-        Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone));
-    if (isStandalone) return;
+    if (isStandalonePWA()) return;
 
-    const isIOSDevice = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-    if (isIOSDevice) {
-      setTimeout(() => {
+    if (isIOSDevice()) {
+      const timer = window.setTimeout(() => {
         setIsIOS(true);
         setShowPrompt(true);
       }, 0);
-      return;
+      return () => window.clearTimeout(timer);
     }
 
     if (initialPrompt) {
-      setTimeout(() => {
+      const timer = window.setTimeout(() => {
         setDeferredPrompt(initialPrompt);
         setShowPrompt(true);
       }, 0);
+      return () => window.clearTimeout(timer);
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -52,14 +45,13 @@ export default function InstallPrompt({
   }, [initialPrompt]);
 
   const handleInstallClick = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        setShowPrompt(false);
-      }
-      setDeferredPrompt(null);
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      setShowPrompt(false);
     }
+    setDeferredPrompt(null);
   };
 
   useEffect(() => {
@@ -98,24 +90,30 @@ export default function InstallPrompt({
                 <h4 className="font-bold text-sm leading-tight">Install Offline App</h4>
                 <p className="text-xs text-white/75 mt-0.5 leading-tight">
                   {isIOS ? (
-                    <>Tap <i className="ph-bold ph-export"></i> Share, then <strong>Add to Home Screen</strong></>
+                    <>
+                      Tap <i className="ph-bold ph-export" aria-hidden="true"></i> Share, then{" "}
+                      <strong>Add to Home Screen</strong>
+                    </>
                   ) : (
                     "Access your itinerary without network."
                   )}
                 </p>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => setShowPrompt(false)}
-                className="w-6 h-6 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                className="w-6 h-6 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+                aria-label="Dismiss install prompt"
                 title="Dismiss"
               >
-                <i className="ph-bold ph-x text-[10px] text-white"></i>
+                <i className="ph-bold ph-x text-[10px] text-white" aria-hidden="true"></i>
               </button>
               {!isIOS && (
                 <button
+                  type="button"
                   onClick={handleInstallClick}
                   className="bg-white text-[#141513] px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-white/90 active:scale-95 transition-all shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >

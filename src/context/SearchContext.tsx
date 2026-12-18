@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { SearchCategory } from "@/types/search";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 interface SearchContextValue {
   isOpen: boolean;
@@ -67,16 +68,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, toggleSearch, openSearch, closeSearch]);
 
-  // Lock background scroll when modal is open
-  useEffect(() => {
-    if (isOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
-    }
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   return (
     <SearchContext.Provider

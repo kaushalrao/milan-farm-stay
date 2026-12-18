@@ -4,14 +4,15 @@ import { m } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import ThemeToggle from "./ThemeToggle";
 import SearchTrigger from "./search/SearchTrigger";
+import LanguageSelect from "./ui/LanguageSelect";
 import { useScrolled } from "@/hooks/useScrolled";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export default function Navbar() {
   const t = useTranslations("Navbar");
-  const locale = useLocale();
   const router = useRouter();
 
   const navItems = useMemo(() => [
@@ -23,21 +24,13 @@ export default function Navbar() {
   ], [t]);
 
   const isScrolled = useScrolled(25);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const handleResize = () => setIsDesktop(window.innerWidth >= 640);
-    handleResize();
-    window.addEventListener("resize", handleResize, { passive: true });
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const isDesktop = useMediaQuery("(min-width: 640px)");
 
   const [activeSection, setActiveSection] = useState<string>("");
 
   useEffect(() => {
-    // Only run in browser
     if (typeof window === "undefined") return;
-    
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -58,8 +51,7 @@ export default function Navbar() {
     };
     window.addEventListener("scroll", handleBottomScroll, { passive: true });
 
-    // Give DOM time to mount
-    setTimeout(() => {
+    const observeTimer = window.setTimeout(() => {
       navItems.forEach((item) => {
         const element = document.getElementById(item.id);
         if (element) observer.observe(element);
@@ -67,40 +59,34 @@ export default function Navbar() {
     }, 100);
 
     return () => {
+      window.clearTimeout(observeTimer);
       observer.disconnect();
       window.removeEventListener("scroll", handleBottomScroll);
     };
   }, [navItems]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string, isAnchor?: boolean) => {
-    if (isAnchor) {
-      if (typeof window !== "undefined") {
-        if (window.location.pathname === "/") {
-          e.preventDefault();
-          const targetId = href.replace("#", "");
-          setActiveSection(targetId);
-          setTimeout(() => {
-            const el = document.querySelector(href);
-            if (el) {
-              const navOffset = 76;
-              const elementPosition = el.getBoundingClientRect().top + window.scrollY;
-              window.scrollTo({
-                top: Math.max(0, elementPosition - navOffset),
-                behavior: "smooth"
-              });
-            }
-          }, 30);
-        } else {
-          e.preventDefault();
-          router.push(`/${href}`);
-        }
+    if (isAnchor && typeof window !== "undefined") {
+      if (window.location.pathname === "/") {
+        e.preventDefault();
+        const targetId = href.replace("#", "");
+        setActiveSection(targetId);
+        window.setTimeout(() => {
+          const el = document.querySelector(href);
+          if (el) {
+            const navOffset = 76;
+            const elementPosition = el.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({
+              top: Math.max(0, elementPosition - navOffset),
+              behavior: "smooth"
+            });
+          }
+        }, 30);
+      } else {
+        e.preventDefault();
+        router.push(`/${href}`);
       }
     }
-  };
-
-  const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    document.cookie = `NEXT_LOCALE=${e.target.value}; path=/; max-age=31536000`;
-    window.location.reload();
   };
 
   return (
@@ -196,20 +182,8 @@ export default function Navbar() {
           <SearchTrigger variant="mobile-icon" className="sm:hidden" />
 
           <ThemeToggle />
-          
-          <select
-            value={locale}
-            onChange={handleLanguageChange}
-            className="bg-warm-white/80 text-text-main font-medium border border-border-strong/70 hover:border-border-strong rounded-md px-1.5 py-1 sm:px-2 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral text-xs sm:text-sm md:text-base cursor-pointer transition-colors shrink-0"
-            aria-label="Select Language"
-          >
-            <option value="en">English</option>
-            <option value="kn">ಕನ್ನಡ</option>
-            <option value="te">తెలుగు</option>
-            <option value="ta">தமிழ்</option>
-            <option value="ml">മലയാളം</option>
-            <option value="hi">हिन्दी</option>
-          </select>
+
+          <LanguageSelect />
         </div>
       </div>
     </m.nav>

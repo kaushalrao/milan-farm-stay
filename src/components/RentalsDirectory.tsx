@@ -1,32 +1,26 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { m, AnimatePresence } from "framer-motion";
-import { useTranslations, useLocale } from "next-intl";
-import ThemeToggle from "./ThemeToggle";
-import PageShareButton from "./PageShareButton";
+import { useTranslations } from "next-intl";
+import SubpageHeader from "./ui/SubpageHeader";
 import { RENTAL_VENDORS, RentalVendor } from "@/data/rentals";
+import { CONTACTS } from "@/config/site";
+import { buildWhatsAppUrl, copyToClipboard } from "@/utils/browser";
 
 export default function RentalsDirectory() {
   const t = useTranslations("Rentals");
-  const locale = useLocale();
 
   const [activeTab, setActiveTab] = useState<"all" | "chikmagalur" | "sakleshpur" | "taxi" | "tips">("all");
   const [copiedVendorId, setCopiedVendorId] = useState<string | null>(null);
 
-  const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    document.cookie = `NEXT_LOCALE=${e.target.value}; path=/; max-age=31536000`;
-    window.location.reload();
-  };
-
-  const handleCopyPhone = (e: React.MouseEvent, vendorId: string, phone: string) => {
+  const handleCopyPhone = async (e: React.MouseEvent, vendorId: string, phone: string) => {
     e.preventDefault();
     e.stopPropagation();
-    if (typeof navigator !== "undefined" && navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(phone);
+    const ok = await copyToClipboard(phone);
+    if (ok) {
       setCopiedVendorId(vendorId);
-      setTimeout(() => setCopiedVendorId(null), 2000);
+      window.setTimeout(() => setCopiedVendorId(null), 2000);
     }
   };
 
@@ -48,37 +42,14 @@ export default function RentalsDirectory() {
 
   return (
     <div className="min-h-screen bg-cream text-text-main pb-24">
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 h-14 bg-warm-white/95 backdrop-blur-md border-b border-border px-3 sm:px-4 md:px-8 flex items-center">
-        <div className="w-full max-w-6xl mx-auto flex items-center justify-between gap-2">
-          <Link
-            href="/"
-            className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm md:text-base font-semibold text-text-main hover:text-success transition-colors min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success"
-          >
-            <i className="ph-bold ph-arrow-left text-base sm:text-lg transition-transform duration-200 group-hover:-translate-x-1.5 shrink-0"></i>
-            <span className="truncate">{t("backToHome")}</span>
-          </Link>
-
-          <div className="flex items-center gap-1 sm:gap-2 md:gap-4 shrink-0">
-            <PageShareButton />
-            <ThemeToggle />
-
-            <select
-              value={locale}
-              onChange={handleLanguageChange}
-              className="bg-warm-white/80 text-text-main font-medium border border-border-strong/70 hover:border-border-strong rounded-md px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success text-xs md:text-sm cursor-pointer transition-colors"
-              aria-label="Select Language"
-            >
-              <option value="en">English</option>
-              <option value="kn">ಕನ್ನಡ</option>
-              <option value="te">తెలుగు</option>
-              <option value="ta">தமிழ்</option>
-              <option value="ml">മലയാളം</option>
-              <option value="hi">हिन्दी</option>
-            </select>
-          </div>
-        </div>
-      </header>
+      <SubpageHeader
+        backHref="/"
+        backLabel={t("backToHome")}
+        maxWidthClass="max-w-6xl"
+        accentHoverClass="hover:text-success"
+        focusOutlineClass="focus-visible:outline-success"
+        showLanguageSelect
+      />
 
       {/* Hero Header */}
       <section className="pt-10 md:pt-14 pb-8 md:pb-12 px-4 md:px-6">
@@ -105,7 +76,7 @@ export default function RentalsDirectory() {
 
       {/* Sticky Filter Bar on scroll */}
       <div className="sticky top-14 z-30 bg-cream/95 backdrop-blur-md border-b border-border py-2.5 px-4 md:px-6 mb-6 transition-colors shadow-xs">
-        <div className="max-w-6xl mx-auto overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="max-w-6xl mx-auto overflow-x-auto no-scrollbar">
           <div className="w-max min-w-full mx-auto flex items-center justify-start md:justify-center gap-2 px-1">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -474,7 +445,10 @@ export default function RentalsDirectory() {
           <m.a
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            href="https://wa.me/919448244666?text=Hi%20Milan%20Farm%20Stay%2C%20I%20am%20a%20vehicle%20rental%20provider%20and%20would%20like%20to%20be%20listed."
+            href={buildWhatsAppUrl(
+              CONTACTS.hostAthula.whatsappNumber,
+              "Hi Milan Farm Stay, I am a vehicle rental provider and would like to be listed."
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-forest-solid hover:bg-forest-solid-hover text-white rounded-xl text-xs md:text-sm font-semibold transition-colors shadow-sm group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"

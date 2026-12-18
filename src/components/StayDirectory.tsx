@@ -1,58 +1,41 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { STAYS_DATA, HOST_PHONE } from "@/data/staysData";
+import { buildWhatsAppUrl } from "@/utils/browser";
 import StayCard from "./StayCard";
-import PageShareButton from "./PageShareButton";
-import ThemeToggle from "./ThemeToggle";
+import SubpageHeader from "./ui/SubpageHeader";
+import StayFilterBar, { type StayFilterValue } from "./ui/StayFilterBar";
 
 export default function StayDirectory() {
   const t = useTranslations("Stays");
-  const [activeFilter, setActiveFilter] = useState<"all" | "2bhk" | "4bhk">("all");
+  const [activeFilter, setActiveFilter] = useState<StayFilterValue>("all");
 
   const filteredStays = useMemo(() => {
     if (activeFilter === "all") return STAYS_DATA;
     return STAYS_DATA.filter((stay) => stay.bhk === activeFilter);
   }, [activeFilter]);
 
-  const generalWhatsappHref = `https://wa.me/91${HOST_PHONE}?text=${encodeURIComponent(
+  const generalWhatsappHref = buildWhatsAppUrl(
+    `91${HOST_PHONE}`,
     "Hi Athula, I'd like to inquire about booking a stay at Milan Farm Stay."
-  )}`;
+  );
 
   return (
     <div className="min-h-screen bg-cream text-text-main pb-16">
-      {/* Top Header - Clean, non-cramped layout on mobile */}
-      <header className="sticky top-0 z-40 h-14 bg-warm-white/95 backdrop-blur-md border-b border-border px-4 sm:px-6 flex items-center">
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-3">
-          {/* Back Button */}
-          <Link
-            href="/"
-            className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-text-main hover:text-airbnb-coral transition-colors shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
-          >
-            <i className="ph-bold ph-arrow-left text-base sm:text-lg transition-transform duration-200 group-hover:-translate-x-1 shrink-0"></i>
-            <span>{t("backToHome")}</span>
-          </Link>
-
-          {/* Desktop-only Center Title (Hidden on mobile to prevent truncation) */}
-          <h1 className="hidden md:block font-serif text-base font-bold text-dark truncate">
-            {t("pageHeaderTitle")}
-          </h1>
-
-          {/* Right Action Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <PageShareButton />
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <SubpageHeader
+        backHref="/"
+        backLabel={t("backToHome")}
+        centerTitle={t("pageHeaderTitle")}
+        maxWidthClass="max-w-7xl"
+      />
 
       {/* Hero Banner */}
       <section className="pt-8 pb-6 sm:pt-12 sm:pb-10 px-4 sm:px-6 text-center">
         <div className="container mx-auto max-w-4xl">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent-soft text-airbnb-coral border border-airbnb-coral/25 mb-3.5">
-            <i className="ph-fill ph-house text-xs"></i>
+            <i className="ph-fill ph-house text-xs" aria-hidden="true"></i>
             {t("officialListingsBadge")}
           </span>
           <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-dark mb-3 tracking-tight">
@@ -62,48 +45,17 @@ export default function StayDirectory() {
             {t("heroSubtitle")}
           </p>
 
-          {/* Filter Selection Buttons - Single Line on Mobile */}
-          <div className="flex items-center justify-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar py-0.5">
-            <button
-              onClick={() => setActiveFilter("all")}
-              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
-                activeFilter === "all"
-                  ? "bg-inverted text-inverted-fg shadow-sm"
-                  : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
-              }`}
-            >
-              <span className="hidden sm:inline">{t("filterAll")}</span>
-              <span className="sm:hidden">All</span> ({STAYS_DATA.length})
-            </button>
-            <button
-              onClick={() => setActiveFilter("2bhk")}
-              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
-                activeFilter === "2bhk"
-                  ? "bg-inverted text-inverted-fg shadow-sm"
-                  : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
-              }`}
-            >
-              <span className="hidden sm:inline">{t("filter2BHK")}</span>
-              <span className="sm:hidden">2 BHK</span> (2)
-            </button>
-            <button
-              onClick={() => setActiveFilter("4bhk")}
-              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
-                activeFilter === "4bhk"
-                  ? "bg-inverted text-inverted-fg shadow-sm"
-                  : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
-              }`}
-            >
-              <span className="hidden sm:inline">{t("filter4BHK")}</span>
-              <span className="sm:hidden">4 BHK</span> (1)
-            </button>
-          </div>
+          <StayFilterBar
+            activeFilter={activeFilter}
+            onChange={setActiveFilter}
+            size="md"
+          />
         </div>
       </section>
 
       {/* Listings: Horizontal Snap Scroll on Mobile, 3-Column Grid on Desktop */}
       <main className="container mx-auto px-4 sm:px-6 max-w-7xl mb-12 sm:mb-16">
-        <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
           {filteredStays.map((property, idx) => (
             <div
               key={property.id}

@@ -1,7 +1,8 @@
 import { Metadata } from "next";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import FoodOrderForm from "@/components/FoodOrderForm";
+import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   title: "Order Food | Milan Farm Stays",
@@ -9,16 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function OrderFoodPage() {
-  const messages = (await getMessages()) as Record<string, unknown>;
+  const messages = await getMessages();
   return (
-    <NextIntlClientProvider
-      messages={
-        {
-          FoodOrderForm: messages.FoodOrderForm,
-          PageShare: messages.PageShare,
-        } as AbstractIntlMessages
-      }
-    >
+    <NextIntlClientProvider messages={pickMessages(messages, ["FoodOrderForm", "PageShare"])}>
       <main className="min-h-screen bg-cream text-text-main font-sans">
         <FoodOrderForm />
       </main>

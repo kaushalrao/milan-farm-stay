@@ -1,23 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
 import { m } from "framer-motion";
 import Image from "next/image";
 import WeatherWidget from "./WeatherWidget";
 import { useTranslations } from "next-intl";
 import { useScrolled } from "@/hooks/useScrolled";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export default function Hero() {
   const t = useTranslations("Hero");
   const isScrolled = useScrolled(25);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   return (
     <header className="pt-16 sm:pt-20 md:pt-24 pb-6 md:pb-12 px-4 lg:px-8 text-center lg:text-left relative">

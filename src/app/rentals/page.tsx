@@ -1,7 +1,8 @@
 import { Metadata } from "next";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import RentalsDirectory from "@/components/RentalsDirectory";
+import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   title: "Self-Drive Vehicle Rentals & Local Taxis | Milan Farm Stays",
@@ -10,16 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RentalsPage() {
-  const messages = (await getMessages()) as Record<string, unknown>;
+  const messages = await getMessages();
   return (
-    <NextIntlClientProvider
-      messages={
-        {
-          Rentals: messages.Rentals,
-          PageShare: messages.PageShare,
-        } as AbstractIntlMessages
-      }
-    >
+    <NextIntlClientProvider messages={pickMessages(messages, ["Rentals", "PageShare"])}>
       <RentalsDirectory />
     </NextIntlClientProvider>
   );

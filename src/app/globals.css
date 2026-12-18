@@ -283,6 +283,14 @@ html {
   }
 }
 
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @layer utilities {
   .glassmorphism {
     @apply bg-warm-white/90 backdrop-blur-md shadow-sm;

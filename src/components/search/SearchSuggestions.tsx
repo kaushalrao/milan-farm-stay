@@ -3,13 +3,13 @@
 import React, { useState, useMemo } from "react";
 import { SearchCategory } from "@/types/search";
 import { useTranslations } from "next-intl";
+import { STORAGE_KEYS } from "@/config/site";
+import { safeLocalStorageGet, safeLocalStorageRemove, safeLocalStorageSet } from "@/utils/browser";
 
 interface SearchSuggestionsProps {
   onSelectQuery: (query: string) => void;
   onSelectCategory: (category: SearchCategory) => void;
 }
-
-const RECENT_KEY = "milan_recent_searches";
 
 export default function SearchSuggestions({
   onSelectQuery,
@@ -59,9 +59,8 @@ export default function SearchSuggestions({
 
   // Lazy initializer to avoid setState in effect
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
-    if (typeof window === "undefined") return [];
     try {
-      const stored = localStorage.getItem(RECENT_KEY);
+      const stored = safeLocalStorageGet(STORAGE_KEYS.recentSearches);
       return stored ? JSON.parse(stored).slice(0, 5) : [];
     } catch {
       return [];
@@ -70,23 +69,15 @@ export default function SearchSuggestions({
 
   const handleClearAllRecent = (e: React.MouseEvent) => {
     e.stopPropagation();
-    try {
-      localStorage.removeItem(RECENT_KEY);
-      setRecentSearches([]);
-    } catch {
-      // ignore
-    }
+    safeLocalStorageRemove(STORAGE_KEYS.recentSearches);
+    setRecentSearches([]);
   };
 
   const handleRemoveRecent = (e: React.MouseEvent, item: string) => {
     e.stopPropagation();
-    try {
-      const updated = recentSearches.filter((s) => s !== item);
-      setRecentSearches(updated);
-      localStorage.setItem(RECENT_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
+    const updated = recentSearches.filter((s) => s !== item);
+    setRecentSearches(updated);
+    safeLocalStorageSet(STORAGE_KEYS.recentSearches, JSON.stringify(updated));
   };
 
   const handleSelectSuggestion = (item: (typeof trendingSuggestions)[0]) => {

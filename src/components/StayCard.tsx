@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { StayProperty } from "@/data/staysData";
 import { useTranslations } from "next-intl";
+import { buildWhatsAppUrl } from "@/utils/browser";
 
 interface StayCardProps {
   property: StayProperty;
@@ -15,9 +16,7 @@ export default function StayCard({ property, preload, priority, minimal = false 
   const t = useTranslations("Stays");
   const shouldPreload = preload ?? priority ?? false;
 
-  const whatsappHref = `https://wa.me/91${property.hostPhone}?text=${encodeURIComponent(
-    property.whatsappMessage
-  )}`;
+  const whatsappHref = buildWhatsAppUrl(`91${property.hostPhone}`, property.whatsappMessage);
 
   return (
     <div
