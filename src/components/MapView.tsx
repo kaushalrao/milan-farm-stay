@@ -550,71 +550,11 @@ export default function MapView({
     <div className="flex flex-col h-full w-full bg-soft-beige overflow-hidden relative">
       {/* Interactive Map Canvas */}
       <div className="relative flex-1 min-h-0 w-full">
-        {/* Top-Right Map HUD: Row 1 (Legend, Reset, Expand) + Row 2 (Layers, GPS, Stay) */}
+        {/* Top-Right Map View Controls: Layer Switcher (+ Full Route / Full Screen in inline mode) */}
         <div className="absolute top-2.5 right-2.5 z-[500] flex flex-col items-end gap-1.5 max-w-[calc(100%-60px)] pointer-events-none">
-          {/* Row 1: Legend, Reset View, Full Screen */}
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <div className="pointer-events-auto inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#ff5a5f]"></span>
-                <span>{uiLabels.stops}</span>
-              </span>
-              {validStops.some(isFoodStop) && (
-                <span className="inline-flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-[#10b981]"></span>
-                  <span>{uiLabels.food}</span>
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#2C4A3B]"></span>
-                <span>{uiLabels.stay}</span>
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setResetTrigger((prev) => prev + 1)}
-              className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title={uiLabels.resetView}
-            >
-              <i className="ph-bold ph-arrows-in-simple text-[11px]" aria-hidden="true"></i>
-              <span>{uiLabels.resetView}</span>
-            </button>
-
-            {!isModal && fullRouteUrl && (
-              <a
-                href={fullRouteUrl}
-                target="_blank"
-                rel="noreferrer"
-                title={uiLabels.fullRoute}
-                aria-label={uiLabels.fullRoute}
-                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-airbnb-coral text-white! text-[10px] font-bold shadow-sm hover:bg-rose-600 transition-colors"
-              >
-                <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white shrink-0">
-                  <GoogleMapsIcon className="h-2.5 w-auto" />
-                </span>
-                <span>{uiLabels.fullRoute}</span>
-              </a>
-            )}
-
-            {!isModal && onExpandFullScreen && (
-              <button
-                type="button"
-                onClick={onExpandFullScreen}
-                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
-                title={uiLabels.expandMap}
-                aria-label={uiLabels.expandMap}
-              >
-                <i className="ph-bold ph-arrows-out text-[11px]" aria-hidden="true"></i>
-                <span>{uiLabels.expandMap}</span>
-              </button>
-            )}
-          </div>
-
-          {/* Row 2: Map Layer Switcher + My Location + Focus Stay */}
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <div
-              className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 shadow-sm"
+              className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-md"
               role="group"
               aria-label="Map style"
             >
@@ -626,10 +566,10 @@ export default function MapView({
                     type="button"
                     onClick={() => setMapLayer(opt.id)}
                     aria-pressed={active}
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
                       active
                         ? "bg-airbnb-coral text-white shadow-2xs"
-                        : "text-text-muted hover:text-dark dark:text-gray-300 dark:hover:text-white"
+                        : "text-[#525252] hover:text-dark dark:text-gray-300 dark:hover:text-white"
                     }`}
                   >
                     {opt.label}
@@ -638,47 +578,110 @@ export default function MapView({
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setLocationError(false);
-                setIsLocating(true);
-                setLocateTrigger((prev) => prev + 1);
-              }}
-              aria-label={uiLabels.myLocation}
-              title={uiLabels.myLocation}
-              className={`pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full backdrop-blur-md border text-[10px] font-bold shadow-sm transition-colors cursor-pointer ${
-                userLocation
-                  ? "bg-sky-500 text-white border-sky-400"
-                  : "bg-warm-white/95 dark:bg-[#1A1A1A]/90 border-border/70 dark:border-white/15 text-dark dark:text-white hover:bg-soft-beige dark:hover:bg-white/10"
-              }`}
-            >
-              <i
-                className={`ph-bold ${
-                  isLocating ? "ph-spinner animate-spin" : "ph-navigation-arrow"
-                } text-[11px]`}
-                aria-hidden="true"
-              ></i>
-              <span className="hidden sm:inline">{uiLabels.myLocation}</span>
-            </button>
+            {!isModal && fullRouteUrl && (
+              <a
+                href={fullRouteUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={uiLabels.fullRoute}
+                aria-label={uiLabels.fullRoute}
+                className="pointer-events-auto inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-airbnb-coral text-white! text-[10.5px] font-semibold shadow-md hover:bg-[#e1494e] transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              >
+                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
+                  <GoogleMapsIcon className="h-2.5 w-auto" />
+                </span>
+                <span>{uiLabels.fullRoute}</span>
+              </a>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setStayTrigger((prev) => prev + 1)}
-              aria-label={uiLabels.focusStay}
-              title={uiLabels.focusStay}
-              className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-border/70 dark:border-white/15 text-[10px] font-bold text-dark dark:text-white shadow-sm hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <i className="ph-fill ph-house text-[#2C4A3B] dark:text-emerald-400 text-[11px]" aria-hidden="true"></i>
-              <span className="hidden sm:inline">{uiLabels.focusStay}</span>
-            </button>
+            {!isModal && onExpandFullScreen && (
+              <button
+                type="button"
+                onClick={onExpandFullScreen}
+                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10.5px] font-semibold text-dark dark:text-white shadow-md hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                title={uiLabels.expandMap}
+                aria-label={uiLabels.expandMap}
+              >
+                <i className="ph-bold ph-arrows-out text-[11px]" aria-hidden="true"></i>
+                <span>{uiLabels.expandMap}</span>
+              </button>
+            )}
           </div>
 
           {locationError && (
-            <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-amber-500/95 text-white text-[10px] font-bold shadow-md">
+            <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-amber-600/95 text-white text-[10.5px] font-semibold shadow-md">
               {uiLabels.locationUnavailable}
             </div>
           )}
+        </div>
+
+        {/* Bottom-Left Compact Legend Pill (above Leaflet scale control) */}
+        <div className="absolute bottom-7 left-2.5 z-[500] pointer-events-none">
+          <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-full bg-warm-white/92 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10px] font-semibold text-dark dark:text-white shadow-sm">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-[#ff5a5f]"></span>
+              <span>{uiLabels.stops}</span>
+            </span>
+            {validStops.some(isFoodStop) && (
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#10b981]"></span>
+                <span>{uiLabels.food}</span>
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-[#2C4A3B]"></span>
+              <span>{uiLabels.stay}</span>
+            </span>
+          </div>
+        </div>
+
+        {/* Bottom-Right Map Navigation & Camera Utility Bar */}
+        <div className="absolute bottom-7 right-2.5 z-[500] flex items-center gap-1.5 pointer-events-none">
+          <button
+            type="button"
+            onClick={() => {
+              setLocationError(false);
+              setIsLocating(true);
+              setLocateTrigger((prev) => prev + 1);
+            }}
+            aria-label={uiLabels.myLocation}
+            title={uiLabels.myLocation}
+            className={`pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full backdrop-blur-md border text-[10.5px] font-semibold shadow-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+              userLocation
+                ? "bg-sky-500 text-white border-sky-400"
+                : "bg-warm-white/95 dark:bg-[#1A1A1A]/95 border-black/10 dark:border-white/15 text-dark dark:text-white hover:bg-soft-beige dark:hover:bg-white/10"
+            }`}
+          >
+            <i
+              className={`ph-bold ${
+                isLocating ? "ph-spinner animate-spin" : "ph-navigation-arrow"
+              } text-[11px]`}
+              aria-hidden="true"
+            ></i>
+            <span className="hidden sm:inline">{uiLabels.myLocation}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStayTrigger((prev) => prev + 1)}
+            aria-label={uiLabels.focusStay}
+            title={uiLabels.focusStay}
+            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10.5px] font-semibold text-dark dark:text-white shadow-md hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+          >
+            <i className="ph-fill ph-house text-[#2C4A3B] dark:text-emerald-400 text-[11px]" aria-hidden="true"></i>
+            <span className="hidden sm:inline">{uiLabels.focusStay}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setResetTrigger((prev) => prev + 1)}
+            aria-label={uiLabels.resetView}
+            title={uiLabels.resetView}
+            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10.5px] font-semibold text-dark dark:text-white shadow-md hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+          >
+            <i className="ph-bold ph-arrows-in-simple text-[11px]" aria-hidden="true"></i>
+            <span>{uiLabels.resetView}</span>
+          </button>
         </div>
 
         <MapContainer
@@ -873,48 +876,52 @@ export default function MapView({
 
               {/* In modal mode, the grounded bottom carousel displays rich details cleanly without covering the map */}
               {!isModal && (
-                <Popup className="custom-popup" closeButton={false} minWidth={220} maxWidth={220}>
-                  <div className="flex flex-col w-[220px]">
+                <Popup className="custom-popup" closeButton={false} minWidth={232} maxWidth={232}>
+                  <div className="flex flex-col w-[232px]">
                     {stop.img && (
-                      <div className="w-full h-[84px] relative">
+                      <div className="w-full h-[92px] relative overflow-hidden rounded-t-[15px]">
                         <img
                           src={stop.img}
                           alt={stop.title || ""}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover rounded-t-[15px]"
+                          className="w-full h-full object-cover"
+                        />
+                        <div
+                          className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/35 to-transparent"
+                          aria-hidden="true"
                         />
                         {stop.category && (
-                          <span className="absolute top-2 left-2 bg-warm-white/95 dark:bg-[#1A1A1A]/90 backdrop-blur-md px-1.5 py-0.5 rounded flex items-center text-[9px] font-bold uppercase text-dark dark:text-white dark:border dark:border-white/10 shadow-sm">
+                          <span className="absolute top-2 left-2 bg-warm-white/95 dark:bg-[#1A1A1A]/90 border border-black/5 dark:border-white/15 backdrop-blur-md px-2 py-0.5 rounded-full flex items-center text-[9px] font-bold uppercase tracking-[0.05em] text-dark dark:text-white shadow-sm">
                             {stop.category}
                           </span>
                         )}
                       </div>
                     )}
-                    <div className="p-2.5">
-                      <h3 className="font-serif font-bold text-dark dark:text-white text-[14px] leading-tight mb-1.5 line-clamp-2">
+                    <div className="p-3">
+                      <h3 className="font-serif font-bold text-dark dark:text-white text-[14.5px] leading-snug mb-1.5 line-clamp-2">
                         {!isFoodStop(stop) && (
-                          <span className="text-airbnb-coral mr-1.5">
+                          <span className="text-airbnb-coral tabular-nums mr-1.5">
                             #{stop.stepNumber ?? idx + 1}
                           </span>
                         )}
                         {stop.title}
                       </h3>
-                      <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] text-text-muted font-medium mb-2.5">
+                      <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-[#525252] dark:text-gray-300 font-medium mb-3">
                         {stop.etaWindow && (
-                          <span className="flex items-center gap-1 font-bold text-dark dark:text-white">
+                          <span className="flex items-center gap-1 font-semibold text-dark dark:text-white tabular-nums">
                             <i className="ph-fill ph-clock-countdown text-airbnb-coral" aria-hidden="true"></i>{" "}
                             {stop.etaWindow}
                           </span>
                         )}
                         {stop.drivingTime && stop.drivingTime !== "N/A" && (
-                          <span className="flex items-center gap-1 text-airbnb-coral">
-                            <i className="ph-bold ph-car" aria-hidden="true"></i> {stop.drivingTime}
+                          <span className="flex items-center gap-1">
+                            <i className="ph-bold ph-car text-text-muted" aria-hidden="true"></i> {stop.drivingTime}
                           </span>
                         )}
                         {stop.duration && stop.duration !== "N/A" && (
                           <span className="flex items-center gap-1">
-                            <i className="ph-bold ph-clock" aria-hidden="true"></i> {stop.duration}
+                            <i className="ph-bold ph-clock text-text-muted" aria-hidden="true"></i> {stop.duration}
                           </span>
                         )}
                       </div>
@@ -923,7 +930,7 @@ export default function MapView({
                           <button
                             type="button"
                             onClick={() => onOpenDetails(idx)}
-                            className="flex-1 flex items-center justify-center bg-soft-beige/70 dark:bg-white/10 text-dark dark:text-white py-1.5 rounded-xl text-[11px] font-bold transition-colors hover:bg-soft-beige dark:hover:bg-white/15 cursor-pointer"
+                            className="flex-1 flex items-center justify-center bg-cream/80 dark:bg-white/10 border border-border/70 dark:border-white/15 text-dark dark:text-white min-h-[32px] rounded-full text-[11px] font-semibold transition-colors hover:bg-soft-beige dark:hover:bg-white/15 cursor-pointer"
                           >
                             {uiLabels.details}
                           </button>
@@ -933,11 +940,9 @@ export default function MapView({
                             href={stop.mapsUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="map-cta-primary flex-1 flex items-center justify-center gap-1.5 bg-airbnb-coral text-white! py-1.5 rounded-xl text-[11px] font-bold transition-colors hover:bg-rose-600"
+                            className="map-cta-secondary flex-1 flex items-center justify-center gap-1.5 bg-warm-white dark:bg-white/5 border border-border/80 dark:border-white/15 text-dark! dark:text-white! min-h-[32px] rounded-full text-[11px] font-semibold shadow-2xs transition-colors hover:bg-soft-beige dark:hover:bg-white/10"
                           >
-                            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
-                              <GoogleMapsIcon className="h-2.5 w-auto" />
-                            </span>
+                            <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                             <span>{uiLabels.openInMaps}</span>
                           </a>
                         )}
@@ -954,12 +959,12 @@ export default function MapView({
       {/* Grounded Bottom Stop Carousel in Full-Screen Modal (Zero Overlap with Map Pins or Nav) */}
       {isModal && validStops.length > 0 && (
         <div
-          className="shrink-0 bg-warm-white dark:bg-[#1A1A1A] border-t border-border/70 dark:border-white/10 py-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          className="shrink-0 bg-warm-white/98 dark:bg-[#1A1A1A] border-t border-border/75 dark:border-white/10 py-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_-6px_rgba(0,0,0,0.06)]"
           aria-label="Itinerary stops carousel"
         >
           <div
             ref={carouselRef}
-            className="flex gap-2.5 overflow-x-auto overscroll-x-contain px-3.5 py-1.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-pl-3.5 px-3.5 py-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           >
             {validStops.map((stop, idx) => {
               const food = isFoodStop(stop);
@@ -970,24 +975,24 @@ export default function MapView({
                   ref={(el) => {
                     previewRefs.current[idx] = el;
                   }}
-                  className={`relative shrink-0 w-[268px] sm:w-[290px] rounded-2xl bg-cream/70 dark:bg-white/[0.04] border p-2.5 flex items-center gap-2.5 transition-[border-color,box-shadow] duration-150 has-[button.preview-focus-btn:focus-visible]:outline-2 has-[button.preview-focus-btn:focus-visible]:outline-airbnb-coral ${
+                  className={`relative snap-start shrink-0 w-[276px] sm:w-[300px] rounded-2xl border p-2.5 flex items-center gap-3 transition-[border-color,box-shadow,background-color] duration-150 has-[button.preview-focus-btn:focus-visible]:outline-2 has-[button.preview-focus-btn:focus-visible]:outline-airbnb-coral ${
                     isSelected
-                      ? "border-airbnb-coral ring-2 ring-airbnb-coral/30 bg-warm-white dark:bg-[#242424]"
-                      : "border-border/70 dark:border-white/15"
+                      ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 bg-warm-white dark:bg-[#242424] shadow-[0_4px_14px_-4px_rgba(255,90,95,0.2)]"
+                      : "border-border/75 dark:border-white/15 bg-cream/65 dark:bg-white/[0.04] hover:border-border"
                   }`}
                 >
-                  <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden bg-soft-beige">
+                  <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-soft-beige">
                     {stop.img && (
                       <Image
                         src={stop.img}
                         alt={stop.title || ""}
                         fill
-                        sizes="56px"
+                        sizes="64px"
                         className="object-cover"
                       />
                     )}
                     <span
-                      className={`absolute top-1 left-1 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shadow-xs border border-white ${
+                      className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full text-white text-[10px] font-bold tabular-nums flex items-center justify-center shadow-xs ring-2 ring-white/90 ${
                         food ? "bg-emerald-500" : "bg-airbnb-coral"
                       }`}
                     >
@@ -999,27 +1004,36 @@ export default function MapView({
                     </span>
                   </div>
 
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 flex flex-col gap-1">
                     <button
                       type="button"
                       onClick={() => handlePreviewTap(idx)}
-                      className="preview-focus-btn block w-full text-left font-serif text-[13.5px] font-bold text-dark dark:text-white leading-tight truncate cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl"
+                      className="preview-focus-btn block w-full text-left font-serif text-[14px] font-bold text-dark dark:text-white leading-snug truncate cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl"
                     >
                       {stop.title}
                     </button>
-                    <div className="text-[11px] text-text-muted truncate mt-0.5">
-                      {stop.etaWindow
-                        ? `${stop.etaWindow}${stop.drivingTime ? ` • ${stop.drivingTime}` : ""}`
-                        : stop.drivingTime && stop.drivingTime !== "N/A"
-                          ? stop.drivingTime
-                          : stop.category || ""}
+                    <div className="text-[11px] font-medium text-[#525252] dark:text-gray-300 tabular-nums truncate flex items-center gap-1">
+                      {stop.etaWindow ? (
+                        <>
+                          <i className="ph-fill ph-clock-countdown text-[11px] text-airbnb-coral shrink-0" aria-hidden="true"></i>
+                          <span className="truncate">
+                            {`${stop.etaWindow}${stop.drivingTime ? ` • ${stop.drivingTime}` : ""}`}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="truncate">
+                          {stop.drivingTime && stop.drivingTime !== "N/A"
+                            ? stop.drivingTime
+                            : stop.category || ""}
+                        </span>
+                      )}
                     </div>
-                    <div className="relative z-10 flex items-center gap-1.5 mt-1.5">
+                    <div className="relative z-10 flex items-center gap-1.5 mt-0.5">
                       {onOpenDetails && (
                         <button
                           type="button"
                           onClick={() => onOpenDetails(idx)}
-                          className="px-2.5 py-1 rounded-lg bg-warm-white dark:bg-white/10 text-[10.5px] font-bold text-dark dark:text-white border border-border/70 dark:border-white/15 cursor-pointer hover:bg-soft-beige transition-colors"
+                          className="min-h-[30px] px-3 rounded-full bg-warm-white dark:bg-white/10 text-[11px] font-semibold text-dark dark:text-white border border-border/80 dark:border-white/15 cursor-pointer hover:bg-soft-beige dark:hover:bg-white/15 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                         >
                           {uiLabels.details}
                         </button>
@@ -1029,11 +1043,9 @@ export default function MapView({
                           href={stop.mapsUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="map-cta-primary inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-airbnb-coral text-white! text-[10.5px] font-bold hover:bg-rose-600 transition-colors"
+                          className="map-cta-secondary inline-flex items-center justify-center gap-1.5 min-h-[30px] px-3 rounded-full bg-warm-white dark:bg-white/10 border border-border/80 dark:border-white/15 text-dark! dark:text-white! text-[11px] font-semibold shadow-2xs hover:bg-soft-beige dark:hover:bg-white/15 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                         >
-                          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
-                            <GoogleMapsIcon className="h-2.5 w-auto" />
-                          </span>
+                          <GoogleMapsIcon className="h-3 w-auto shrink-0" />
                           <span>{uiLabels.openInMaps}</span>
                         </a>
                       )}

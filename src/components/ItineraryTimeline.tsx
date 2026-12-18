@@ -1484,36 +1484,25 @@ export default function ItineraryTimeline({
         {isMapModalOpen && (
           <>
             {/* Dedicated Modal Top Bar (Zero overlap with Leaflet zoom or popups) */}
-            <header className="shrink-0 bg-warm-white dark:bg-[#1A1A1A] border-b border-border/70 dark:border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <button
-                  type="button"
-                  onClick={closeMapModal}
-                  autoFocus
-                  aria-label={t("closeMap")}
-                  className="w-9 h-9 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 flex items-center justify-center text-dark dark:text-white shrink-0 cursor-pointer transition-colors"
+            <header className="shrink-0 bg-warm-white dark:bg-[#1A1A1A] border-b border-border/70 dark:border-white/10 px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h1
+                  id="itinerary-map-modal-title"
+                  className="font-serif text-[15px] sm:text-base font-bold text-dark dark:text-white truncate leading-snug"
                 >
-                  <i className="ph-bold ph-arrow-left text-base" aria-hidden="true"></i>
-                </button>
-                <div className="min-w-0">
-                  <h1
-                    id="itinerary-map-modal-title"
-                    className="font-serif text-sm sm:text-base font-bold text-dark dark:text-white truncate leading-tight"
-                  >
-                    {activeSummary.day} • {activeSummary.title}
-                  </h1>
-                  <p className="text-[10.5px] sm:text-xs text-text-muted truncate">
-                    {activeSummary.text}
-                  </p>
-                </div>
+                  {activeSummary.day} • {activeSummary.title}
+                </h1>
+                <p className="text-[11px] sm:text-xs font-medium text-[#525252] dark:text-gray-300 truncate">
+                  {activeSummary.text}
+                </p>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <a
                   href={completeRouteUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-airbnb-coral hover:bg-rose-600 text-white text-[11px] font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full bg-airbnb-coral hover:bg-[#e1494e] text-white text-[11.5px] font-semibold shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
                     <GoogleMapsIcon className="h-2.5 w-auto" />
@@ -1523,8 +1512,9 @@ export default function ItineraryTimeline({
                 <button
                   type="button"
                   onClick={closeMapModal}
+                  autoFocus
                   aria-label={t("closeMap")}
-                  className="w-9 h-9 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 flex items-center justify-center text-dark dark:text-white cursor-pointer transition-colors"
+                  className="w-9 h-9 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/70 dark:border-white/15 flex items-center justify-center text-dark dark:text-white cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <i className="ph-bold ph-x text-base" aria-hidden="true"></i>
                 </button>
@@ -1533,7 +1523,7 @@ export default function ItineraryTimeline({
 
             {/* Optional Filter Strip Inside Modal for Days 1 & 2 */}
             {hasRestaurants && (
-              <div className="shrink-0 bg-warm-white/90 dark:bg-[#1A1A1A]/90 border-b border-border/50 dark:border-white/5 px-3 sm:px-5 py-1.5 flex items-center gap-1.5">
+              <div className="shrink-0 bg-warm-white/95 dark:bg-[#1A1A1A]/95 border-b border-border/50 dark:border-white/10 px-3.5 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto">
                 {filterOptions.map((opt) => {
                   const active = effectiveFilter === opt.id;
                   return (
@@ -1545,10 +1535,10 @@ export default function ItineraryTimeline({
                         setActiveMapIndex(0);
                       }}
                       aria-pressed={active}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`px-3.5 min-h-[30px] rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                         active
-                          ? "bg-dark text-warm-white"
-                          : "bg-cream dark:bg-white/5 text-text-muted hover:text-dark border border-border/60 dark:border-white/10"
+                          ? "bg-dark text-warm-white shadow-2xs"
+                          : "bg-cream/80 dark:bg-white/5 text-[#525252] dark:text-gray-300 hover:text-dark border border-border/70 dark:border-white/10"
                       }`}
                     >
                       {opt.label}
