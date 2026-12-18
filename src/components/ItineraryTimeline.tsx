@@ -151,14 +151,47 @@ function CompactStopCard({
     ? `stop-${stop.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
     : `stop-${index}`;
 
-  const hasDetails = Boolean(
-    stop.bestTime ||
-      stop.entryFee ||
-      stop.parkingInfo ||
-      stop.tips ||
-      stop.localTips ||
-      stop.nearbyCafes
-  );
+  const detailItems = [
+    stop.bestTime && {
+      key: "bestTime",
+      icon: "ph-clock",
+      label: t("bestTime"),
+      value: stop.bestTime,
+    },
+    stop.entryFee && {
+      key: "entryFee",
+      icon: "ph-ticket",
+      label: t("entryFee"),
+      value: stop.entryFee,
+    },
+    stop.parkingInfo && {
+      key: "parking",
+      icon: "ph-car-profile",
+      label: t("parking"),
+      value: stop.parkingInfo,
+    },
+    stop.tips && {
+      key: "photoTip",
+      icon: "ph-camera",
+      label: t("photoTip"),
+      value: stop.tips,
+    },
+    stop.localTips && {
+      key: "localTip",
+      icon: "ph-info",
+      label: t("localTip"),
+      value: stop.localTips,
+    },
+    stop.nearbyCafes && {
+      key: "nearbyFood",
+      icon: "ph-coffee",
+      label: t("nearbyFood"),
+      value: stop.nearbyCafes,
+    },
+  ].filter(Boolean) as { key: string; icon: string; label: string; value: string }[];
+
+  const hasDetails = detailItems.length > 0;
+  const toggleLabel = (isExpanded ? t("hideDetails") : t("viewDetails")).replace(/^[▼▲]\s*/, "");
 
   useEffect(() => {
     if (expandSignal > 0 && hasDetails) {
@@ -166,61 +199,99 @@ function CompactStopCard({
     }
   }, [expandSignal, hasDetails]);
 
+  const heroMediaContent = (
+    <>
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/45 via-black/15 to-transparent z-[5]"
+        aria-hidden="true"
+      />
+      {hasDetails && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/45 to-transparent z-[5]"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Number Badge + Category Pill */}
+      <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
+        <span className="w-6 h-6 rounded-full bg-airbnb-coral text-white text-[11.5px] font-bold tabular-nums flex items-center justify-center shadow-sm ring-2 ring-white/90 dark:ring-black/50">
+          {stepNumber}
+        </span>
+        {stop.category && (
+          <span className="bg-warm-white/95 dark:bg-[#1A1A1A]/90 border border-black/5 dark:border-white/15 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase text-dark dark:text-white shadow-sm tracking-[0.06em]">
+            {stop.category}
+          </span>
+        )}
+      </div>
+
+      {/* Subtle Interactive Hint on Photo Banner */}
+      {hasDetails && (
+        <span className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white/95 text-[10.5px] font-semibold shadow-sm transition-colors group-hover:bg-black/70">
+          <i className="ph-fill ph-sparkle text-[10.5px] text-amber-300" aria-hidden="true"></i>
+          <span>{t("tipsIncluded")}</span>
+          <i
+            className={`ph-bold ph-caret-down text-[10px] transition-transform duration-200 ${
+              isExpanded ? "rotate-180" : ""
+            }`}
+            aria-hidden="true"
+          ></i>
+        </span>
+      )}
+
+      {stop.img && (
+        <Image
+          src={stop.img}
+          alt={stop.title || ""}
+          fill
+          sizes="(max-width: 768px) 92vw, 640px"
+          loading="lazy"
+          className="object-cover transition-transform duration-300 md:group-hover:scale-[1.03]"
+        />
+      )}
+    </>
+  );
+
   return (
     <div
       ref={cardRef}
       id={stopId}
-      className="relative mb-3.5 group stop-card scroll-mt-40"
+      className="relative mb-4 group stop-card scroll-mt-40"
       data-stop-title={stop.title}
     >
-      <div
-        className={`bg-warm-white rounded-2xl overflow-hidden shadow-sm transition-shadow duration-200 border ${
+      <article
+        className={`@container bg-warm-white rounded-2xl overflow-hidden transition-[box-shadow,border-color] duration-200 border ${
           isActive
-            ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 shadow-md"
-            : "border-border/50 hover:shadow-md"
+            ? "border-airbnb-coral ring-2 ring-airbnb-coral/20 shadow-[0_6px_20px_-6px_rgba(255,90,95,0.22)]"
+            : "border-border/75 dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
         }`}
       >
-        <div
-          className={`relative h-[104px] sm:h-[120px] w-full overflow-hidden ${
-            hasDetails ? "cursor-pointer" : ""
-          }`}
-          onClick={hasDetails ? () => setIsExpanded((prev) => !prev) : undefined}
-        >
-          {/* Number Badge + Category Pill Inside Card Top-Left */}
-          <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
-            <span className="w-6 h-6 rounded-full bg-airbnb-coral text-white text-[11px] font-bold flex items-center justify-center shadow-sm border border-white/80">
-              {stepNumber}
-            </span>
-            {stop.category && (
-              <span className="bg-warm-white/95 dark:bg-[#1A1A1A]/90 dark:border dark:border-white/10 backdrop-blur-md px-2 py-0.5 rounded-md text-[10px] font-bold uppercase text-dark dark:text-white shadow-sm tracking-wider">
-                {stop.category}
-              </span>
-            )}
+        {hasDetails ? (
+          <button
+            type="button"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            aria-expanded={isExpanded}
+            aria-label={`${stop.title || ""} — ${toggleLabel}`}
+            className="relative block h-[136px] sm:h-[152px] w-full overflow-hidden text-left cursor-pointer bg-soft-beige/40 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-[-2px]"
+          >
+            {heroMediaContent}
+          </button>
+        ) : (
+          <div className="relative h-[136px] sm:h-[152px] w-full overflow-hidden bg-soft-beige/40">
+            {heroMediaContent}
           </div>
+        )}
 
-          {stop.img && (
-            <Image
-              src={stop.img}
-              alt={stop.title || ""}
-              fill
-              sizes="(max-width: 768px) 92vw, 560px"
-              loading="lazy"
-              className="object-cover transition-transform duration-300 md:group-hover:scale-[1.03]"
-            />
-          )}
-        </div>
-
-        <div className="p-3.5">
-          <h4 className="font-serif text-[17px] sm:text-[18px] leading-tight font-semibold text-dark mb-2">
+        <div className="p-4 flex flex-col gap-3">
+          <h4 className="font-serif text-[17.5px] sm:text-[19px] leading-snug tracking-[-0.01em] font-bold text-dark">
             {stop.title}
           </h4>
 
           {schedule ? (
-            <div className="bg-cream/75 dark:bg-white/[0.04] border border-border/60 dark:border-white/10 rounded-xl px-2.5 py-2 mb-2.5 flex flex-col gap-1">
+            <div className="bg-cream/65 dark:bg-white/[0.04] border border-border/70 dark:border-white/10 rounded-xl px-3 py-2.5 flex flex-col gap-1.5">
               {/* Tier 1: Clock Window + Driving Leg */}
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-airbnb-coral tabular-nums">
-                  <i className="ph-fill ph-clock-countdown text-[13px] shrink-0" aria-hidden="true"></i>
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-dark tabular-nums">
+                  <i className="ph-fill ph-clock-countdown text-[14px] text-airbnb-coral shrink-0" aria-hidden="true"></i>
                   <span>
                     {schedule.driveMinutes === 0 && schedule.visitMinutes === 0
                       ? `${t("departLabel")} ${formatClockTime(schedule.departureMin)}`
@@ -231,8 +302,8 @@ function CompactStopCard({
                 </span>
 
                 {stop.drivingTime && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-dark/80 dark:text-gray-200">
-                    <i className="ph-bold ph-car text-[12px] text-text-muted" aria-hidden="true"></i>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A4A4A] dark:text-gray-200 bg-warm-white/85 dark:bg-white/10 border border-border/60 dark:border-white/10 px-2 py-0.5 rounded-md shrink-0">
+                    <i className="ph-bold ph-car text-[12px] text-text-muted shrink-0" aria-hidden="true"></i>
                     <span>{stop.drivingTime}</span>
                   </span>
                 )}
@@ -242,13 +313,13 @@ function CompactStopCard({
               {((stop.duration && stop.duration !== "N/A") ||
                 schedule.bufferMinutes > 0 ||
                 schedule.isPastIdealWindow) && (
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1 border-t border-border/40 dark:border-white/5 text-[11px] text-text-muted dark:text-gray-400">
-                  <div className="flex flex-wrap items-center gap-1.5 font-medium">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 border-t border-border/50 dark:border-white/10 text-[11.5px]">
+                  <div className="flex flex-wrap items-center gap-1.5 font-medium text-[#555555] dark:text-gray-300">
                     {stop.duration && stop.duration !== "N/A" && (
                       <span>{stop.duration}</span>
                     )}
                     {stop.duration && stop.duration !== "N/A" && schedule.bufferMinutes > 0 && (
-                      <span aria-hidden="true">•</span>
+                      <span className="text-text-muted/60" aria-hidden="true">•</span>
                     )}
                     {schedule.bufferMinutes > 0 && (
                       <span>
@@ -258,7 +329,7 @@ function CompactStopCard({
                   </div>
 
                   {schedule.isPastIdealWindow && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/20 text-[10.5px] font-semibold">
                       <i className="ph-fill ph-sun-horizon text-[11px]" aria-hidden="true"></i>
                       <span>{t("lateArrivalHint")}</span>
                     </span>
@@ -267,50 +338,62 @@ function CompactStopCard({
               )}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 text-text-muted text-[11.5px] font-medium mb-2.5">
+            <div className="flex flex-wrap items-center gap-2 text-[#4A4A4A] dark:text-gray-200 text-[11.5px] font-semibold">
               {stop.drivingTime && (
-                <span className="bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-2 py-0.5 rounded-md inline-flex items-center gap-1 dark:text-gray-300">
-                  <i className="ph ph-car" aria-hidden="true"></i> {stop.drivingTime}
+                <span className="bg-cream/75 dark:bg-white/5 border border-border/60 dark:border-white/10 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+                  <i className="ph-bold ph-car text-[12px] text-text-muted" aria-hidden="true"></i>
+                  <span>{stop.drivingTime}</span>
                 </span>
               )}
               {stop.duration && stop.duration !== "N/A" && (
-                <span className="bg-cream dark:bg-white/5 dark:border dark:border-white/10 px-2 py-0.5 rounded-md inline-flex items-center gap-1 dark:text-gray-300">
-                  <i className="ph ph-clock" aria-hidden="true"></i> {stop.duration}
+                <span className="bg-cream/75 dark:bg-white/5 border border-border/60 dark:border-white/10 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+                  <i className="ph-bold ph-clock text-[12px] text-text-muted" aria-hidden="true"></i>
+                  <span>{stop.duration}</span>
                 </span>
               )}
             </div>
           )}
 
           {stop.desc && (
-            <p className="text-text-muted text-[12.5px] sm:text-[13px] leading-snug mb-2.5 line-clamp-2">
+            <p className="text-[#525252] dark:text-gray-300 text-[13px] leading-[1.45] line-clamp-2">
               {stop.desc}
             </p>
           )}
 
-          {/* Action Bar (wraps cleanly when Book Entry is present on narrow screens) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          {/* Action Bar */}
+          <footer className="pt-2.5 border-t border-border/50 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
             {hasDetails ? (
               <button
                 type="button"
                 onClick={() => setIsExpanded((prev) => !prev)}
                 aria-expanded={isExpanded}
-                className="text-[12px] sm:text-[13px] font-semibold text-airbnb-coral flex items-center gap-1 py-1.5 pr-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 rounded-md whitespace-nowrap"
+                className={`text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-2.5 -ml-2 rounded-full transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap ${
+                  isExpanded
+                    ? "bg-airbnb-coral/10 text-airbnb-coral"
+                    : "text-airbnb-coral hover:bg-airbnb-coral/10"
+                }`}
               >
-                {isExpanded ? t("hideDetails") : t("viewDetails")}
+                <i
+                  className={`ph-bold ph-caret-down text-[12px] transition-transform duration-200 ${
+                    isExpanded ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                ></i>
+                <span>{toggleLabel}</span>
               </button>
             ) : (
               <span />
             )}
 
-            <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto">
+            <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
               {typeof stop.lat === "number" && typeof stop.lng === "number" && (
                 <button
                   type="button"
                   onClick={onLocate}
-                  className={`inline-flex items-center justify-center px-3 min-h-[34px] border rounded-full text-[11.5px] font-semibold transition-colors gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                  className={`inline-flex items-center justify-center px-3 min-h-[36px] border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                     isActive
-                      ? "border-airbnb-coral bg-airbnb-coral/10 text-airbnb-coral"
-                      : "border-border text-dark hover:bg-soft-beige"
+                      ? "border-airbnb-coral bg-airbnb-coral/12 text-airbnb-coral shadow-xs"
+                      : "border-border/80 bg-cream/55 dark:bg-white/5 text-dark hover:bg-soft-beige dark:hover:bg-white/10"
                   }`}
                 >
                   <i className="ph-bold ph-crosshair text-[13px]" aria-hidden="true"></i>
@@ -320,11 +403,11 @@ function CompactStopCard({
 
               {stop.mapsUrl && (
                 <m.a
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                   href={stop.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center px-3 min-h-[34px] border border-border rounded-full text-[11.5px] font-semibold text-dark transition-colors hover:bg-soft-beige gap-1 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="inline-flex items-center justify-center px-3 min-h-[36px] border border-border/80 bg-warm-white dark:bg-white/5 rounded-full text-[12px] font-semibold text-dark shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-soft-beige dark:hover:bg-white/10 gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                   <span>{t("maps")}</span>
@@ -333,19 +416,20 @@ function CompactStopCard({
 
               {stop.bookingLink && (
                 <m.a
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                   href={stop.bookingLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center px-3 min-h-[34px] bg-airbnb-coral text-white rounded-full text-[11.5px] font-semibold transition-colors hover:bg-rose-600 gap-1 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="inline-flex items-center justify-center px-3.5 min-h-[36px] bg-airbnb-coral text-white rounded-full text-[12px] font-semibold shadow-xs transition-colors hover:bg-[#e1494e] gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
-                  <i className="ph-bold ph-ticket text-[13px]" aria-hidden="true"></i> {t("bookEntry")}
+                  <i className="ph-bold ph-ticket text-[13px]" aria-hidden="true"></i>
+                  <span>{t("bookEntry")}</span>
                 </m.a>
               )}
             </div>
-          </div>
+          </footer>
 
-          {/* Expandable Section */}
+          {/* Expandable Details */}
           <AnimatePresence initial={false}>
             {isExpanded && hasDetails && (
               <m.div
@@ -355,67 +439,31 @@ function CompactStopCard({
                 transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: "easeOut" }}
                 className="overflow-hidden"
               >
-                <div className="mt-3 pt-3 border-t border-border grid grid-cols-1 gap-2">
-                  {stop.bestTime && (
-                    <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-clock text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
-                      <div>
-                        <h5 className="font-semibold text-dark text-[11px]">{t("bestTime")}</h5>
-                        <p className="text-[11px] text-text-muted">{stop.bestTime}</p>
+                <div className="pt-3 border-t border-border/60 dark:border-white/10 grid grid-cols-1 @md:grid-cols-2 gap-2">
+                  {detailItems.map((item) => (
+                    <div
+                      key={item.key}
+                      className="bg-cream/60 dark:bg-white/[0.04] p-2.5 rounded-xl border border-border/50 dark:border-white/10 flex items-start gap-2.5"
+                    >
+                      <span className="w-7 h-7 rounded-lg bg-airbnb-coral/10 text-airbnb-coral flex items-center justify-center shrink-0 mt-0.5">
+                        <i className={`ph-fill ${item.icon} text-[14px]`} aria-hidden="true"></i>
+                      </span>
+                      <div className="min-w-0">
+                        <h5 className="font-semibold text-dark text-[11.5px] leading-tight mb-0.5">
+                          {item.label}
+                        </h5>
+                        <p className="text-[11.5px] leading-snug text-[#525252] dark:text-gray-300">
+                          {item.value}
+                        </p>
                       </div>
                     </div>
-                  )}
-                  {stop.entryFee && (
-                    <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-ticket text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
-                      <div>
-                        <h5 className="font-semibold text-dark text-[11px]">{t("entryFee")}</h5>
-                        <p className="text-[11px] text-text-muted">{stop.entryFee}</p>
-                      </div>
-                    </div>
-                  )}
-                  {stop.parkingInfo && (
-                    <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-car-profile text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
-                      <div>
-                        <h5 className="font-semibold text-dark text-[11px]">{t("parking")}</h5>
-                        <p className="text-[11px] text-text-muted">{stop.parkingInfo}</p>
-                      </div>
-                    </div>
-                  )}
-                  {stop.tips && (
-                    <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-camera text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
-                      <div>
-                        <h5 className="font-semibold text-dark text-[11px]">{t("photoTip")}</h5>
-                        <p className="text-[11px] text-text-muted">{stop.tips}</p>
-                      </div>
-                    </div>
-                  )}
-                  {stop.localTips && (
-                    <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-info text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
-                      <div>
-                        <h5 className="font-semibold text-dark text-[11px]">{t("localTip")}</h5>
-                        <p className="text-[11px] text-text-muted">{stop.localTips}</p>
-                      </div>
-                    </div>
-                  )}
-                  {stop.nearbyCafes && (
-                    <div className="bg-soft-beige/30 dark:bg-white/5 p-2.5 rounded-xl border border-transparent dark:border-white/10 flex items-start gap-2">
-                      <i className="ph-fill ph-coffee text-airbnb-coral text-[14px] mt-0.5" aria-hidden="true"></i>
-                      <div>
-                        <h5 className="font-semibold text-dark text-[11px]">{t("nearbyFood")}</h5>
-                        <p className="text-[11px] text-text-muted">{stop.nearbyCafes}</p>
-                      </div>
-                    </div>
-                  )}
+                  ))}
                 </div>
               </m.div>
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </article>
     </div>
   );
 }
