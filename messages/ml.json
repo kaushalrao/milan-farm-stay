@@ -674,7 +674,10 @@
     "mapLayerSatellite": "സാറ്റലൈറ്റ്",
     "myLocation": "എന്റെ ലൊക്കേഷൻ",
     "locationUnavailable": "ലൊക്കേഷൻ അനുമതി നൽകുക",
-    "focusStay": "സ്റ്റേ"
+    "focusStay": "സ്റ്റേ",
+    "filtersButton": "ഫിൽട്ടറുകൾ",
+    "tripOptionsTitle": "ഫിൽട്ടറുകളും ഷെഡ്യൂളും",
+    "filterStopsLabel": "സ്റ്റോപ്പുകൾ കാണിക്കുക"
   },
   "Footer": {
     "title": "മിലൻ ഫാം സ്റ്റേസ്",

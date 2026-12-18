@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { m, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -14,7 +14,7 @@ import {
   type CalculatedStopSchedule,
 } from "@/data/itineraryTiming";
 
-const START_TIME_PRESETS = [330, 360, 390, 420, 450, 480, 540, 600]; // 5:30 AM - 10:00 AM
+const START_TIME_PRESETS = [360, 420, 480, 540]; // 6:00 AM - 9:00 AM
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
@@ -72,6 +72,25 @@ type CategoryFilter = "all" | "sightseeing" | "food";
 const DAY_IDS = ["1", "2", "3", "4", "5"] as const;
 const WEATHER_API =
   "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true";
+
+function FilterSlidersIcon({ className = "w-3.5 h-3.5 shrink-0" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M2 4h12M2 8h12M2 12h12" />
+      <circle cx="5.5" cy="4" r="1.5" fill="currentColor" />
+      <circle cx="10.5" cy="8" r="1.5" fill="currentColor" />
+      <circle cx="6.5" cy="12" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
 
 /** Build a Google Maps multi-stop directions URL using exact coordinates for a day's itinerary. */
 function buildCompleteRouteUrl(
@@ -477,11 +496,17 @@ function DaySummaryCard({
   onSelectDay,
   onOpenMapModal,
   completeRouteUrl,
+  showDockedFilters,
+  isFilterCustomized,
+  onOpenFilters,
 }: {
   dayNum: number;
   onSelectDay?: (day: string) => void;
   onOpenMapModal: () => void;
   completeRouteUrl: string;
+  showDockedFilters?: boolean;
+  isFilterCustomized?: boolean;
+  onOpenFilters?: () => void;
 }) {
   const data = useTranslations("Data");
   const daySummaries = data.raw("daySummaries") as Record<string, DaySummaryEntry>;
@@ -489,6 +514,7 @@ function DaySummaryCard({
   const [copied, setCopied] = useState(false);
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const t = useTranslations("ItineraryTimeline");
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     fetch(WEATHER_API)
@@ -535,10 +561,8 @@ function DaySummaryCard({
       {/* Non-sticky Day Overview Header (scrolls naturally so cards get maximum screen room) */}
       <div className="mx-auto max-w-xl lg:max-w-7xl bg-warm-white dark:bg-[#1A1A1A] border border-border/75 dark:border-white/10 rounded-2xl px-3.5 py-3 sm:px-4 mb-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-start sm:items-center justify-between gap-2.5">
         <div className="flex-1 min-w-0 text-left">
-          <h3 className="font-serif text-[15.5px] sm:text-[17px] md:text-[19px] text-dark leading-snug flex flex-wrap items-baseline gap-x-1.5 min-w-0 mb-0.5">
-            <span className="font-bold shrink-0">{summary.day}</span>
-            <span className="text-text-muted/40 text-[10px] leading-none shrink-0" aria-hidden="true">•</span>
-            <span className="font-medium text-dark/90 min-w-0">{summary.title}</span>
+          <h3 className="font-serif text-[16px] sm:text-[18px] md:text-[20px] font-bold text-dark leading-snug mb-0.5">
+            {summary.title}
           </h3>
           <div className="text-[11.5px] md:text-[12.5px] font-medium text-[#525252] dark:text-gray-300 leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span>{summary.text}</span>
@@ -640,14 +664,40 @@ function DaySummaryCard({
             <span />
           )}
 
-          {/* Actions: Outlined Full Route (Secondary on Mobile) + Coral Map View (Primary on Mobile); Coral Full Route on Desktop */}
+          {/* Actions: Docked Filters Pill (on scroll) + Outlined Full Route + Coral Map View */}
           <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+            {showDockedFilters && onOpenFilters && (
+              <button
+                type="button"
+                onClick={onOpenFilters}
+                aria-label={t("filtersButton")}
+                title={t("tripOptionsTitle")}
+                className="shrink-0 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              >
+                <m.span
+                  layoutId="itinerary-filters-pill"
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] rounded-full bg-cream/90 dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/80 dark:border-white/15 text-[11.5px] font-semibold text-dark dark:text-white shadow-2xs transition-colors"
+                >
+                  <FilterSlidersIcon />
+                  <span className="hidden sm:inline">{t("filtersButton")}</span>
+                  {isFilterCustomized && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-airbnb-coral shrink-0" aria-hidden="true" />
+                  )}
+                </m.span>
+              </button>
+            )}
+
             <a
               href={completeRouteUrl}
               target="_blank"
               rel="noreferrer"
               title={t("openCompleteRoute")}
-              className="inline-flex items-center justify-center gap-1.5 px-3 lg:px-3.5 min-h-[34px] rounded-full bg-cream/90 dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/80 dark:border-white/15 text-dark dark:text-white lg:bg-airbnb-coral lg:hover:bg-[#e1494e] lg:text-white lg:border-transparent text-[11.5px] font-semibold shadow-2xs lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] rounded-full bg-cream/90 dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/80 dark:border-white/15 text-dark dark:text-white lg:bg-airbnb-coral lg:hover:bg-[#e1494e] lg:text-white lg:border-transparent text-[11.5px] font-semibold shadow-2xs lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             >
               <span className="inline-flex items-center justify-center lg:w-4 lg:h-4 lg:rounded-full lg:bg-white shrink-0">
                 <GoogleMapsIcon className="h-3.5 lg:h-2.5 w-auto" />
@@ -658,7 +708,7 @@ function DaySummaryCard({
             <button
               type="button"
               onClick={onOpenMapModal}
-              className="lg:hidden inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[34px] rounded-full bg-airbnb-coral hover:bg-[#e1494e] text-white text-[11.5px] font-semibold shadow-xs shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="lg:hidden inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 min-h-[34px] rounded-full bg-airbnb-coral hover:bg-[#e1494e] text-white text-[11.5px] font-semibold shadow-xs shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             >
               <i className="ph-bold ph-map-trifold text-[13px] shrink-0" aria-hidden="true"></i>
               <span className="whitespace-nowrap">{t("mapView")}</span>
@@ -775,6 +825,8 @@ export default function ItineraryTimeline({
   );
   const [extraBufferMinutes, setExtraBufferMinutes] = useState(0);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
+  const [isFilterDocked, setIsFilterDocked] = useState(false);
+  const [filterTriggerNode, setFilterTriggerNode] = useState<HTMLDivElement | null>(null);
 
   const timelineRef = useRef<HTMLDivElement>(null);
   const mapDialogRef = useRef<HTMLDialogElement>(null);
@@ -815,6 +867,7 @@ export default function ItineraryTimeline({
       setTimeout(() => {
         setCategoryFilter("all");
         setActiveMapIndex(null);
+        setIsFilterDocked(false);
       }, 0);
       if (timelineRef.current) {
         const rect = timelineRef.current.getBoundingClientRect();
@@ -874,6 +927,44 @@ export default function ItineraryTimeline({
       ),
     [activeTab, startMinutes, currentStops.length, extraBufferMinutes]
   );
+
+  const showFilterBar = !daySchedule.isStandaloneMode || hasRestaurants;
+  const defaultStartMinutes = DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60;
+  const isFilterCustomized =
+    (!daySchedule.isStandaloneMode &&
+      (startMinutes !== defaultStartMinutes || extraBufferMinutes > 0)) ||
+    (hasRestaurants && effectiveFilter !== "all");
+  const dockedFilters = showFilterBar && isFilterDocked;
+
+  // Dock Filters pill into the sticky Day card once scrolled past the inline bar (tracks newly mounted day nodes after AnimatePresence)
+  useEffect(() => {
+    if (!filterTriggerNode || !showFilterBar) return;
+
+    const updateDockState = () => {
+      const rect = filterTriggerNode.getBoundingClientRect();
+      setIsFilterDocked(rect.bottom <= 118);
+    };
+
+    const rafId = window.requestAnimationFrame(updateDockState);
+    window.addEventListener("scroll", updateDockState, { passive: true });
+    window.addEventListener("resize", updateDockState, { passive: true });
+
+    let observer: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(updateDockState, {
+        rootMargin: "-118px 0px 0px 0px",
+        threshold: 0,
+      });
+      observer.observe(filterTriggerNode);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", updateDockState);
+      window.removeEventListener("resize", updateDockState);
+      observer?.disconnect();
+    };
+  }, [filterTriggerNode, showFilterBar]);
 
   // Build unified stop list passed to MapView so marker indices match List View indices
   const mapStops: MapStop[] = useMemo(() => {
@@ -965,10 +1056,10 @@ export default function ItineraryTimeline({
   const showSightseeingList = effectiveFilter !== "food";
   const showFoodList = hasRestaurants && effectiveFilter !== "sightseeing";
 
-  const filterOptions: { id: CategoryFilter; label: string }[] = [
-    { id: "all", label: t("filterAll") },
-    { id: "sightseeing", label: t("filterSightseeing") },
-    { id: "food", label: t("filterFood") },
+  const filterOptions: { id: CategoryFilter; label: string; icon: string }[] = [
+    { id: "all", label: t("filterAll"), icon: "ph-squares-four" },
+    { id: "sightseeing", label: t("filterSightseeing"), icon: "ph-compass" },
+    { id: "food", label: t("filterFood"), icon: "ph-fork-knife" },
   ];
 
   const mapLabels = {
@@ -990,17 +1081,21 @@ export default function ItineraryTimeline({
 
   return (
     <div className="relative pb-8 px-4 max-w-xl lg:max-w-7xl mx-auto overflow-x-clip" ref={timelineRef}>
-      <DaySummaryCard
-        dayNum={activeTab}
-        onSelectDay={onSelectDay}
-        onOpenMapModal={() => {
-          if (activeMapIndex == null && mapStops.length > 0) {
-            setActiveMapIndex(0);
-          }
-          openMapModal();
-        }}
-        completeRouteUrl={completeRouteUrl}
-      />
+      <LayoutGroup>
+        <DaySummaryCard
+          dayNum={activeTab}
+          onSelectDay={onSelectDay}
+          onOpenMapModal={() => {
+            if (activeMapIndex == null && mapStops.length > 0) {
+              setActiveMapIndex(0);
+            }
+            openMapModal();
+          }}
+          completeRouteUrl={completeRouteUrl}
+          showDockedFilters={dockedFilters}
+          isFilterCustomized={isFilterCustomized}
+          onOpenFilters={openTimePicker}
+        />
 
       {/* Timeline Container with Day Switching Animation */}
       <AnimatePresence mode="wait">
@@ -1070,158 +1165,83 @@ export default function ItineraryTimeline({
             </div>
           )}
 
-          {/* Interactive Departure-Time & ETA Calculator Card (Days 1-4; omitted on Day 5 Treks) */}
-          {!daySchedule.isStandaloneMode && (
-            <div className="bg-warm-white rounded-2xl border border-border/75 dark:border-white/10 p-3.5 sm:p-4 mb-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-              {/* Card Header: Single Title on Left + Est. Finish on Right */}
-              <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-border/50 dark:border-white/10">
-                <div className="flex items-center gap-2 min-w-0">
-                  <i className="ph-fill ph-clock-countdown text-forest-green dark:text-emerald-400 text-[17px] shrink-0" aria-hidden="true"></i>
-                  <h4 className="font-serif text-[14.5px] sm:text-[15.5px] font-bold text-dark dark:text-white truncate">
-                    {t("scheduleCardTitle")}
-                  </h4>
-                </div>
+          {/* Unified Compact Summary & Filter Modal Trigger (docks Filters pill into sticky header on scroll) */}
+          {showFilterBar && (
+            <div ref={setFilterTriggerNode} className="mb-3">
+              <button
+                type="button"
+                onClick={openTimePicker}
+                aria-haspopup="dialog"
+                aria-expanded={isTimePickerOpen}
+                className="w-full min-h-[54px] bg-warm-white dark:bg-[#1A1A1A] border border-border/75 dark:border-white/10 hover:border-border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+                  {!daySchedule.isStandaloneMode && (
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {/* Start Time */}
+                      <div className="flex flex-col leading-tight">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#666666] dark:text-gray-400">
+                          <i className="ph-fill ph-car text-[10px] text-forest-green dark:text-emerald-400" aria-hidden="true"></i>
+                          <span>{t("startLabel")}</span>
+                        </span>
+                        <span className="text-[12.5px] font-bold text-dark dark:text-white tabular-nums mt-0.5">
+                          {formatClockTime(startMinutes)}
+                        </span>
+                      </div>
 
-                <div className="shrink-0">
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-cream/90 dark:bg-white/10 border border-border/75 dark:border-white/15 text-[11.5px] font-semibold text-dark dark:text-white tabular-nums">
-                    <span>{t("estFinishLabel")}:</span>
-                    <span className="text-forest-green dark:text-emerald-400 font-bold">
-                      {formatClockTime(daySchedule.dayFinishMin)}
+                      <i className="ph-bold ph-arrow-right text-[11px] text-text-muted/70 shrink-0" aria-hidden="true"></i>
+
+                      {/* Estimated Finish */}
+                      <div className="flex flex-col leading-tight">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#666666] dark:text-gray-400">
+                          <i className="ph-fill ph-clock-countdown text-[10px] text-forest-green dark:text-emerald-400" aria-hidden="true"></i>
+                          <span>{t("estFinishLabel")}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-forest-green dark:text-emerald-400 tabular-nums mt-0.5">
+                          <span>{formatClockTime(daySchedule.dayFinishMin)}</span>
+                          {daySchedule.dayFinishMin >= 18 * 60 + 30 && (
+                            <i
+                              className="ph-fill ph-moon-stars text-[11.5px] text-amber-600 dark:text-amber-400 shrink-0"
+                              title={t("sunsetWarning")}
+                              aria-hidden="true"
+                            ></i>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {!daySchedule.isStandaloneMode && extraBufferMinutes > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-cream dark:bg-white/10 border border-border/65 dark:border-white/10 text-[10.5px] font-semibold text-[#525252] dark:text-gray-200 tabular-nums">
+                      +{extraBufferMinutes}m
                     </span>
-                    {daySchedule.dayFinishMin >= 1440 && (
-                      <span className="text-[10.5px] text-amber-700 dark:text-amber-300 font-semibold">
-                        {t("nextDaySuffix")}
-                      </span>
-                    )}
-                  </span>
-                </div>
-              </div>
+                  )}
 
-              {/* Arranged 2-Column Controls Inside Card */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {/* Control 1: Departure Time */}
-                <div className="flex items-center justify-between gap-2 bg-cream/65 dark:bg-white/[0.04] border border-border/65 dark:border-white/10 rounded-xl px-3 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#525252] dark:text-gray-300 shrink-0">
-                    <i className="ph-bold ph-clock text-[13px] text-text-muted" aria-hidden="true"></i>
-                    <span>{t("startLabel")}</span>
-                  </span>
-
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <button
-                      type="button"
-                      onClick={openTimePicker}
-                      aria-haspopup="dialog"
-                      aria-expanded={isTimePickerOpen}
-                      aria-label={`${t("chooseStartTime")}: ${formatClockTime(startMinutes)}`}
-                      className="inline-flex items-center gap-1.5 bg-warm-white dark:bg-[#1E1E1E] hover:bg-soft-beige/70 dark:hover:bg-white/10 border border-border/80 dark:border-white/15 rounded-full px-3 min-h-[32px] text-[11.5px] font-bold text-dark dark:text-white shadow-2xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-                    >
-                      <span className="tabular-nums whitespace-nowrap">
-                        {formatClockTime(startMinutes)}
-                      </span>
-                      <i className="ph-bold ph-caret-down text-[10px] text-text-muted" aria-hidden="true"></i>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleSetNowStartTime}
-                      className="px-3 min-h-[32px] rounded-full bg-warm-white dark:bg-[#1E1E1E] hover:bg-soft-beige dark:hover:bg-white/10 border border-border/80 dark:border-white/15 text-[11.5px] font-semibold text-dark dark:text-white shadow-2xs cursor-pointer transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-                    >
-                      {t("useNow")}
-                    </button>
-
-                    {startMinutes !== (DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60) && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setStartTimesByDay((prev) => ({
-                            ...prev,
-                            [activeTab]: DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60,
-                          }))
-                        }
-                        aria-label={t("resetStartTime")}
-                        title={t("resetStartTime")}
-                        className="w-8 h-8 rounded-full bg-warm-white dark:bg-[#1E1E1E] hover:bg-soft-beige dark:hover:bg-white/10 border border-border/80 dark:border-white/15 text-text-muted hover:text-dark flex items-center justify-center cursor-pointer transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-                      >
-                        <i className="ph-bold ph-arrow-counter-clockwise text-xs" aria-hidden="true"></i>
-                      </button>
-                    )}
-                  </div>
+                  {hasRestaurants && effectiveFilter !== "all" && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-dark text-warm-white text-[10.5px] font-semibold">
+                      {effectiveFilter === "sightseeing" ? t("filterSightseeing") : t("filterFood")}
+                    </span>
+                  )}
                 </div>
 
-                {/* Control 2: Stop Buffer Segmented Toggle */}
-                <div className="flex items-center justify-between gap-2 bg-cream/65 dark:bg-white/[0.04] border border-border/65 dark:border-white/10 rounded-xl px-3 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#525252] dark:text-gray-300 shrink-0">
-                    <i className="ph-bold ph-hourglass-medium text-[13px] text-text-muted" aria-hidden="true"></i>
-                    <span>{t("bufferSetting")}</span>
-                  </span>
-
-                  <div
-                    className="inline-flex bg-warm-white dark:bg-[#1E1E1E] p-0.5 rounded-full border border-border/75 dark:border-white/10 shadow-2xs"
-                    role="group"
-                    aria-label={t("bufferSetting")}
+                {!dockedFilters && (
+                  <m.span
+                    layoutId="itinerary-filters-pill"
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-cream/90 dark:bg-white/10 border border-border/75 dark:border-white/15 text-[11.5px] font-semibold text-dark dark:text-white shrink-0"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setExtraBufferMinutes(0)}
-                      aria-pressed={extraBufferMinutes === 0}
-                      className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
-                        extraBufferMinutes === 0
-                          ? "bg-dark text-warm-white shadow-2xs"
-                          : "text-[#525252] hover:text-dark dark:text-gray-300"
-                      }`}
-                    >
-                      {t("standardBuffer")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setExtraBufferMinutes(10)}
-                      aria-pressed={extraBufferMinutes === 10}
-                      className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
-                        extraBufferMinutes === 10
-                          ? "bg-dark text-warm-white shadow-2xs"
-                          : "text-[#525252] hover:text-dark dark:text-gray-300"
-                      }`}
-                    >
-                      {t("relaxedBuffer")}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sunset Warning Notice (shown when finishing after 6:30 PM) */}
-              {daySchedule.dayFinishMin >= 18 * 60 + 30 && (
-                <div className="mt-2.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
-                  <i className="ph-fill ph-moon-stars text-xs shrink-0" aria-hidden="true"></i>
-                  <span>{t("sunsetWarning")}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Category Filter Chips (Outside sticky header to keep mobile sticky card uncluttered) */}
-          {hasRestaurants && (
-            <div className="flex items-center gap-2 mb-3 overflow-x-auto py-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" role="group" aria-label={t("filterAll")}>
-              {filterOptions.map((opt) => {
-                const active = effectiveFilter === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      setCategoryFilter(opt.id);
-                      setActiveMapIndex(null);
-                    }}
-                    aria-pressed={active}
-                    className={`px-3.5 min-h-[32px] rounded-full text-[11.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
-                      active
-                        ? "bg-dark text-warm-white shadow-2xs"
-                        : "bg-warm-white dark:bg-white/5 text-[#525252] dark:text-gray-300 hover:text-dark border border-border/75 dark:border-white/10"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
+                    <FilterSlidersIcon />
+                    <span>{t("filtersButton")}</span>
+                    {isFilterCustomized && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-airbnb-coral shrink-0" aria-hidden="true" />
+                    )}
+                  </m.span>
+                )}
+              </button>
             </div>
           )}
 
@@ -1297,24 +1317,9 @@ export default function ItineraryTimeline({
           </div>
         </m.div>
       </AnimatePresence>
+      </LayoutGroup>
 
-      {/* Complete Road Trip Route Button */}
-      <div className="text-center mt-6">
-        <m.a
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-          href={completeRouteUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center justify-center px-6 min-h-[44px] bg-airbnb-coral text-white rounded-full font-semibold text-sm transition-colors hover:bg-[#e1494e] shadow-sm w-full lg:max-w-md gap-2 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-        >
-          <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white shrink-0">
-            <GoogleMapsIcon className="h-3 w-auto" />
-          </span>
-          <span>{t("openCompleteRoute")}</span>
-        </m.a>
-      </div>
-
-      {/* Custom Brand-Matched Start Time Selector Modal (<dialog>) */}
+      {/* Unified Filters, Departure Time & Buffer Modal (<dialog>) */}
       <dialog
         ref={timeDialogRef}
         aria-labelledby="itinerary-time-picker-title"
@@ -1335,27 +1340,41 @@ export default function ItineraryTimeline({
             e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
           if (outside) closeTimePicker();
         }}
-        className="mt-auto mb-0 w-full max-w-none rounded-t-3xl sm:m-auto sm:max-w-sm sm:rounded-3xl bg-warm-white dark:bg-[#1A1A1A] border border-border/70 dark:border-white/10 shadow-2xl p-4 sm:p-5 text-text-main overflow-hidden"
+        className="mt-auto mb-0 w-full max-w-none max-h-[86dvh] open:flex flex-col overflow-hidden p-0 rounded-t-3xl sm:m-auto sm:max-w-md sm:rounded-3xl bg-warm-white dark:bg-[#1A1A1A] border border-border/70 dark:border-white/10 shadow-2xl text-text-main"
       >
         {isTimePickerOpen && (() => {
           const currentHour24 = Math.floor(startMinutes / 60);
           const currentMinute = startMinutes % 60;
           const isPM = currentHour24 >= 12;
           const currentHour12 = currentHour24 % 12 === 0 ? 12 : currentHour24 % 12;
+          const minuteOptions = Array.from(
+            new Set([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, currentMinute])
+          ).sort((a, b) => a - b);
+          const defaultStartMinutes = DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60;
+          const isCustomized =
+            (!daySchedule.isStandaloneMode &&
+              (startMinutes !== defaultStartMinutes || extraBufferMinutes > 0)) ||
+            (hasRestaurants && effectiveFilter !== "all");
+
+          const toHour24 = (hour12: number, pm: boolean) =>
+            pm ? (hour12 === 12 ? 12 : hour12 + 12) : hour12 === 12 ? 0 : hour12;
 
           return (
-            <div className="flex flex-col gap-4">
-              {/* Header */}
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border/60 dark:border-white/10">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-airbnb-coral/12 text-airbnb-coral flex items-center justify-center shrink-0">
-                    <i className="ph-fill ph-clock-countdown text-lg" aria-hidden="true"></i>
+            <>
+              {/* Mobile Sheet Grabber */}
+              <div className="w-10 h-1 rounded-full bg-border dark:bg-white/20 mx-auto mt-2.5 sm:hidden shrink-0" aria-hidden="true" />
+
+              {/* Pinned Header (Never clips or scrolls off screen) */}
+              <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 pt-2.5 sm:pt-4 pb-3 border-b border-border/60 dark:border-white/10">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-forest-green/10 text-forest-green dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <FilterSlidersIcon className="w-4 h-4" />
                   </div>
                   <h1
                     id="itinerary-time-picker-title"
-                    className="font-serif text-base font-bold text-dark dark:text-white"
+                    className="font-serif text-base font-bold text-dark dark:text-white truncate"
                   >
-                    {t("chooseStartTime")}
+                    {t("tripOptionsTitle")}
                   </h1>
                 </div>
 
@@ -1363,160 +1382,263 @@ export default function ItineraryTimeline({
                   type="button"
                   onClick={closeTimePicker}
                   aria-label={t("doneButton")}
-                  className="w-8 h-8 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 flex items-center justify-center text-dark dark:text-white cursor-pointer transition-colors"
+                  className="w-8 h-8 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/70 dark:border-white/15 flex items-center justify-center text-dark dark:text-white cursor-pointer transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                 >
                   <i className="ph-bold ph-x text-sm" aria-hidden="true"></i>
                 </button>
               </div>
 
-              {/* 1-Tap Popular Morning Start Presets */}
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted mb-2">
-                  {t("quickPresets")}
-                </p>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {START_TIME_PRESETS.map((presetMin) => {
-                    const active = startMinutes === presetMin;
-                    return (
-                      <button
-                        key={presetMin}
-                        type="button"
-                        onClick={() => {
-                          setDayStartTime(presetMin);
-                          closeTimePicker();
-                        }}
-                        aria-pressed={active}
-                        className={`py-2 px-1.5 rounded-xl text-[11px] font-bold tabular-nums transition-colors cursor-pointer border ${
-                          active
-                            ? "bg-airbnb-coral text-white border-airbnb-coral shadow-xs"
-                            : "bg-cream/80 dark:bg-white/5 text-dark dark:text-gray-200 border-border/60 dark:border-white/10 hover:bg-soft-beige dark:hover:bg-white/10"
-                        }`}
-                      >
-                        {formatClockTime(presetMin)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Custom Time Stepper (Hour / 15-min / AM-PM) */}
-              <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted mb-2">
-                  {t("customTime")}
-                </p>
-                <div className="bg-cream/75 dark:bg-white/[0.04] border border-border/60 dark:border-white/10 rounded-2xl p-3 flex flex-col gap-3">
-                  {/* -15m / Live Clock / +15m */}
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setDayStartTime(startMinutes - 15)}
-                      className="px-3 h-9 rounded-xl bg-warm-white dark:bg-[#222222] hover:bg-soft-beige dark:hover:bg-white/10 border border-border/70 dark:border-white/15 text-xs font-bold text-dark dark:text-white cursor-pointer transition-colors"
+              {/* Scrollable Body */}
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 flex flex-col gap-4">
+                {/* Section 1: Show Stops (Days 1 & 2) */}
+                {hasRestaurants && (
+                  <section className="pb-4 border-b border-border/60 dark:border-white/10">
+                    <h2 className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-2.5">
+                      {t("filterStopsLabel")}
+                    </h2>
+                    <div
+                      className="grid grid-cols-3 gap-1 bg-cream/80 dark:bg-white/[0.04] p-1 rounded-full border border-border/65 dark:border-white/10"
+                      role="group"
+                      aria-label={t("filterAll")}
                     >
-                      −15m
-                    </button>
-
-                    <div className="text-center">
-                      <div className="font-serif text-2xl font-bold tabular-nums text-dark dark:text-white leading-none">
-                        {formatClockTime(startMinutes)}
-                      </div>
-                      <div className="text-[10.5px] font-semibold text-text-muted mt-1">
-                        {t("estFinishLabel")}:{" "}
-                        <span className="text-airbnb-coral font-bold">
-                          {formatClockTime(daySchedule.dayFinishMin)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setDayStartTime(startMinutes + 15)}
-                      className="px-3 h-9 rounded-xl bg-warm-white dark:bg-[#222222] hover:bg-soft-beige dark:hover:bg-white/10 border border-border/70 dark:border-white/15 text-xs font-bold text-dark dark:text-white cursor-pointer transition-colors"
-                    >
-                      +15m
-                    </button>
-                  </div>
-
-                  {/* Hour Steppers + Minute Snap + AM/PM Toggle */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50 dark:border-white/10">
-                    {/* Quarter-hour snaps */}
-                    <div className="inline-flex bg-warm-white dark:bg-[#1E1E1E] p-0.5 rounded-xl border border-border/60 dark:border-white/10">
-                      {[0, 15, 30, 45].map((m) => {
-                        const active = currentMinute === m;
+                      {filterOptions.map((opt) => {
+                        const active = effectiveFilter === opt.id;
                         return (
                           <button
-                            key={m}
-                            type="button"
-                            onClick={() => setDayStartTime(currentHour24 * 60 + m)}
-                            aria-pressed={active}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${
-                              active
-                                ? "bg-dark text-warm-white shadow-2xs"
-                                : "text-text-muted hover:text-dark"
-                            }`}
-                          >
-                            :{m.toString().padStart(2, "0")}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* AM / PM toggle */}
-                    <div className="inline-flex bg-warm-white dark:bg-[#1E1E1E] p-0.5 rounded-xl border border-border/60 dark:border-white/10">
-                      {(["AM", "PM"] as const).map((period) => {
-                        const active = period === "PM" ? isPM : !isPM;
-                        return (
-                          <button
-                            key={period}
+                            key={opt.id}
                             type="button"
                             onClick={() => {
-                              const baseHour24 =
-                                period === "PM"
-                                  ? currentHour12 === 12
-                                    ? 12
-                                    : currentHour12 + 12
-                                  : currentHour12 === 12
-                                    ? 0
-                                    : currentHour12;
-                              setDayStartTime(baseHour24 * 60 + currentMinute);
+                              setCategoryFilter(opt.id);
+                              setActiveMapIndex(null);
                             }}
                             aria-pressed={active}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            className={`min-h-[34px] px-2 rounded-full text-[11.5px] font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
                               active
-                                ? "bg-airbnb-coral text-white shadow-2xs"
-                                : "text-text-muted hover:text-dark"
+                                ? "bg-dark text-warm-white shadow-2xs"
+                                : "text-[#525252] dark:text-gray-300 hover:text-dark"
                             }`}
                           >
-                            {period}
+                            <i className={`ph-bold ${opt.icon} text-[12px] shrink-0`} aria-hidden="true"></i>
+                            <span>{opt.label}</span>
                           </button>
                         );
                       })}
                     </div>
-                  </div>
-                </div>
+                  </section>
+                )}
+
+                {/* Section 2: Trip Schedule & ETA (Days 1-4) */}
+                {!daySchedule.isStandaloneMode && (
+                  <section className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                        {t("scheduleCardTitle")}
+                      </h2>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream/90 dark:bg-white/10 border border-border/70 dark:border-white/15 text-[11px] font-semibold text-dark dark:text-white tabular-nums">
+                        <span>{t("estFinishLabel")}:</span>
+                        <span className="text-forest-green dark:text-emerald-400 font-bold">
+                          {formatClockTime(daySchedule.dayFinishMin)}
+                        </span>
+                        {daySchedule.dayFinishMin >= 1440 && (
+                          <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
+                            {t("nextDaySuffix")}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+
+                    {/* Unified Departure Time Card (Dropdowns + Now + 4 Quick Morning Picks) */}
+                    <div className="bg-cream/65 dark:bg-white/[0.04] border border-border/65 dark:border-white/10 rounded-2xl p-3 flex flex-col gap-2.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#525252] dark:text-gray-300 shrink-0">
+                          <i className="ph-bold ph-clock text-[13px] text-text-muted" aria-hidden="true"></i>
+                          <span>{t("startLabel")}</span>
+                        </span>
+
+                        <div className="flex items-center gap-1.5 ml-auto">
+                          {/* Hour Dropdown */}
+                          <div className="relative">
+                            <select
+                              aria-label="Hour"
+                              value={currentHour12}
+                              onChange={(e) => {
+                                const h12 = parseInt(e.target.value, 10);
+                                setDayStartTime(toHour24(h12, isPM) * 60 + currentMinute);
+                              }}
+                              className="appearance-none bg-warm-white dark:bg-[#222222] border border-border/80 dark:border-white/15 rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark dark:text-white tabular-nums cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40"
+                            >
+                              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h) => (
+                                <option key={h} value={h} className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                                  {h}
+                                </option>
+                              ))}
+                            </select>
+                            <i
+                              className="ph-bold ph-caret-down text-[9px] text-text-muted pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+                              aria-hidden="true"
+                            ></i>
+                          </div>
+
+                          <span className="font-bold text-text-muted text-xs" aria-hidden="true">:</span>
+
+                          {/* Minute Dropdown */}
+                          <div className="relative">
+                            <select
+                              aria-label="Minute"
+                              value={currentMinute}
+                              onChange={(e) => {
+                                const min = parseInt(e.target.value, 10);
+                                setDayStartTime(currentHour24 * 60 + min);
+                              }}
+                              className="appearance-none bg-warm-white dark:bg-[#222222] border border-border/80 dark:border-white/15 rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark dark:text-white tabular-nums cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40"
+                            >
+                              {minuteOptions.map((m) => (
+                                <option key={m} value={m} className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                                  {m.toString().padStart(2, "0")}
+                                </option>
+                              ))}
+                            </select>
+                            <i
+                              className="ph-bold ph-caret-down text-[9px] text-text-muted pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+                              aria-hidden="true"
+                            ></i>
+                          </div>
+
+                          {/* AM / PM Dropdown */}
+                          <div className="relative">
+                            <select
+                              aria-label="AM or PM"
+                              value={isPM ? "PM" : "AM"}
+                              onChange={(e) => {
+                                const nextPM = e.target.value === "PM";
+                                setDayStartTime(toHour24(currentHour12, nextPM) * 60 + currentMinute);
+                              }}
+                              className="appearance-none bg-warm-white dark:bg-[#222222] border border-border/80 dark:border-white/15 rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark dark:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40"
+                            >
+                              <option value="AM" className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                                AM
+                              </option>
+                              <option value="PM" className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                                PM
+                              </option>
+                            </select>
+                            <i
+                              className="ph-bold ph-caret-down text-[9px] text-text-muted pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+                              aria-hidden="true"
+                            ></i>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={handleSetNowStartTime}
+                            className="px-3 min-h-[34px] rounded-full bg-warm-white dark:bg-[#222222] hover:bg-soft-beige dark:hover:bg-white/10 border border-border/80 dark:border-white/15 text-[11px] font-semibold text-dark dark:text-white cursor-pointer transition-colors"
+                          >
+                            {t("useNow")}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 4 Quick Morning Start Shortcuts */}
+                      <div className="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-border/50 dark:border-white/10">
+                        {START_TIME_PRESETS.map((presetMin) => {
+                          const active = startMinutes === presetMin;
+                          return (
+                            <button
+                              key={presetMin}
+                              type="button"
+                              onClick={() => setDayStartTime(presetMin)}
+                              aria-pressed={active}
+                              className={`min-h-[30px] px-1 rounded-full text-[11px] font-semibold tabular-nums transition-colors cursor-pointer border focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
+                                active
+                                  ? "bg-dark text-warm-white border-dark shadow-2xs"
+                                  : "bg-warm-white dark:bg-white/5 text-dark dark:text-gray-200 border-border/65 dark:border-white/10 hover:bg-soft-beige dark:hover:bg-white/10"
+                              }`}
+                            >
+                              {formatClockTime(presetMin)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Stop Buffer Segmented Toggle */}
+                    <div className="flex items-center justify-between gap-2 bg-cream/65 dark:bg-white/[0.04] border border-border/65 dark:border-white/10 rounded-2xl px-3 py-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#525252] dark:text-gray-300 shrink-0">
+                        <i className="ph-bold ph-hourglass-medium text-[13px] text-text-muted" aria-hidden="true"></i>
+                        <span>{t("bufferSetting")}</span>
+                      </span>
+
+                      <div
+                        className="inline-flex bg-warm-white dark:bg-[#1E1E1E] p-0.5 rounded-full border border-border/75 dark:border-white/10 shadow-2xs"
+                        role="group"
+                        aria-label={t("bufferSetting")}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setExtraBufferMinutes(0)}
+                          aria-pressed={extraBufferMinutes === 0}
+                          className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
+                            extraBufferMinutes === 0
+                              ? "bg-dark text-warm-white shadow-2xs"
+                              : "text-[#525252] hover:text-dark dark:text-gray-300"
+                          }`}
+                        >
+                          {t("standardBuffer")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setExtraBufferMinutes(10)}
+                          aria-pressed={extraBufferMinutes === 10}
+                          className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
+                            extraBufferMinutes === 10
+                              ? "bg-dark text-warm-white shadow-2xs"
+                              : "text-[#525252] hover:text-dark dark:text-gray-300"
+                          }`}
+                        >
+                          {t("relaxedBuffer")}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Sunset Warning Notice (shown inside modal when finishing after 6:30 PM) */}
+                    {daySchedule.dayFinishMin >= 18 * 60 + 30 && (
+                      <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+                        <i className="ph-fill ph-moon-stars text-xs shrink-0" aria-hidden="true"></i>
+                        <span>{t("sunsetWarning")}</span>
+                      </div>
+                    )}
+                  </section>
+                )}
               </div>
 
-              {/* Footer */}
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleSetNowStartTime();
-                    closeTimePicker();
-                  }}
-                  className="flex-1 py-2.5 rounded-xl bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/70 dark:border-white/15 text-xs font-bold text-dark dark:text-white cursor-pointer transition-colors"
-                >
-                  {t("useNow")}
-                </button>
+              {/* Pinned Footer */}
+              <div className="shrink-0 flex items-center gap-2 px-4 sm:px-5 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-border/50 dark:border-white/10 bg-warm-white dark:bg-[#1A1A1A]">
+                {isCustomized && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategoryFilter("all");
+                      setExtraBufferMinutes(0);
+                      setStartTimesByDay((prev) => ({
+                        ...prev,
+                        [activeTab]: defaultStartMinutes,
+                      }));
+                    }}
+                    className="px-4 min-h-[40px] rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/75 dark:border-white/15 text-xs font-semibold text-dark dark:text-white cursor-pointer transition-colors"
+                  >
+                    {t("resetStartTime")}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={closeTimePicker}
                   autoFocus
-                  className="flex-1 py-2.5 rounded-xl bg-airbnb-coral hover:bg-rose-600 text-white text-xs font-bold shadow-sm cursor-pointer transition-colors"
+                  className="flex-1 min-h-[40px] rounded-full bg-airbnb-coral hover:bg-[#e1494e] text-white text-xs font-semibold shadow-sm cursor-pointer transition-colors"
                 >
                   {t("doneButton")}
                 </button>
               </div>
-            </div>
+            </>
           );
         })()}
       </dialog>
@@ -1582,13 +1704,14 @@ export default function ItineraryTimeline({
                         setActiveMapIndex(0);
                       }}
                       aria-pressed={active}
-                      className={`px-3.5 min-h-[30px] rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                      className={`px-3.5 min-h-[30px] rounded-full text-[11px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                         active
                           ? "bg-dark text-warm-white shadow-2xs"
                           : "bg-cream/80 dark:bg-white/5 text-[#525252] dark:text-gray-300 hover:text-dark border border-border/70 dark:border-white/10"
                       }`}
                     >
-                      {opt.label}
+                      <i className={`ph-bold ${opt.icon} text-[11.5px] shrink-0`} aria-hidden="true"></i>
+                      <span>{opt.label}</span>
                     </button>
                   );
                 })}

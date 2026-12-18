@@ -674,7 +674,10 @@
     "mapLayerSatellite": "ಉಪಗ್ರಹ",
     "myLocation": "ನನ್ನ ಸ್ಥಳ",
     "locationUnavailable": "ಸ್ಥಳ ಅನುಮತಿ ನೀಡಿ",
-    "focusStay": "ಸ್ಟೇ"
+    "focusStay": "ಸ್ಟೇ",
+    "filtersButton": "ಫಿಲ್ಟರ್‌ಗಳು",
+    "tripOptionsTitle": "ಫಿಲ್ಟರ್‌ಗಳು ಮತ್ತು ವೇಳಾಪಟ್ಟಿ",
+    "filterStopsLabel": "ನಿಲ್ದಾಣಗಳನ್ನು ತೋರಿಸಿ"
   },
   "Footer": {
     "title": "ಮಿಲನ್ ಫಾರ್ಮ್ ಸ್ಟೇಸ್",

@@ -674,7 +674,10 @@
     "mapLayerSatellite": "శాటిలైట్",
     "myLocation": "నా స్థానం",
     "locationUnavailable": "లొకేషన్ అనుమతి ఇవ్వండి",
-    "focusStay": "స్టే"
+    "focusStay": "స్టే",
+    "filtersButton": "ఫిల్టర్లు",
+    "tripOptionsTitle": "ఫిల్టర్లు & షెడ్యూల్",
+    "filterStopsLabel": "స్టాప్‌లను చూపు"
   },
   "Footer": {
     "title": "మిలన్ ఫార్మ్ స్టేస్",

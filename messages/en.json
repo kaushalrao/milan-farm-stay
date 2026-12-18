@@ -674,7 +674,10 @@
     "mapLayerSatellite": "Satellite",
     "myLocation": "My Location",
     "locationUnavailable": "Enable location access",
-    "focusStay": "Stay"
+    "focusStay": "Stay",
+    "filtersButton": "Filters",
+    "tripOptionsTitle": "Filters & Schedule",
+    "filterStopsLabel": "Show Stops"
   },
   "Footer": {
     "title": "Milan Farm Stays",

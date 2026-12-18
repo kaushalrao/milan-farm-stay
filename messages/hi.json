@@ -673,7 +673,10 @@
     "mapLayerSatellite": "सैटेलाइट",
     "myLocation": "मेरी लोकेशन",
     "locationUnavailable": "लोकेशन अनुमति दें",
-    "focusStay": "स्टे"
+    "focusStay": "स्टे",
+    "filtersButton": "फ़िल्टर",
+    "tripOptionsTitle": "फ़िल्टर और शेड्यूल",
+    "filterStopsLabel": "स्टॉप दिखाएं"
   },
   "Footer": {
     "title": "मिलन फार्म स्टे",

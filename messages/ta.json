@@ -674,7 +674,10 @@
     "mapLayerSatellite": "செயற்கைக்கோள்",
     "myLocation": "என் இடம்",
     "locationUnavailable": "இருப்பிட அனுமதி தேவை",
-    "focusStay": "தங்குமிடம்"
+    "focusStay": "தங்குமிடம்",
+    "filtersButton": "வடிகட்டிகள்",
+    "tripOptionsTitle": "வடிகட்டிகள் & அட்டவணை",
+    "filterStopsLabel": "நிறுத்தங்களைக் காட்டு"
   },
   "Footer": {
     "title": "மிலன் ஃபார்ம் ஸ்டேஸ்",
