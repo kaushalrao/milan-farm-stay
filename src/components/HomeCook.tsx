@@ -111,6 +111,7 @@ export default function HomeCook() {
         </button>
         <Link 
           href="/order-food" 
+          prefetch="navigation"
           onClick={(e) => e.stopPropagation()} 
           className="flex items-center justify-center gap-1.5 py-2.5 md:py-3 bg-[#25D366] text-white hover:bg-[#20b858] active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer"
         >

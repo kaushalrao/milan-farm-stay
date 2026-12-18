@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { m } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import ThemeToggle from "./ThemeToggle";
 import SearchTrigger from "./search/SearchTrigger";
@@ -11,6 +12,7 @@ import { useScrolled } from "@/hooks/useScrolled";
 export default function Navbar() {
   const t = useTranslations("Navbar");
   const locale = useLocale();
+  const router = useRouter();
 
   const navItems = useMemo(() => [
     { label: t("plan"), href: "#plan", id: "plan", icon: "ph-map-trifold", isAnchor: true },
@@ -90,7 +92,7 @@ export default function Navbar() {
           }, 30);
         } else {
           e.preventDefault();
-          window.location.href = `/${href}`;
+          router.push(`/${href}`);
         }
       }
     }
@@ -179,6 +181,7 @@ export default function Navbar() {
                   ) : (
                     <Link
                       href={item.href}
+                      prefetch="navigation"
                       className="font-medium transition-colors duration-300 text-text-main hover:text-airbnb-coral"
                     >
                       {item.label}

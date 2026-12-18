@@ -11,7 +11,14 @@ export const metadata: Metadata = {
 export default async function OrderFoodPage() {
   const messages = (await getMessages()) as Record<string, unknown>;
   return (
-    <NextIntlClientProvider messages={{ FoodOrderForm: messages.FoodOrderForm } as AbstractIntlMessages}>
+    <NextIntlClientProvider
+      messages={
+        {
+          FoodOrderForm: messages.FoodOrderForm,
+          PageShare: messages.PageShare,
+        } as AbstractIntlMessages
+      }
+    >
       <main className="min-h-screen bg-[#FCFBF8] dark:bg-[#1C1C1C] text-text-main font-sans">
         <FoodOrderForm />
       </main>

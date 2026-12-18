@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { m } from "framer-motion";
 import Image from "next/image";
 import WeatherWidget from "./WeatherWidget";
@@ -8,6 +9,15 @@ import { useScrolled } from "@/hooks/useScrolled";
 export default function Hero() {
   const t = useTranslations("Hero");
   const isScrolled = useScrolled(25);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   return (
     <header className="pt-16 sm:pt-20 md:pt-24 pb-6 md:pb-12 px-4 lg:px-8 text-center lg:text-left relative">
@@ -35,7 +45,6 @@ export default function Hero() {
                     width={80}
                     height={80}
                     className="w-full h-full object-contain dark:hidden"
-                    preload
                   />
                   {/* Dark mode: White logo emblem */}
                   <Image
@@ -62,42 +71,46 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Desktop Image Grid (Hidden on Mobile) */}
+        {/* Desktop Image Grid (Mounted only at >=1024px so mobile never preloads hidden desktop images) */}
         <div className="hidden lg:grid grid-cols-2 gap-4 relative h-[480px] w-full max-w-[600px] mx-auto">
-          <div className="flex flex-col gap-4 mt-12">
-            <div className="w-full h-[220px] rounded-3xl overflow-hidden shadow-sm group relative">
-              <Image
-                src="/images/trip2.png"
-                alt="Estate View"
-                fill
-                sizes="(min-width: 1024px) 280px, 50vw"
-                loading="lazy"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            </div>
-            <div className="w-full h-[200px] rounded-3xl overflow-hidden shadow-sm group relative">
-              <Image
-                src="/images/trip3.png"
-                alt="Scenic View"
-                fill
-                sizes="(min-width: 1024px) 280px, 50vw"
-                loading="lazy"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            </div>
-          </div>
-          <div className="flex flex-col gap-4">
-            <div className="w-full h-[320px] rounded-3xl overflow-hidden shadow-sm group relative">
-              <Image
-                src="/images/trip1.png"
-                alt="Road Trip"
-                fill
-                sizes="(min-width: 1024px) 280px, 50vw"
-                loading="eager"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-            </div>
-          </div>
+          {isDesktop && (
+            <>
+              <div className="flex flex-col gap-4 mt-12">
+                <div className="w-full h-[220px] rounded-3xl overflow-hidden shadow-sm group relative">
+                  <Image
+                    src="/images/trip2.png"
+                    alt="Estate View"
+                    fill
+                    sizes="280px"
+                    loading="eager"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="w-full h-[200px] rounded-3xl overflow-hidden shadow-sm group relative">
+                  <Image
+                    src="/images/trip3.png"
+                    alt="Scenic View"
+                    fill
+                    sizes="280px"
+                    loading="eager"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-4">
+                <div className="w-full h-[320px] rounded-3xl overflow-hidden shadow-sm group relative">
+                  <Image
+                    src="/images/trip1.png"
+                    alt="Road Trip"
+                    fill
+                    sizes="280px"
+                    loading="eager"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </header>

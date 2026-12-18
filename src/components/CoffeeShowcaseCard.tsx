@@ -56,6 +56,7 @@ export default function CoffeeShowcaseCard() {
       <div className="mt-3.5 md:mt-auto pt-3 md:pt-0 border-t border-amber-200/60 dark:border-amber-500/20 md:border-t-0 relative z-10 w-full">
         <Link
           href="/order-coffee"
+          prefetch="navigation"
           className="flex items-center justify-center gap-2 w-full py-2.5 md:py-3 bg-dark text-warm-white hover:opacity-90 active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm"
         >
           <i className="ph-fill ph-shopping-bag text-base md:text-xl"></i>

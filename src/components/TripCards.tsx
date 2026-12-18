@@ -110,7 +110,7 @@ export default function TripCards() {
 
         {/* Horizontal Scroll Container */}
         <div className="flex lg:grid lg:grid-cols-5 gap-3 md:gap-4 overflow-x-auto lg:overflow-visible overscroll-x-contain snap-x snap-proximity lg:snap-none pt-5 pb-6 px-4 scroll-px-4 md:px-2 lg:px-0 lg:pt-4 lg:pb-4 w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          {tripOptions.map((trip) => {
+          {tripOptions.map((trip, idx) => {
             const isSelected = selectedDays === trip.id;
             const stopCount = getStopCount(trip.id);
             const stopLabel = trip.id === "5" ? ui("treks") : ui("stops");
@@ -149,7 +149,7 @@ export default function TripCards() {
                     alt={trip.destination}
                     fill
                     sizes="(max-width: 768px) 232px, (max-width: 1024px) 272px, 240px"
-                    loading="eager"
+                    loading={idx < 2 ? "eager" : "lazy"}
                     className="object-cover transition-transform duration-500 md:group-hover:scale-105"
                   />
                   {/* Subtle Top Indicator for Selected */}

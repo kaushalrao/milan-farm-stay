@@ -95,6 +95,7 @@ export default function StaySection() {
         <div className="mt-4 md:mt-8 text-center">
           <Link
             href="/stay"
+            prefetch="navigation"
             className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-text-muted hover:text-airbnb-coral transition-colors px-4 py-2 rounded-full border border-border/70 hover:border-airbnb-coral/40 bg-warm-white/60 hover:bg-warm-white shadow-2xs"
           >
             <span>{t("viewComparisonAndRules")}</span>

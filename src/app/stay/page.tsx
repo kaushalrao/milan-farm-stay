@@ -1,4 +1,6 @@
 import { Metadata } from "next";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { getMessages } from "next-intl/server";
 import StayDirectory from "@/components/StayDirectory";
 
 export const metadata: Metadata = {
@@ -13,7 +15,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function StayPage() {
-  return <StayDirectory />;
+export default async function StayPage() {
+  const messages = (await getMessages()) as Record<string, unknown>;
+  return (
+    <NextIntlClientProvider
+      messages={
+        {
+          Stays: messages.Stays,
+          PageShare: messages.PageShare,
+        } as AbstractIntlMessages
+      }
+    >
+      <StayDirectory />
+    </NextIntlClientProvider>
+  );
 }
 

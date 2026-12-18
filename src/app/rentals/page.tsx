@@ -12,7 +12,14 @@ export const metadata: Metadata = {
 export default async function RentalsPage() {
   const messages = (await getMessages()) as Record<string, unknown>;
   return (
-    <NextIntlClientProvider messages={{ Rentals: messages.Rentals } as AbstractIntlMessages}>
+    <NextIntlClientProvider
+      messages={
+        {
+          Rentals: messages.Rentals,
+          PageShare: messages.PageShare,
+        } as AbstractIntlMessages
+      }
+    >
       <RentalsDirectory />
     </NextIntlClientProvider>
   );

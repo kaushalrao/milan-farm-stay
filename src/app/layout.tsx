@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
+import { SerwistProvider } from "@serwist/turbopack/react";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SearchProvider } from "@/context/SearchContext";
 import { MotionProvider } from "@/components/MotionProvider";
@@ -49,17 +50,19 @@ export default async function RootLayout({
   const locale = await getLocale();
   const messages = await getMessages();
 
-  // Exclude heavy sub-route-only namespaces (CoffeeOrderForm, FoodOrderForm, Rentals, TripPlanner) from root HTML
+  // Exclude sub-route-only namespaces (CoffeeOrderForm, FoodOrderForm, Rentals, PageShare, TripPlanner) from root HTML
   const {
     CoffeeOrderForm: _coffee,
     FoodOrderForm: _food,
     Rentals: _rentals,
+    PageShare: _pageShare,
     TripPlanner: _tripPlanner,
     ...rootMessages
   } = messages as Record<string, unknown>;
   void _coffee;
   void _food;
   void _rentals;
+  void _pageShare;
   void _tripPlanner;
 
   return (
@@ -71,15 +74,20 @@ export default async function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-cream text-text-main font-sans overflow-x-hidden">
         <NextIntlClientProvider messages={rootMessages as AbstractIntlMessages}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <MotionProvider>
-              <SearchProvider>
-                {children}
-                <LazyRootOverlays />
-                <SearchTargetWatcher />
-              </SearchProvider>
-            </MotionProvider>
-          </ThemeProvider>
+          <SerwistProvider
+            swUrl="/serwist/sw.js"
+            disable={process.env.NODE_ENV === "development"}
+          >
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+              <MotionProvider>
+                <SearchProvider>
+                  {children}
+                  <LazyRootOverlays />
+                  <SearchTargetWatcher />
+                </SearchProvider>
+              </MotionProvider>
+            </ThemeProvider>
+          </SerwistProvider>
         </NextIntlClientProvider>
       </body>
     </html>

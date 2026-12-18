@@ -13,6 +13,7 @@ export default function TravelRentalsCard() {
     >
       <Link
         href="/rentals"
+        prefetch="navigation"
         className="group relative block bg-warm-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm hover:shadow-md border border-emerald-100/60 dark:border-emerald-500/20 transition-all duration-300 overflow-hidden cursor-pointer"
       >
         {/* Subtle Watermark in Background */}

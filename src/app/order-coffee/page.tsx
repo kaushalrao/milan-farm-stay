@@ -12,7 +12,14 @@ export const metadata: Metadata = {
 export default async function OrderCoffeePage() {
   const messages = (await getMessages()) as Record<string, unknown>;
   return (
-    <NextIntlClientProvider messages={{ CoffeeOrderForm: messages.CoffeeOrderForm } as AbstractIntlMessages}>
+    <NextIntlClientProvider
+      messages={
+        {
+          CoffeeOrderForm: messages.CoffeeOrderForm,
+          PageShare: messages.PageShare,
+        } as AbstractIntlMessages
+      }
+    >
       <main className="min-h-screen bg-[#FBF9F5] dark:bg-[#121212] text-text-main font-sans">
         <CoffeeOrderForm />
       </main>
