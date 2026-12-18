@@ -514,11 +514,13 @@ export default function MapView({
     const content = food
       ? `<i class="ph-bold ph-fork-knife" style="font-size: 14px;"></i>`
       : `${stop.stepNumber ?? idx + 1}`;
-    const bgColor = food ? "#10b981" : "#ff5a5f";
+    const bgColor = food ? "#10b981" : isActive ? "#ff5a5f" : "#1F1F1F";
     const scale = isActive ? "scale(1.2)" : "scale(1)";
     const halo = isActive
-      ? "0 0 0 4px rgba(255,90,95,0.35), 0 4px 10px rgba(0,0,0,0.4)"
-      : "0 4px 6px rgba(0,0,0,0.3)";
+      ? food
+        ? "0 0 0 4px rgba(16,185,129,0.35), 0 4px 10px rgba(0,0,0,0.4)"
+        : "0 0 0 4px rgba(255,90,95,0.35), 0 4px 10px rgba(0,0,0,0.4)"
+      : "0 3px 6px rgba(0,0,0,0.3)";
 
     return L.divIcon({
       className: "custom-leaflet-icon",
@@ -568,7 +570,7 @@ export default function MapView({
                     aria-pressed={active}
                     className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
                       active
-                        ? "bg-airbnb-coral text-white shadow-2xs"
+                        ? "bg-dark text-warm-white shadow-2xs"
                         : "text-[#525252] hover:text-dark dark:text-gray-300 dark:hover:text-white"
                     }`}
                   >
@@ -619,7 +621,7 @@ export default function MapView({
         <div className="absolute bottom-7 left-2.5 z-[500] pointer-events-none">
           <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-full bg-warm-white/92 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10px] font-semibold text-dark dark:text-white shadow-sm">
             <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#ff5a5f]"></span>
+              <span className="w-2 h-2 rounded-full bg-[#1F1F1F] dark:bg-gray-200"></span>
               <span>{uiLabels.stops}</span>
             </span>
             {validStops.some(isFoodStop) && (
@@ -901,7 +903,7 @@ export default function MapView({
                     <div className="p-3">
                       <h3 className="font-serif font-bold text-dark dark:text-white text-[14.5px] leading-snug mb-1.5 line-clamp-2">
                         {!isFoodStop(stop) && (
-                          <span className="text-airbnb-coral tabular-nums mr-1.5">
+                          <span className="text-text-muted tabular-nums mr-1.5">
                             #{stop.stepNumber ?? idx + 1}
                           </span>
                         )}
@@ -910,7 +912,7 @@ export default function MapView({
                       <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-[#525252] dark:text-gray-300 font-medium mb-3">
                         {stop.etaWindow && (
                           <span className="flex items-center gap-1 font-semibold text-dark dark:text-white tabular-nums">
-                            <i className="ph-fill ph-clock-countdown text-airbnb-coral" aria-hidden="true"></i>{" "}
+                            <i className="ph-fill ph-clock-countdown text-forest-green dark:text-emerald-400" aria-hidden="true"></i>{" "}
                             {stop.etaWindow}
                           </span>
                         )}
@@ -993,7 +995,11 @@ export default function MapView({
                     )}
                     <span
                       className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full text-white text-[10px] font-bold tabular-nums flex items-center justify-center shadow-xs ring-2 ring-white/90 ${
-                        food ? "bg-emerald-500" : "bg-airbnb-coral"
+                        food
+                          ? "bg-emerald-500"
+                          : isSelected
+                            ? "bg-airbnb-coral"
+                            : "bg-[#1F1F1F]"
                       }`}
                     >
                       {food ? (
@@ -1015,7 +1021,7 @@ export default function MapView({
                     <div className="text-[11px] font-medium text-[#525252] dark:text-gray-300 tabular-nums truncate flex items-center gap-1">
                       {stop.etaWindow ? (
                         <>
-                          <i className="ph-fill ph-clock-countdown text-[11px] text-airbnb-coral shrink-0" aria-hidden="true"></i>
+                          <i className="ph-fill ph-clock-countdown text-[11px] text-forest-green dark:text-emerald-400 shrink-0" aria-hidden="true"></i>
                           <span className="truncate">
                             {`${stop.etaWindow}${stop.drivingTime ? ` • ${stop.drivingTime}` : ""}`}
                           </span>

@@ -103,7 +103,7 @@ export default function TripCards() {
     <section className="pt-0 pb-0 md:pb-4 relative scroll-mt-24" id="plan">
       <div className="container mx-auto px-0 md:px-4 lg:max-w-7xl overflow-visible">
         {/* Mobile / Tablet Swipe Cue (Top of Cards) */}
-        <div className="flex lg:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted/75 dark:text-neutral-400 px-4 mb-0.5">
+        <div className="flex lg:hidden items-center justify-center gap-1.5 text-[11px] font-medium text-[#666666] dark:text-neutral-300 px-4 mb-1">
           <i className="ph-bold ph-arrows-left-right text-xs" aria-hidden="true"></i>
           <span>{ui("swipeToExplore")}</span>
         </div>
@@ -122,13 +122,13 @@ export default function TripCards() {
                 className={`group relative snap-center md:snap-start shrink-0 w-[232px] md:w-[272px] lg:w-auto bg-warm-white rounded-3xl cursor-pointer flex flex-col transition-[transform,border-color,box-shadow] duration-200 md:hover:-translate-y-1 has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-airbnb-coral has-[button:focus-visible]:outline-offset-2 ${
                   isSelected 
                     ? "border border-transparent shadow-[0_8px_30px_rgb(0,0,0,0.12)]" 
-                    : "border border-border/60 hover:border-airbnb-coral/45 shadow-sm hover:shadow-md"
+                    : "border border-border/75 dark:border-white/10 hover:border-airbnb-coral/45 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06)] hover:shadow-md"
                 }`}
                 style={isSelected ? { boxShadow: "0 4px 20px -2px rgba(255, 90, 95, 0.2), 0 0 0 1.5px rgba(255, 90, 95, 0.6)" } : {}}
               >
                 {/* Floating Day Badge (Half in, half out on top right) */}
                 <div
-                  className={`absolute top-0 right-3.5 -translate-y-1/2 z-20 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 shadow-md pointer-events-none select-none ${
+                  className={`absolute top-0 right-3.5 -translate-y-1/2 z-20 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[10.5px] font-bold tracking-wider uppercase transition-all duration-300 flex items-center gap-1.5 shadow-md pointer-events-none select-none ${
                     isSelected
                       ? "bg-airbnb-coral text-white border-2 border-warm-white dark:border-[#1A1A1A] shadow-[0_4px_14px_rgba(255,90,95,0.45)] scale-105"
                       : "bg-warm-white dark:bg-[#1E1E1E] text-text-main dark:text-gray-100 border border-border/80 dark:border-white/15 group-hover:border-airbnb-coral/60 group-hover:text-airbnb-coral group-hover:shadow-md"
@@ -143,7 +143,7 @@ export default function TripCards() {
                 </div>
 
                 {/* Top Image Banner (Compact) */}
-                <div className="h-[90px] w-full relative overflow-hidden bg-soft-beige rounded-t-3xl">
+                <div className="h-[96px] w-full relative overflow-hidden bg-soft-beige rounded-t-3xl">
                   <Image
                     src={trip.img}
                     alt={trip.destination}
@@ -152,6 +152,10 @@ export default function TripCards() {
                     loading={idx < 2 ? "eager" : "lazy"}
                     className="object-cover transition-transform duration-500 md:group-hover:scale-105"
                   />
+                  <div
+                    className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/25 to-transparent"
+                    aria-hidden="true"
+                  />
                   {/* Subtle Top Indicator for Selected */}
                   <AnimatePresence>
                     {isSelected && (
@@ -159,7 +163,7 @@ export default function TripCards() {
                         initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
-                        className="absolute top-3 left-3 bg-warm-white/95 dark:bg-[#1A1A1A]/90 dark:border dark:border-white/10 backdrop-blur-md px-2.5 py-1 rounded-full text-[9px] uppercase tracking-wider font-bold text-airbnb-coral flex items-center gap-1.5 shadow-sm"
+                        className="absolute top-3 left-3 bg-warm-white/95 dark:bg-[#1A1A1A]/90 dark:border dark:border-white/10 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[9.5px] uppercase tracking-wider font-bold text-airbnb-coral flex items-center gap-1.5 shadow-sm"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-airbnb-coral animate-pulse"></span>
                         {ui("currentStop")}
@@ -169,22 +173,22 @@ export default function TripCards() {
                 </div>
 
                 {/* Info Section */}
-                <div className="p-3.5 flex flex-col gap-1 bg-warm-white flex-1 rounded-b-3xl">
+                <div className="p-3.5 flex flex-col gap-1.5 bg-warm-white flex-1 rounded-b-3xl">
                   <div className="min-w-0">
-                    <h3 className="font-serif text-[19px] md:text-[21px] font-bold text-dark leading-tight tracking-tight truncate">
+                    <h3 className="font-serif text-[19px] md:text-[20px] font-bold text-dark leading-tight tracking-[-0.01em] truncate">
                       {trip.destination}
                     </h3>
                     
                     {/* Useful Info Row: Duration/Pace Pill + Stop Count */}
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted mt-1 flex-nowrap min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#525252] dark:text-gray-300 mt-1.5 flex-nowrap min-w-0">
                       {cleanedMetadata && (
-                        <span className="inline-flex items-center gap-1 bg-cream/75 dark:bg-white/5 border border-border/70 dark:border-white/10 px-1.5 py-0.5 rounded-md font-semibold text-text-main dark:text-gray-200 min-w-0">
+                        <span className="inline-flex items-center gap-1 bg-cream/80 dark:bg-white/5 border border-border/70 dark:border-white/10 px-2 py-0.5 rounded-full font-semibold text-dark dark:text-gray-200 min-w-0">
                           <i className="ph-fill ph-clock text-airbnb-coral text-[11px] shrink-0" aria-hidden="true"></i>
                           <span className="truncate">{cleanedMetadata}</span>
                         </span>
                       )}
                       {stopCount > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted dark:text-gray-400 shrink-0 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#525252] dark:text-gray-400 shrink-0 whitespace-nowrap">
                           <i className="ph-fill ph-map-pin text-emerald-600 dark:text-emerald-400 text-[11px]" aria-hidden="true"></i>
                           <span>{stopCount} {stopLabel}</span>
                         </span>
@@ -192,30 +196,30 @@ export default function TripCards() {
                     </div>
                   </div>
 
-                  <p className="text-[11px] font-medium text-text-main/80 mt-0.5 truncate">
+                  <p className="text-[11.5px] font-medium text-[#525252] dark:text-gray-300 leading-snug truncate">
                     {trip.highlights}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  <div className="flex flex-wrap gap-1.5 mt-0.5">
                     {trip.tags?.map((tag: string) => (
-                      <span key={tag} className="px-2 py-0.5 bg-soft-beige dark:bg-white/5 rounded-md text-[10px] font-bold uppercase tracking-wider text-dark/70 dark:text-gray-300 border border-border/50 dark:border-white/10 shadow-sm">
+                      <span key={tag} className="px-2.5 py-0.5 bg-cream/85 dark:bg-white/5 rounded-full text-[10px] font-semibold uppercase tracking-wider text-[#525252] dark:text-gray-300 border border-border/65 dark:border-white/10">
                         {tag}
                       </span>
                     ))}
                   </div>
 
                   {/* Clear Interactive Footer CTA (Stretched Click Target) */}
-                  <footer className="mt-auto pt-2">
+                  <footer className="mt-auto pt-2.5">
                     <button
                       type="button"
                       onClick={() => handleSelect(trip)}
                       aria-expanded={isSelected}
                       aria-controls={isSelected ? "itinerary-view" : undefined}
                       aria-label={`${isSelected ? ui("viewingItinerary") : ui("viewItinerary")} — ${ui("day")} ${trip.id}: ${trip.destination}`}
-                      className={`w-full min-h-[34px] flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-3xl ${
+                      className={`w-full min-h-[36px] flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-3xl ${
                         isSelected
                           ? "bg-airbnb-coral text-white border border-airbnb-coral shadow-sm"
-                          : "bg-cream/90 dark:bg-white/[0.06] text-text-main dark:text-gray-100 border border-border/80 dark:border-white/15 group-hover:bg-airbnb-coral group-hover:text-white group-hover:border-airbnb-coral"
+                          : "bg-cream/90 dark:bg-white/[0.06] text-dark dark:text-gray-100 border border-border/80 dark:border-white/15 group-hover:bg-airbnb-coral group-hover:text-white group-hover:border-airbnb-coral"
                       }`}
                     >
                       <span className="truncate">
