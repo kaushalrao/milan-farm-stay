@@ -39,3 +39,4 @@ export default function GoogleMapsIcon({ className = "h-3.5 w-auto shrink-0" }: 
     </svg>
   );
 }
+

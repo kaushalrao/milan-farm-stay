@@ -155,8 +155,8 @@
         "duration": "भ्रमण 45 मिनट",
         "drivingTime": "ड्राइव 3 घं 30 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Shree+Doddagaddavalli+Mahalakshmi+Temple",
-        "lat": 13.0906,
-        "lng": 76.0125
+        "lat": 13.096,
+        "lng": 76.0039
       },
       {
         "title": "होयसलेश्वर मंदिर, हलेबीडू",
@@ -167,8 +167,8 @@
         "duration": "भ्रमण 1.5 घंटे",
         "drivingTime": "ड्राइव 25 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Hoysaleswara+Temple,+Halebidu",
-        "lat": 13.2132,
-        "lng": 75.9942
+        "lat": 13.2124476,
+        "lng": 75.9942568
       },
       {
         "title": "यागाची वॉटर एडवेंचर",
@@ -179,8 +179,8 @@
         "duration": "भ्रमण 1 घंटा",
         "drivingTime": "ड्राइव 25 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Yagachi+Water+Adventure+Centre",
-        "lat": 13.197,
-        "lng": 75.877
+        "lat": 13.1825,
+        "lng": 75.858
       },
       {
         "title": "बेलूर चेन्नाकेशव मंदिर",
@@ -191,8 +191,8 @@
         "duration": "भ्रमण 1.5 घंटे",
         "drivingTime": "ड्राइव 10 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Chennakeshava+Temple,+Belur",
-        "lat": 13.1627,
-        "lng": 75.8593
+        "lat": 13.16293,
+        "lng": 75.860593
       },
       {
         "title": "मुदिगेरे",
@@ -203,8 +203,8 @@
         "duration": "लागू नहीं",
         "drivingTime": "ड्राइव 1 घंटा",
         "mapsUrl": "https://www.google.com/maps/search/Mudigere,+Karnataka",
-        "lat": 13.1365,
-        "lng": 75.6429
+        "lat": 13.1333335,
+        "lng": 75.6419184
       },
       {
         "title": "मिलन फार्म स्टे पर आगमन",
@@ -215,8 +215,8 @@
         "duration": "चेक-इन",
         "drivingTime": "ड्राइव 15 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Milan+Farm+Stay+Mudigere",
-        "lat": 13.13,
-        "lng": 75.64
+        "lat": 13.1524102,
+        "lng": 75.6523835
       }
     ],
     "day1Restaurants": [
@@ -230,8 +230,8 @@
         "desc": "स्वच्छ शाकाहारी रेस्टोरेंट, आपके लंच ब्रेक के लिए बिल्कुल सही समय पर।",
         "img": "/images/hero.png",
         "mapsUrl": "https://maps.app.goo.gl/T7nues5F2329JMpX9",
-        "lat": 13.21,
-        "lng": 75.99
+        "lat": 13.2108639,
+        "lng": 75.9939027
       }
     ],
     "day2Stops": [
@@ -244,8 +244,8 @@
         "duration": "भ्रमण 2 घंटे",
         "drivingTime": "ड्राइव 1 घं 20 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Shri+Sitalayyanagiri+Gudi",
-        "lat": 13.385,
-        "lng": 75.72,
+        "lat": 13.3864054,
+        "lng": 75.7079462,
         "parkingInfo": "अपनी गाड़ी यहाँ पार्क करें। इस बिंदु से आगे जीप की सवारी आवश्यक है।",
         "bestTime": "सूर्योदय या सुबह जल्दी।"
       },
@@ -295,8 +295,8 @@
         "duration": "भ्रमण 1 घंटा",
         "drivingTime": "ड्राइव 1 घंटा",
         "mapsUrl": "https://maps.app.goo.gl/dLKYr7AsYb6vt9yM8",
-        "lat": 13.33,
-        "lng": 75.715,
+        "lat": 13.3576875,
+        "lng": 75.7106857,
         "bestTime": "देर दोपहर / सूर्यास्त।"
       },
       {
@@ -308,8 +308,8 @@
         "duration": "भ्रमण 1 घंटा",
         "drivingTime": "ड्राइव 20 मिनट",
         "mapsUrl": "https://maps.app.goo.gl/9gJzLmhFYukHQMoz5",
-        "lat": 13.32,
-        "lng": 75.77
+        "lat": 13.3094775,
+        "lng": 75.7740512
       }
     ],
     "day2Restaurants": [
@@ -363,8 +363,8 @@
         "duration": "भ्रमण 1.5 घंटे",
         "drivingTime": "ड्राइव 35 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Devaramane+Viewpoint",
-        "lat": 13.06,
-        "lng": 75.54,
+        "lat": 13.0599,
+        "lng": 75.5357,
         "bestTime": "सुबह जल्दी।"
       },
       {
@@ -376,8 +376,8 @@
         "duration": "भ्रमण 1 घंटा",
         "drivingTime": "ड्राइव 10 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Bettada+Bhairaveshwara+Temple",
-        "lat": 13.065,
-        "lng": 75.545
+        "lat": 12.979279,
+        "lng": 75.6128354
       },
       {
         "title": "मजगादहल्ली वॉटरफॉल",
@@ -388,8 +388,8 @@
         "duration": "भ्रमण 2 घंटे",
         "drivingTime": "ड्राइव 35 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Majagadahalli+Waterfalls",
-        "lat": 13.07,
-        "lng": 75.55,
+        "lat": 12.9441,
+        "lng": 75.7865,
         "localTips": "रास्ते के लिए स्थानीय लोगों से पूछें क्योंकि मोबाइल सिग्नल कमजोर हो सकता है।"
       }
     ],
@@ -403,8 +403,8 @@
         "duration": "भ्रमण 1.5 घंटे",
         "drivingTime": "ड्राइव 50 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Kelagur+Tea+Estate",
-        "lat": 13.12,
-        "lng": 75.45,
+        "lat": 13.165,
+        "lng": 75.457,
         "nearbyCafes": "एस्टेट चाय की दुकान।"
       },
       {
@@ -416,8 +416,8 @@
         "duration": "भ्रमण 45 मिनट",
         "drivingTime": "ड्राइव 25 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Ranijhari+Viewpoint",
-        "lat": 13.13,
-        "lng": 75.46
+        "lat": 13.14934,
+        "lng": 75.40924
       },
       {
         "title": "कोडिगे वॉटरफॉल",
@@ -428,8 +428,8 @@
         "duration": "भ्रमण 1.5 घंटे",
         "drivingTime": "ड्राइव 20 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Kodige+Falls",
-        "lat": 13.14,
-        "lng": 75.47,
+        "lat": 13.1369,
+        "lng": 75.4164,
         "entryFee": "मामूली वन विभाग शुल्क।"
       },
       {
@@ -441,8 +441,8 @@
         "duration": "भ्रमण 1 घंटा",
         "drivingTime": "ड्राइव 25 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Maidadi+View+Point",
-        "lat": 13.15,
-        "lng": 75.48
+        "lat": 13.1652831,
+        "lng": 75.3963046
       },
       {
         "title": "होरानाडू अन्नपूर्णेश्वरी मंदिर",
@@ -453,8 +453,8 @@
         "duration": "भ्रमण 2 घंटे",
         "drivingTime": "ड्राइव 35 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Hornadu+Annapoorneshwari+Temple",
-        "lat": 13.27,
-        "lng": 75.34,
+        "lat": 13.2766713,
+        "lng": 75.3459427,
         "localTips": "गर्भगृह में प्रवेश के लिए ड्रेस कोड लागू होता है।"
       }
     ],
@@ -468,8 +468,8 @@
         "duration": "भ्रमण 5-6 घंटे",
         "drivingTime": "ड्राइव 1 घंटा",
         "mapsUrl": "https://www.google.com/maps/search/Netravati+Peak",
-        "lat": 13.12,
-        "lng": 75.35,
+        "lat": 13.1283843,
+        "lng": 75.3304916,
         "localTips": "स्थानीय गाइड: [+91 XXXXX XXXXX]। अरण्य विहार पोर्टल के माध्यम से प्रवेश टिकट पहले से बुक करें।",
         "bookingLink": "https://aranyavihaara.karnataka.gov.in/"
       },
@@ -482,8 +482,8 @@
         "duration": "भ्रमण 6-8 घंटे",
         "drivingTime": "ड्राइव 55 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Bandaje+Falls",
-        "lat": 13.13,
-        "lng": 75.36,
+        "lat": 13.0884198,
+        "lng": 75.4029637,
         "localTips": "अरण्य विहार पोर्टल के माध्यम से अग्रिम प्रवेश बुकिंग सख्ती से अनिवार्य है।",
         "bookingLink": "https://aranyavihaara.karnataka.gov.in/"
       },
@@ -496,8 +496,8 @@
         "duration": "भ्रमण 3 घंटे",
         "drivingTime": "ड्राइव 45 मिनट",
         "mapsUrl": "https://www.google.com/maps/search/Ettina+Bhuja",
-        "lat": 13.14,
-        "lng": 75.37,
+        "lat": 12.9804405,
+        "lng": 75.5656362,
         "localTips": "घर का बना भोजन: [+91 XXXXX XXXXX]। अरण्य विहार पोर्टल के माध्यम से अग्रिम प्रवेश बुकिंग अनिवार्य है।",
         "bookingLink": "https://aranyavihaara.karnataka.gov.in/"
       }

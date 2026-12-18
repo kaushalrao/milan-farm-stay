@@ -45,12 +45,15 @@ interface MapViewLabels {
   myLocation?: string;
   locationUnavailable?: string;
   focusStay?: string;
+  fullRoute?: string;
 }
 
 interface MapViewProps {
   stops: MapStop[];
   mode?: "inline" | "modal";
   isTrekDay?: boolean;
+  startFromStay?: boolean;
+  fullRouteUrl?: string;
   activeStopIndex?: number | null;
   focusTrigger?: number;
   onSelectStop?: (index: number) => void;
@@ -67,8 +70,45 @@ interface UserLocationState {
 
 const STAY_COORDS: [number, number] = [13.1524102, 75.6523835];
 
+// Silent NH75 pass-through points (Kunigal & Hassan) so Day 1 routes via Kunigal-Hassan instead of Tumakuru-Arsikere
+const NH75_KUNIGAL_HASSAN_VIA: [number, number][] = [
+  [13.022, 77.025],
+  [13.003, 76.102],
+];
+
 // In-memory cache for OSRM road-following routes keyed by waypoint coordinate string
 const osrmRouteCache = new Map<string, [number, number][]>();
+
+const GOOGLE_BLUE_CASING = "#185ABC";
+const GOOGLE_BLUE_FILL = "#4285F4";
+const GOOGLE_BLUE_SOLID = "#1A73E8";
+
+function toWaypointKey(points: [number, number][]): string {
+  return points.map(([lat, lng]) => `${lat.toFixed(4)},${lng.toFixed(4)}`).join(";");
+}
+
+async function fetchOsrmRoute(
+  points: [number, number][],
+  signal: AbortSignal
+): Promise<[number, number][] | null> {
+  const key = toWaypointKey(points);
+  const cached = osrmRouteCache.get(key);
+  if (cached) return cached;
+
+  const coordsParam = points.map(([lat, lng]) => `${lng},${lat}`).join(";");
+  const url = `https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const rawCoords = data?.routes?.[0]?.geometry?.coordinates;
+  if (!Array.isArray(rawCoords) || rawCoords.length <= 1) return null;
+
+  const latLngCoords = rawCoords.map(
+    ([lng, lat]: [number, number]) => [lat, lng] as [number, number]
+  );
+  osrmRouteCache.set(key, latLngCoords);
+  return latLngCoords;
+}
 
 function isFoodStop(stop: MapStop): boolean {
   if (typeof stop.isFood === "boolean") return stop.isFood;
@@ -298,6 +338,8 @@ export default function MapView({
   stops,
   mode = "inline",
   isTrekDay = false,
+  startFromStay = false,
+  fullRouteUrl,
   activeStopIndex = null,
   focusTrigger = 0,
   onSelectStop,
@@ -315,6 +357,7 @@ export default function MapView({
   const [userLocation, setUserLocation] = useState<UserLocationState | null>(null);
   const [locationError, setLocationError] = useState(false);
   const [osrmRoute, setOsrmRoute] = useState<{ key: string; coords: [number, number][] } | null>(null);
+  const [osrmTrekRoutes, setOsrmTrekRoutes] = useState<Record<string, [number, number][]>>({});
 
   const markerRefs = useRef<(L.Marker | null)[]>([]);
   const previewRefs = useRef<(HTMLElement | null)[]>([]);
@@ -336,6 +379,7 @@ export default function MapView({
     myLocation: labels?.myLocation || "My Location",
     locationUnavailable: labels?.locationUnavailable || "Enable location access",
     focusStay: labels?.focusStay || "Stay",
+    fullRoute: labels?.fullRoute || "Full Route",
   };
 
   useEffect(() => {
@@ -359,37 +403,63 @@ export default function MapView({
     [stops]
   );
 
-  const routePositions = useMemo(
+  const stopPositions = useMemo(
     () => validStops.filter((s) => !isFoodStop(s)).map((s) => [s.lat, s.lng] as [number, number]),
     [validStops]
   );
 
-  const routeKey = useMemo(
-    () => routePositions.map(([lat, lng]) => `${lat.toFixed(4)},${lng.toFixed(4)}`).join(";"),
-    [routePositions]
-  );
+  const routePositions = useMemo(() => {
+    if (startFromStay && !isTrekDay && stopPositions.length > 0) {
+      return [STAY_COORDS, ...stopPositions];
+    }
+    if (
+      !startFromStay &&
+      !isTrekDay &&
+      stopPositions.length >= 2 &&
+      stopPositions[0][1] > 77.4 &&
+      stopPositions[1][1] < 76.2
+    ) {
+      return [stopPositions[0], ...NH75_KUNIGAL_HASSAN_VIA, ...stopPositions.slice(1)];
+    }
+    return stopPositions;
+  }, [startFromStay, isTrekDay, stopPositions]);
 
-  // Fetch road-following route geometry via OpenStreetMap OSRM for Days 1-4 with straight-line fallback
+  const routeKey = useMemo(() => toWaypointKey(routePositions), [routePositions]);
+
+  // Fetch road-following route geometry via OpenStreetMap OSRM (Days 1-4 circuit & Day 5 treks from Stay)
   useEffect(() => {
-    if (isTrekDay || routePositions.length < 2) return;
+    const controller = new AbortController();
 
-    if (osrmRouteCache.has(routeKey)) {
-      return;
+    if (isTrekDay) {
+      const trekWaypoints = stopPositions.map((pos) => [STAY_COORDS, pos] as [number, number][]);
+      const uncached = trekWaypoints.filter((pts) => !osrmRouteCache.has(toWaypointKey(pts)));
+      if (uncached.length === 0) return () => controller.abort();
+
+      Promise.all(
+        uncached.map(async (pts) => {
+          const coords = await fetchOsrmRoute(pts, controller.signal).catch(() => null);
+          return coords ? ([toWaypointKey(pts), coords] as const) : null;
+        })
+      ).then((results) => {
+        const additions: Record<string, [number, number][]> = {};
+        for (const item of results) {
+          if (item) additions[item[0]] = item[1];
+        }
+        if (Object.keys(additions).length > 0) {
+          setOsrmTrekRoutes((prev) => ({ ...prev, ...additions }));
+        }
+      });
+
+      return () => controller.abort();
     }
 
-    const controller = new AbortController();
-    const coordsParam = routePositions.map(([lat, lng]) => `${lng},${lat}`).join(";");
-    const url = `https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`;
+    if (routePositions.length < 2 || osrmRouteCache.has(routeKey)) {
+      return () => controller.abort();
+    }
 
-    fetch(url, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const rawCoords = data?.routes?.[0]?.geometry?.coordinates;
-        if (Array.isArray(rawCoords) && rawCoords.length > 1) {
-          const latLngCoords = rawCoords.map(
-            ([lng, lat]: [number, number]) => [lat, lng] as [number, number]
-          );
-          osrmRouteCache.set(routeKey, latLngCoords);
+    fetchOsrmRoute(routePositions, controller.signal)
+      .then((latLngCoords) => {
+        if (latLngCoords) {
           setOsrmRoute({ key: routeKey, coords: latLngCoords });
         }
       })
@@ -398,7 +468,7 @@ export default function MapView({
       });
 
     return () => controller.abort();
-  }, [isTrekDay, routePositions, routeKey]);
+  }, [isTrekDay, stopPositions, routePositions, routeKey]);
 
   useEffect(() => {
     if (!mounted || !isModal || activeStopIndex == null) return;
@@ -509,6 +579,22 @@ export default function MapView({
               <i className="ph-bold ph-arrows-in-simple text-[11px]" aria-hidden="true"></i>
               <span>{uiLabels.resetView}</span>
             </button>
+
+            {!isModal && fullRouteUrl && (
+              <a
+                href={fullRouteUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={uiLabels.fullRoute}
+                aria-label={uiLabels.fullRoute}
+                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-airbnb-coral text-white! text-[10px] font-bold shadow-sm hover:bg-rose-600 transition-colors"
+              >
+                <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white shrink-0">
+                  <GoogleMapsIcon className="h-2.5 w-auto" />
+                </span>
+                <span>{uiLabels.fullRoute}</span>
+              </a>
+            )}
 
             {!isModal && onExpandFullScreen && (
               <button
@@ -691,35 +777,69 @@ export default function MapView({
             </Popup>
           </Marker>
 
-          {/* Route Polylines: OSRM Road Geometry (with straight-line fallback), or star rays for Day 5 treks */}
+          {/* Route Polylines: Google Maps Blue OSRM Road Geometry (with dashed fallback) */}
           {isTrekDay ? (
-            routePositions.map((pos, idx) => (
-              <Polyline
-                key={`trek-ray-${idx}`}
-                positions={[STAY_COORDS, pos]}
-                color="#ff5a5f"
-                weight={3}
-                opacity={0.65}
-                dashArray="6, 8"
-              />
-            ))
+            stopPositions.map((pos, idx) => {
+              const trekPts: [number, number][] = [STAY_COORDS, pos];
+              const trekKey = toWaypointKey(trekPts);
+              const trekRoad = osrmRouteCache.get(trekKey) || osrmTrekRoutes[trekKey];
+              const isDimmed = activeStopIndex != null && activeStopIndex !== idx;
+              if (trekRoad && trekRoad.length > 1) {
+                return (
+                  <React.Fragment key={`trek-osrm-${trekKey}-${idx}`}>
+                    <Polyline
+                      positions={trekRoad}
+                      color={GOOGLE_BLUE_CASING}
+                      weight={6.5}
+                      opacity={isDimmed ? 0.3 : 0.9}
+                      dashArray=""
+                    />
+                    <Polyline
+                      positions={trekRoad}
+                      color={GOOGLE_BLUE_FILL}
+                      weight={4}
+                      opacity={isDimmed ? 0.35 : 0.95}
+                      dashArray=""
+                    />
+                  </React.Fragment>
+                );
+              }
+              return (
+                <Polyline
+                  key={`trek-ray-${trekKey}-${idx}`}
+                  positions={trekPts}
+                  color={GOOGLE_BLUE_SOLID}
+                  weight={3}
+                  opacity={isDimmed ? 0.3 : 0.7}
+                  dashArray="6, 8"
+                />
+              );
+            })
           ) : hasOsrmRoute && activeRoadCoords ? (
-            <Polyline
-              key={`osrm-route-${routeKey}`}
-              positions={activeRoadCoords}
-              color="#ff5a5f"
-              weight={4.5}
-              opacity={0.88}
-              dashArray=""
-            />
+            <React.Fragment key={`osrm-route-${routeKey}`}>
+              <Polyline
+                positions={activeRoadCoords}
+                color={GOOGLE_BLUE_CASING}
+                weight={7}
+                opacity={0.92}
+                dashArray=""
+              />
+              <Polyline
+                positions={activeRoadCoords}
+                color={GOOGLE_BLUE_FILL}
+                weight={4.5}
+                opacity={0.98}
+                dashArray=""
+              />
+            </React.Fragment>
           ) : (
             routePositions.length > 1 && (
               <Polyline
                 key={`fallback-route-${routeKey}`}
                 positions={routePositions}
-                color="#ff5a5f"
+                color={GOOGLE_BLUE_SOLID}
                 weight={4}
-                opacity={0.75}
+                opacity={0.8}
                 dashArray="10, 10"
               />
             )

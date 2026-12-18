@@ -156,8 +156,8 @@
         "duration": "45 ನಿಮಿಷಗಳು",
         "drivingTime": "3 ಗಂ 30 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Shree+Doddagaddavalli+Mahalakshmi+Temple",
-        "lat": 13.0906,
-        "lng": 76.0125
+        "lat": 13.096,
+        "lng": 76.0039
       },
       {
         "title": "ಹೊಯ್ಸಳೇಶ್ವರ ದೇವಸ್ಥಾನ, ಹಳೇಬೀಡು",
@@ -168,8 +168,8 @@
         "duration": "1.5 ಗಂಟೆಗಳು",
         "drivingTime": "25 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Hoysaleswara+Temple,+Halebidu",
-        "lat": 13.2132,
-        "lng": 75.9942
+        "lat": 13.2124476,
+        "lng": 75.9942568
       },
       {
         "title": "ಯಗಚಿ ವಾಟರ್ ಅಡ್ವೆಂಚರ್",
@@ -180,8 +180,8 @@
         "duration": "1 ಗಂಟೆ",
         "drivingTime": "25 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Yagachi+Water+Adventure+Centre",
-        "lat": 13.197,
-        "lng": 75.877
+        "lat": 13.1825,
+        "lng": 75.858
       },
       {
         "title": "ಬೇಲೂರು ಚೆನ್ನಕೇಶವ ದೇವಸ್ಥಾನ",
@@ -192,8 +192,8 @@
         "duration": "1.5 ಗಂಟೆಗಳು",
         "drivingTime": "10 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Chennakeshava+Temple,+Belur",
-        "lat": 13.1627,
-        "lng": 75.8593
+        "lat": 13.16293,
+        "lng": 75.860593
       },
       {
         "title": "ಮೂಡಿಗೆರೆ",
@@ -204,8 +204,8 @@
         "duration": "ಅನ್ವಯಿಸುವುದಿಲ್ಲ",
         "drivingTime": "1 ಗಂಟೆಯ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Mudigere,+Karnataka",
-        "lat": 13.1365,
-        "lng": 75.6429
+        "lat": 13.1333335,
+        "lng": 75.6419184
       },
       {
         "title": "ಮಿಲನ್ ಫಾರ್ಮ್ ಸ್ಟೇ ಆಗಮನ",
@@ -216,8 +216,8 @@
         "duration": "ಚೆಕ್-ಇನ್",
         "drivingTime": "15 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Milan+Farm+Stay+Mudigere",
-        "lat": 13.13,
-        "lng": 75.64
+        "lat": 13.1524102,
+        "lng": 75.6523835
       }
     ],
     "day1Restaurants": [
@@ -231,8 +231,8 @@
         "desc": "ನಿಮ್ಮ ಊಟದ ವಿರಾಮಕ್ಕೆ ಸೂಕ್ತವಾದ ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ ರೆಸ್ಟೋರೆಂಟ್.",
         "img": "/images/hero.png",
         "mapsUrl": "https://maps.app.goo.gl/T7nues5F2329JMpX9",
-        "lat": 13.21,
-        "lng": 75.99
+        "lat": 13.2108639,
+        "lng": 75.9939027
       }
     ],
     "day2Stops": [
@@ -245,8 +245,8 @@
         "duration": "2 ಗಂಟೆಗಳು",
         "drivingTime": "1 ಗಂ 20 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Shri+Sitalayyanagiri+Gudi",
-        "lat": 13.385,
-        "lng": 75.72,
+        "lat": 13.3864054,
+        "lng": 75.7079462,
         "parkingInfo": "ಇಲ್ಲಿ ವಾಹನ ನಿಲ್ಲಿಸಿ. ಜೀಪ್ ಸವಾರಿ ಅಗತ್ಯವಿದೆ.",
         "bestTime": "ಸೂರ್ಯೋದಯ ಅಥವಾ ಮುಂಜಾನೆ."
       },
@@ -296,8 +296,8 @@
         "duration": "1 ಗಂಟೆ",
         "drivingTime": "1 ಗಂಟೆಯ ಪ್ರಯಾಣ",
         "mapsUrl": "https://maps.app.goo.gl/dLKYr7AsYb6vt9yM8",
-        "lat": 13.33,
-        "lng": 75.715,
+        "lat": 13.3576875,
+        "lng": 75.7106857,
         "bestTime": "ಮಧ್ಯಾಹ್ನ / ಸೂರ್ಯಾಸ್ತ."
       },
       {
@@ -309,8 +309,8 @@
         "duration": "1 ಗಂಟೆ",
         "drivingTime": "20 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://maps.app.goo.gl/9gJzLmhFYukHQMoz5",
-        "lat": 13.32,
-        "lng": 75.77
+        "lat": 13.3094775,
+        "lng": 75.7740512
       }
     ],
     "day2Restaurants": [
@@ -364,8 +364,8 @@
         "duration": "1.5 ಗಂಟೆಗಳು",
         "drivingTime": "35 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Devaramane+Viewpoint",
-        "lat": 13.06,
-        "lng": 75.54,
+        "lat": 13.0599,
+        "lng": 75.5357,
         "bestTime": "ಮುಂಜಾನೆ."
       },
       {
@@ -377,8 +377,8 @@
         "duration": "1 ಗಂಟೆ",
         "drivingTime": "10 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Bettada+Bhairaveshwara+Temple",
-        "lat": 13.065,
-        "lng": 75.545
+        "lat": 12.979279,
+        "lng": 75.6128354
       },
       {
         "title": "ಮಜಗಡಹಳ್ಳಿ ಫಾಲ್ಸ್",
@@ -389,8 +389,8 @@
         "duration": "2 ಗಂಟೆಗಳು",
         "drivingTime": "35 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Majagadahalli+Waterfalls",
-        "lat": 13.07,
-        "lng": 75.55,
+        "lat": 12.9441,
+        "lng": 75.7865,
         "localTips": "ಸಿಗ್ನಲ್ ದುರ್ಬಲವಾಗಿರಬಹುದು, ಸ್ಥಳೀಯರನ್ನು ಕೇಳಿ."
       }
     ],
@@ -404,8 +404,8 @@
         "duration": "1.5 ಗಂಟೆಗಳು",
         "drivingTime": "50 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Kelagur+Tea+Estate",
-        "lat": 13.12,
-        "lng": 75.45,
+        "lat": 13.165,
+        "lng": 75.457,
         "nearbyCafes": "ಎಸ್ಟೇಟ್ ಟೀ ಶಾಪ್."
       },
       {
@@ -417,8 +417,8 @@
         "duration": "45 ನಿಮಿಷಗಳು",
         "drivingTime": "25 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Ranijhari+Viewpoint",
-        "lat": 13.13,
-        "lng": 75.46
+        "lat": 13.14934,
+        "lng": 75.40924
       },
       {
         "title": "ಕೊಡಿಗೆ ಫಾಲ್ಸ್",
@@ -429,8 +429,8 @@
         "duration": "1.5 ಗಂಟೆಗಳು",
         "drivingTime": "20 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Kodige+Falls",
-        "lat": 13.14,
-        "lng": 75.47,
+        "lat": 13.1369,
+        "lng": 75.4164,
         "entryFee": "ಅರಣ್ಯ ಇಲಾಖೆ ಶುಲ್ಕ."
       },
       {
@@ -442,8 +442,8 @@
         "duration": "1 ಗಂಟೆ",
         "drivingTime": "25 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Maidadi+View+Point",
-        "lat": 13.15,
-        "lng": 75.48
+        "lat": 13.1652831,
+        "lng": 75.3963046
       },
       {
         "title": "ಹೊರನಾಡು ಅನ್ನಪೂರ್ಣೇಶ್ವರಿ ದೇವಸ್ಥಾನ",
@@ -454,8 +454,8 @@
         "duration": "2 ಗಂಟೆಗಳು",
         "drivingTime": "35 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Hornadu+Annapoorneshwari+Temple",
-        "lat": 13.27,
-        "lng": 75.34,
+        "lat": 13.2766713,
+        "lng": 75.3459427,
         "localTips": "ಗರ್ಭಗುಡಿಗೆ ಪ್ರವೇಶಿಸಲು ಡ್ರೆಸ್ ಕೋಡ್ ಅನ್ವಯಿಸುತ್ತದೆ."
       }
     ],
@@ -469,8 +469,8 @@
         "duration": "5-6 ಗಂಟೆಗಳು",
         "drivingTime": "1 ಗಂಟೆಯ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Netravati+Peak",
-        "lat": 13.12,
-        "lng": 75.35,
+        "lat": 13.1283843,
+        "lng": 75.3304916,
         "localTips": "ಅರಣ್ಯ ವಿಹಾರ ಪೋರ್ಟಲ್ ಮೂಲಕ ಮುಂಗಡ ಬುಕಿಂಗ್ ಅಗತ್ಯವಿದೆ.",
         "bookingLink": "https://aranyavihaara.karnataka.gov.in/"
       },
@@ -483,8 +483,8 @@
         "duration": "6-8 ಗಂಟೆಗಳು",
         "drivingTime": "55 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Bandaje+Falls",
-        "lat": 13.13,
-        "lng": 75.36,
+        "lat": 13.0884198,
+        "lng": 75.4029637,
         "localTips": "ಅರಣ್ಯ ವಿಹಾರ ಪೋರ್ಟಲ್ ಮೂಲಕ ಮುಂಗಡ ಬುಕಿಂಗ್ ಅಗತ್ಯವಿದೆ.",
         "bookingLink": "https://aranyavihaara.karnataka.gov.in/"
       },
@@ -497,8 +497,8 @@
         "duration": "3 ಗಂಟೆಗಳು",
         "drivingTime": "45 ನಿಮಿಷಗಳ ಪ್ರಯಾಣ",
         "mapsUrl": "https://www.google.com/maps/search/Ettina+Bhuja",
-        "lat": 13.14,
-        "lng": 75.37,
+        "lat": 12.9804405,
+        "lng": 75.5656362,
         "localTips": "ಅರಣ್ಯ ವಿಹಾರ ಪೋರ್ಟಲ್ ಮೂಲಕ ಮುಂಗಡ ಬುಕಿಂಗ್ ಅಗತ್ಯವಿದೆ.",
         "bookingLink": "https://aranyavihaara.karnataka.gov.in/"
       }

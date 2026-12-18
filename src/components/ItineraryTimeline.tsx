@@ -72,32 +72,56 @@ const DAY_IDS = ["1", "2", "3", "4", "5"] as const;
 const WEATHER_API =
   "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true";
 
-/** Build a Google Maps multi-stop directions URL for a day's itinerary stops. */
-function buildCompleteRouteUrl(stops: TimelineStop[]): string {
+/** Build a Google Maps multi-stop directions URL using exact coordinates for a day's itinerary. */
+function buildCompleteRouteUrl(
+  stops: TimelineStop[],
+  activeTab: number,
+  activeStopIndex?: number | null
+): string {
   if (!stops || stops.length === 0) return "https://maps.google.com";
 
+  const stayCoord = "13.1524102,75.6523835";
   const cleanTitle = (title?: string) =>
     (title || "").replace("Departure from ", "").replace("Arrival at ", "");
+  const toPoint = (stop: TimelineStop) =>
+    typeof stop.lat === "number" &&
+    Number.isFinite(stop.lat) &&
+    typeof stop.lng === "number" &&
+    Number.isFinite(stop.lng)
+      ? `${stop.lat},${stop.lng}`
+      : cleanTitle(stop.title);
 
-  if (stops.length === 1) {
-    return `https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=${encodeURIComponent(
-      cleanTitle(stops[0].title)
-    )}`;
+  // Day 5 treks are standalone full-day options from Stay
+  if (activeTab === 5) {
+    const target =
+      activeStopIndex != null && stops[activeStopIndex] ? stops[activeStopIndex] : stops[0];
+    return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+      stayCoord
+    )}&destination=${encodeURIComponent(toPoint(target))}&travelmode=driving`;
   }
 
-  const validStops = stops.map((s) => ({ ...s, searchTitle: cleanTitle(s.title) }));
-  const lastStop = validStops[validStops.length - 1];
-
-  const waypointsList = validStops.slice(0, -1);
-  if (waypointsList.length > 0 && stops[0].category === "Starting Point") {
-    waypointsList.shift();
+  // Day 1 road trip: Bangalore -> NH75 (Kunigal -> Hassan) -> stops -> Milan Farm Stay
+  if (activeTab === 1) {
+    const origin = toPoint(stops[0]);
+    const destination = toPoint(stops[stops.length - 1]);
+    const middleStops = stops.slice(1, -1).map(toPoint);
+    const nh75Via = stops.length >= 2 ? ["13.022,77.025", "13.003,76.102"] : [];
+    const waypoints = [...nh75Via, ...middleStops].join("|");
+    return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+      origin
+    )}&destination=${encodeURIComponent(destination)}${
+      waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""
+    }&travelmode=driving`;
   }
 
-  const waypoints = waypointsList.map((s) => s.searchTitle).join("|");
-
-  return `https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=${encodeURIComponent(
-    lastStop.searchTitle
-  )}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""}`;
+  // Days 2-4 circuits start from Milan Farm Stay
+  const destination = toPoint(stops[stops.length - 1]);
+  const waypoints = stops.slice(0, -1).map(toPoint).join("|");
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+    stayCoord
+  )}&destination=${encodeURIComponent(destination)}${
+    waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""
+  }&travelmode=driving`;
 }
 
 function CompactStopCard({
@@ -796,7 +820,10 @@ export default function ItineraryTimeline({
     return [...sightseeingEntries, ...foodEntries];
   }, [currentStops, restaurants, effectiveFilter, daySchedule, t]);
 
-  const completeRouteUrl = useMemo(() => buildCompleteRouteUrl(currentStops), [currentStops]);
+  const completeRouteUrl = useMemo(
+    () => buildCompleteRouteUrl(currentStops, activeTab, activeMapIndex),
+    [currentStops, activeTab, activeMapIndex]
+  );
 
   const handleSetNowStartTime = () => {
     const now = new Date();
@@ -857,6 +884,7 @@ export default function ItineraryTimeline({
     myLocation: t("myLocation"),
     locationUnavailable: t("locationUnavailable"),
     focusStay: t("focusStay"),
+    fullRoute: t("fullRoute"),
   };
 
   return (
@@ -1149,6 +1177,8 @@ export default function ItineraryTimeline({
                 stops={mapStops}
                 mode="inline"
                 isTrekDay={activeTab === 5}
+                startFromStay={activeTab !== 1}
+                fullRouteUrl={completeRouteUrl}
                 activeStopIndex={activeMapIndex}
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}
@@ -1175,7 +1205,10 @@ export default function ItineraryTimeline({
           rel="noreferrer"
           className="inline-flex items-center justify-center px-6 py-3.5 bg-airbnb-coral text-white rounded-2xl font-semibold text-sm transition-all hover:bg-rose-600 shadow-sm w-full lg:max-w-md gap-2"
         >
-          <i className="ph-fill ph-map-trifold text-lg" aria-hidden="true"></i> {t("openCompleteRoute")}
+          <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white shrink-0">
+            <GoogleMapsIcon className="h-3 w-auto" />
+          </span>
+          <span>{t("openCompleteRoute")}</span>
         </motion.a>
       </div>
 
@@ -1425,9 +1458,11 @@ export default function ItineraryTimeline({
                   href={completeRouteUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-airbnb-coral hover:bg-rose-600 text-white text-[11px] font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-airbnb-coral hover:bg-rose-600 text-white text-[11px] font-bold transition-colors"
                 >
-                  <i className="ph-fill ph-map-trifold text-xs" aria-hidden="true"></i>
+                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
+                    <GoogleMapsIcon className="h-2.5 w-auto" />
+                  </span>
                   <span>{t("fullRoute")}</span>
                 </a>
                 <button
@@ -1474,6 +1509,8 @@ export default function ItineraryTimeline({
                 stops={mapStops}
                 mode="modal"
                 isTrekDay={activeTab === 5}
+                startFromStay={activeTab !== 1}
+                fullRouteUrl={completeRouteUrl}
                 activeStopIndex={activeMapIndex}
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}
