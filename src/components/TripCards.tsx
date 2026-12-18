@@ -210,7 +210,7 @@ export default function TripCards() {
                       className={`w-full min-h-[36px] flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-3xl ${
                         isSelected
                           ? "bg-accent-solid text-white border border-accent-solid shadow-sm"
-                          : "bg-soft-beige/85 text-dark border border-border-strong group-hover:bg-accent-solid group-hover:text-white group-hover:border-accent-solid"
+                          : "bg-control text-dark border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] group-hover:bg-accent-solid group-hover:text-white group-hover:border-accent-solid"
                       }`}
                     >
                       <span className="truncate">

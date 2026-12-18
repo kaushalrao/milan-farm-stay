@@ -28,7 +28,7 @@ export default function SearchTrigger({
         type="button"
         onClick={() => openSearch()}
         aria-label="Open search"
-        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-text-main hover:text-airbnb-coral bg-soft-beige/80 border border-border-strong/70 hover:border-airbnb-coral/50 active:scale-90 transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${className}`}
+        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-text-main hover:text-airbnb-coral bg-control border border-control-border hover:bg-control-hover hover:border-airbnb-coral/50 shadow-[0_1px_2px_rgba(30,29,26,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] active:scale-90 transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${className}`}
       >
         <i className="ph-bold ph-magnifying-glass text-base sm:text-lg"></i>
       </button>
@@ -55,7 +55,7 @@ export default function SearchTrigger({
       type="button"
       onClick={() => openSearch()}
       aria-label="Open search (⌘K or Ctrl+K)"
-      className={`group flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-soft-beige/70 border border-border-strong/70 hover:border-airbnb-coral/50 hover:bg-warm-white text-xs text-text-secondary hover:text-text-main transition-all cursor-pointer shadow-xs hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${className}`}
+      className={`group flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-control border border-control-border hover:border-airbnb-coral/50 hover:bg-control-hover text-xs text-text-secondary hover:text-text-main transition-all cursor-pointer shadow-[0_1px_2px_rgba(30,29,26,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${className}`}
     >
       <i className="ph ph-magnifying-glass text-sm text-text-muted group-hover:text-airbnb-coral transition-colors"></i>
       <span className="hidden xl:inline font-medium">{tSearch("triggerPlaceholder")}</span>

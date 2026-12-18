@@ -57,7 +57,7 @@ export default function StaySection() {
           <Link
             href="/stay"
             prefetch="navigation"
-            className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-text-secondary hover:text-airbnb-coral transition-colors px-4 py-2 rounded-full border border-border-strong/70 hover:border-airbnb-coral/50 bg-warm-white/80 hover:bg-warm-white shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+            className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-dark hover:text-airbnb-coral transition-colors px-4 py-2 rounded-full border border-control-border hover:border-airbnb-coral/50 bg-control hover:bg-control-hover shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
           >
             <span>{t("viewComparisonAndRules")}</span>
             <i className="ph-bold ph-arrow-right text-xs"></i>

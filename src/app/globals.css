@@ -12,8 +12,13 @@ html {
   /* Core Neutral Surfaces (Warm Limestone Paper) */
   --app-bg-canvas: #F5F2E9;
   --app-bg-surface: #FCFBF8;
-  --app-bg-subtle: #EDE8DA;
+  --app-bg-subtle: #F2EEE4;
   --app-bg-muted: #E3DCCB;
+
+  /* Elevated Interactive Control Surface (Secondary Buttons — crisp & clearly tappable) */
+  --app-control-bg: #FFFFFF;
+  --app-control-hover: #F5F2E9;
+  --app-control-border: #C8C1B2;
 
   /* Text Hierarchy */
   --app-text-primary: #1E1D1A;
@@ -103,8 +108,13 @@ html {
   /* Core Neutral Surfaces (Warm Forest Obsidian) */
   --app-bg-canvas: #111210;
   --app-bg-surface: #191B18;
-  --app-bg-subtle: #222521;
+  --app-bg-subtle: #20231F;
   --app-bg-muted: #2B2F2A;
+
+  /* Elevated Interactive Control Surface (Secondary Buttons — crisp & clearly tappable) */
+  --app-control-bg: #2A2E29;
+  --app-control-hover: #353A33;
+  --app-control-border: #4A5048;
 
   /* Text Hierarchy */
   --app-text-primary: #F4F2EC;
@@ -194,6 +204,9 @@ html {
   --color-surface: var(--app-bg-surface);
   --color-subtle: var(--app-bg-subtle);
   --color-muted: var(--app-bg-muted);
+  --color-control: var(--app-control-bg);
+  --color-control-hover: var(--app-control-hover);
+  --color-control-border: var(--app-control-border);
 
   /* Text Hierarchy */
   --color-text-primary: var(--app-text-primary);

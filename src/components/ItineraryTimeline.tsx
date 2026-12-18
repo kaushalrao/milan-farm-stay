@@ -350,8 +350,8 @@ function CompactStopCard({
                 aria-expanded={isExpanded}
                 className={`text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap ${
                   isExpanded
-                    ? "bg-inverted text-inverted-fg border-inverted"
-                    : "bg-soft-beige/75 text-dark border-border-strong hover:bg-muted"
+                    ? "bg-inverted text-inverted-fg border-inverted shadow-xs"
+                    : "bg-control text-dark border-control-border hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
                 }`}
               >
                 <i
@@ -374,7 +374,7 @@ function CompactStopCard({
                   className={`inline-flex items-center justify-center px-3 min-h-[36px] border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                     isActive
                       ? "border-airbnb-coral bg-accent-soft text-airbnb-coral shadow-xs"
-                      : "border-border-strong bg-soft-beige/75 text-dark hover:bg-muted"
+                      : "border-control-border bg-control text-dark hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
                   }`}
                 >
                   <i className="ph-bold ph-crosshair text-[13px]" aria-hidden="true"></i>
@@ -388,7 +388,7 @@ function CompactStopCard({
                   href={stop.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center px-3 min-h-[36px] border border-border-strong bg-warm-white rounded-full text-[12px] font-semibold text-dark shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-soft-beige gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="inline-flex items-center justify-center px-3 min-h-[36px] border border-control-border bg-control rounded-full text-[12px] font-semibold text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-colors hover:bg-control-hover hover:border-dark/40 gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                   <span>{t("maps")}</span>
@@ -605,7 +605,7 @@ function DaySummaryCard({
                       className={`px-3.5 min-h-[32px] rounded-full text-[11.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                         isCurrent
                           ? "bg-inverted text-inverted-fg shadow-2xs"
-                          : "bg-soft-beige/80 text-text-secondary hover:text-dark border border-border"
+                          : "bg-control text-text-secondary hover:text-dark hover:bg-control-hover border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.05)]"
                       }`}
                     >
                       {label}
@@ -635,7 +635,7 @@ function DaySummaryCard({
                       ? { duration: 0 }
                       : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
                   }
-                  className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] rounded-full bg-soft-beige hover:bg-muted border border-border-strong text-[11.5px] font-semibold text-dark shadow-2xs transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] rounded-full bg-control hover:bg-control-hover hover:border-dark/40 border border-control-border text-[11.5px] font-semibold text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-colors"
                 >
                   <FilterSlidersIcon />
                   <span className="hidden sm:inline">{t("filtersButton")}</span>
@@ -651,7 +651,7 @@ function DaySummaryCard({
               target="_blank"
               rel="noreferrer"
               title={t("openCompleteRoute")}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] rounded-full bg-soft-beige hover:bg-muted border border-border-strong text-dark lg:bg-accent-solid lg:hover:bg-accent-solid-hover lg:text-white lg:border-transparent text-[11.5px] font-semibold shadow-2xs lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] rounded-full bg-control hover:bg-control-hover hover:border-dark/40 border border-control-border text-dark lg:bg-accent-solid lg:hover:bg-accent-solid-hover lg:text-white lg:border-transparent text-[11.5px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             >
               <span className="inline-flex items-center justify-center lg:w-4 lg:h-4 lg:rounded-full lg:bg-white shrink-0">
                 <GoogleMapsIcon className="h-3.5 lg:h-2.5 w-auto" />
@@ -739,7 +739,7 @@ function RestaurantCard({
               className={`inline-flex items-center justify-center px-3 min-h-[32px] rounded-full text-[11.5px] font-semibold gap-1.5 border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-success focus-visible:outline-offset-2 ${
                 isActive
                   ? "border-success bg-success-soft text-success"
-                  : "border-border-strong bg-soft-beige/75 text-dark hover:bg-muted"
+                  : "border-control-border bg-control text-dark hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
               }`}
             >
               <i className="ph-bold ph-crosshair text-[12px]" aria-hidden="true"></i>
@@ -750,7 +750,7 @@ function RestaurantCard({
             href={stop.mapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center px-3 min-h-[32px] bg-warm-white text-dark hover:bg-soft-beige rounded-full text-[11.5px] font-semibold gap-1.5 shadow-2xs transition-colors border border-border-strong focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+            className="inline-flex items-center justify-center px-3 min-h-[32px] bg-control text-dark hover:bg-control-hover hover:border-dark/40 rounded-full text-[11.5px] font-semibold gap-1.5 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-colors border border-control-border focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
           >
             <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
             <span>{t("maps")}</span>
@@ -1186,7 +1186,7 @@ export default function ItineraryTimeline({
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
                     }
-                    className="inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-soft-beige border border-border-strong text-[11.5px] font-semibold text-dark shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-control border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.07)] text-[11.5px] font-semibold text-dark shrink-0"
                   >
                     <FilterSlidersIcon />
                     <span>{t("filtersButton")}</span>

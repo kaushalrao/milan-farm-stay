@@ -162,7 +162,7 @@ export default function PageShareButton({
         className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full transition-all shrink-0 cursor-pointer ${
           isOpen
             ? "bg-muted border border-airbnb-coral/50 text-airbnb-coral"
-            : "bg-transparent text-text-main border border-border-strong/70 hover:border-border-strong hover:text-airbnb-coral hover:bg-soft-beige/60"
+            : "bg-control text-text-main border border-control-border hover:bg-control-hover hover:border-dark/40 hover:text-airbnb-coral shadow-[0_1px_2px_rgba(30,29,26,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
         } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${className}`}
       >
         <AnimatePresence mode="wait">

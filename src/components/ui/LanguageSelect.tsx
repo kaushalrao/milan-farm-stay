@@ -25,7 +25,7 @@ export default function LanguageSelect({
     <select
       value={locale}
       onChange={(e) => setLocaleCookie(e.target.value)}
-      className={`bg-warm-white/80 text-text-main font-medium border border-border-strong/70 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 ${focusClass} ${sizeClass} cursor-pointer transition-colors shrink-0 ${className}`}
+      className={`bg-control text-text-main font-medium border border-control-border hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 ${focusClass} ${sizeClass} cursor-pointer transition-colors shrink-0 ${className}`}
       aria-label="Select Language"
     >
       {LOCALE_OPTIONS.map((option) => (

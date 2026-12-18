@@ -51,7 +51,7 @@ export default function StayFilterBar({
             className={`${paddingClass} rounded-full font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
               isActive
                 ? "bg-inverted text-inverted-fg shadow-xs"
-                : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
+                : "bg-control text-dark hover:bg-control-hover border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
             }`}
           >
             <span className="hidden sm:inline">{option.desktopLabel}</span>

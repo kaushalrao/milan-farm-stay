@@ -933,7 +933,7 @@ export default function MapView({
                           <button
                             type="button"
                             onClick={() => onOpenDetails(idx)}
-                            className="flex-1 flex items-center justify-center bg-soft-beige border border-border-strong text-dark min-h-[32px] rounded-full text-[11px] font-semibold transition-colors hover:bg-muted cursor-pointer"
+                            className="flex-1 flex items-center justify-center bg-control border border-control-border text-dark min-h-[32px] rounded-full text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] transition-colors hover:bg-control-hover hover:border-dark/40 cursor-pointer"
                           >
                             {uiLabels.details}
                           </button>
@@ -943,7 +943,7 @@ export default function MapView({
                             href={stop.mapsUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="map-cta-secondary flex-1 flex items-center justify-center gap-1.5 bg-warm-white border border-border-strong text-dark! min-h-[32px] rounded-full text-[11px] font-semibold shadow-2xs transition-colors hover:bg-soft-beige"
+                            className="map-cta-secondary flex-1 flex items-center justify-center gap-1.5 bg-control border border-control-border text-dark! min-h-[32px] rounded-full text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] transition-colors hover:bg-control-hover hover:border-dark/40"
                           >
                             <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                             <span>{uiLabels.openInMaps}</span>
@@ -1040,7 +1040,7 @@ export default function MapView({
                         <button
                           type="button"
                           onClick={() => onOpenDetails(idx)}
-                          className="min-h-[30px] px-3 rounded-full bg-warm-white text-[11px] font-semibold text-dark border border-border-strong cursor-pointer hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                          className="min-h-[30px] px-3 rounded-full bg-control text-[11px] font-semibold text-dark border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.08)] cursor-pointer hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                         >
                           {uiLabels.details}
                         </button>
@@ -1050,7 +1050,7 @@ export default function MapView({
                           href={stop.mapsUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="map-cta-secondary inline-flex items-center justify-center gap-1.5 min-h-[30px] px-3 rounded-full bg-warm-white border border-border-strong text-dark! text-[11px] font-semibold shadow-2xs hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                          className="map-cta-secondary inline-flex items-center justify-center gap-1.5 min-h-[30px] px-3 rounded-full bg-control border border-control-border text-dark! text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                         >
                           <GoogleMapsIcon className="h-3 w-auto shrink-0" />
                           <span>{uiLabels.openInMaps}</span>
