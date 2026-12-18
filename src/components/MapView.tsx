@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import {
   MapContainer,
   TileLayer,
@@ -977,12 +978,12 @@ export default function MapView({
                 >
                   <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden bg-soft-beige">
                     {stop.img && (
-                      <img
+                      <Image
                         src={stop.img}
                         alt={stop.title || ""}
-                        loading="eager"
-                        decoding="async"
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="56px"
+                        className="object-cover"
                       />
                     )}
                     <span

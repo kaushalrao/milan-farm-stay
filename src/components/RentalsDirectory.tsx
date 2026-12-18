@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
 import ThemeToggle from "./ThemeToggle";
 import PageShareButton from "./PageShareButton";
@@ -82,7 +82,7 @@ export default function RentalsDirectory() {
 
       {/* Hero Header */}
       <section className="pt-10 md:pt-14 pb-8 md:pb-12 px-4 md:px-6">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
@@ -100,7 +100,7 @@ export default function RentalsDirectory() {
           <p className="text-base md:text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
             {t("pageSubtitle")}
           </p>
-        </motion.div>
+        </m.div>
       </section>
 
       {/* Sticky Filter Bar on scroll */}
@@ -110,7 +110,7 @@ export default function RentalsDirectory() {
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
-                <motion.button
+                <m.button
                   key={tab.id}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setActiveTab(tab.id)}
@@ -121,7 +121,7 @@ export default function RentalsDirectory() {
                   }`}
                 >
                   {isActive && (
-                    <motion.div
+                    <m.div
                       layoutId="activeRentalTabPill"
                       className="absolute inset-0 bg-neutral-900 dark:bg-white rounded-full shadow-sm"
                       transition={{ type: "spring", stiffness: 450, damping: 32 }}
@@ -129,7 +129,7 @@ export default function RentalsDirectory() {
                   )}
                   <i className={`ph-fill ${tab.icon} relative z-10 text-xs`}></i>
                   <span className="relative z-10">{tab.label}</span>
-                </motion.button>
+                </m.button>
               );
             })}
           </div>
@@ -140,7 +140,7 @@ export default function RentalsDirectory() {
       <main className="max-w-6xl mx-auto px-4 md:px-6">
 
         {/* Disclaimer Note */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
@@ -150,11 +150,11 @@ export default function RentalsDirectory() {
           <p className="leading-relaxed">
             {t("vendorDisclaimer")}
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Vendors Grid with AnimatePresence & Layout Reordering */}
         {activeTab !== "tips" && (
-          <motion.div
+          <m.div
             layout
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-14"
           >
@@ -163,7 +163,7 @@ export default function RentalsDirectory() {
                 const isTaxi = vendor.category === "taxi";
 
                 return (
-                  <motion.div
+                  <m.div
                     layout
                     key={vendor.id}
                     id={vendor.id}
@@ -222,7 +222,7 @@ export default function RentalsDirectory() {
                         </div>
 
                         {/* Top-Right Decorative Icon with Hover Spring */}
-                        <motion.div
+                        <m.div
                           whileHover={{ scale: 1.12, rotate: 6 }}
                           transition={{ type: "spring", stiffness: 400, damping: 17 }}
                           className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 transition-transform ${
@@ -241,7 +241,7 @@ export default function RentalsDirectory() {
                                 : "ph-moped"
                             }`}
                           ></i>
-                        </motion.div>
+                        </m.div>
                       </div>
 
                       {/* Title */}
@@ -282,14 +282,14 @@ export default function RentalsDirectory() {
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {vendor.vehicles.map((v, idx) => (
-                              <motion.span
+                              <m.span
                                 key={idx}
                                 whileHover={{ scale: 1.05 }}
                                 transition={{ duration: 0.15 }}
                                 className="text-[11px] bg-cream/70 dark:bg-white/5 border border-border/60 hover:border-emerald-500/40 text-dark dark:text-gray-300 px-2 py-0.5 rounded-md font-medium transition-colors cursor-default select-none"
                               >
                                 {v}
-                              </motion.span>
+                              </m.span>
                             ))}
                           </div>
                         </div>
@@ -316,7 +316,7 @@ export default function RentalsDirectory() {
                     <div className="relative z-10 pt-3.5 border-t border-border/60 flex items-center gap-2 mt-auto">
                       {isTaxi && vendor.phone ? (
                         <div className="w-full flex items-center gap-2">
-                          <motion.a
+                          <m.a
                             whileTap={{ scale: 0.98 }}
                             whileHover={{ scale: 1.01 }}
                             href={`tel:${vendor.phone}`}
@@ -324,10 +324,10 @@ export default function RentalsDirectory() {
                           >
                             <i className="ph-fill ph-phone-call text-sm group-hover/btn:animate-pulse"></i>
                             <span>{t("callDriver")}: {vendor.phone}</span>
-                          </motion.a>
+                          </m.a>
 
                           {/* Quick Copy Number Button */}
-                          <motion.button
+                          <m.button
                             whileTap={{ scale: 0.9 }}
                             whileHover={{ scale: 1.08 }}
                             onClick={(e) => handleCopyPhone(e, vendor.id, vendor.phone!)}
@@ -337,7 +337,7 @@ export default function RentalsDirectory() {
                           >
                             <AnimatePresence mode="wait" initial={false}>
                               {copiedVendorId === vendor.id ? (
-                                <motion.span
+                                <m.span
                                   key="check"
                                   initial={{ scale: 0 }}
                                   animate={{ scale: 1 }}
@@ -345,24 +345,24 @@ export default function RentalsDirectory() {
                                   className="text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center"
                                 >
                                   <i className="ph-bold ph-check text-base"></i>
-                                </motion.span>
+                                </m.span>
                               ) : (
-                                <motion.span
+                                <m.span
                                   key="copy"
                                   initial={{ scale: 0 }}
                                   animate={{ scale: 1 }}
                                   exit={{ scale: 0 }}
                                 >
                                   <i className="ph-bold ph-copy text-sm"></i>
-                                </motion.span>
+                                </m.span>
                               )}
                             </AnimatePresence>
-                          </motion.button>
+                          </m.button>
                         </div>
                       ) : (
                         <div className="w-full flex items-center gap-2">
                           {vendor.phone && (
-                            <motion.a
+                            <m.a
                               whileTap={{ scale: 0.9 }}
                               whileHover={{ scale: 1.08 }}
                               href={`tel:${vendor.phone}`}
@@ -371,10 +371,10 @@ export default function RentalsDirectory() {
                               aria-label={`Call ${vendor.name}`}
                             >
                               <i className="ph-fill ph-phone text-sm group-hover/phone:animate-bounce"></i>
-                            </motion.a>
+                            </m.a>
                           )}
                           {vendor.websiteUrl && (
-                            <motion.a
+                            <m.a
                               whileTap={{ scale: 0.98 }}
                               whileHover={{ scale: 1.01 }}
                               href={vendor.websiteUrl}
@@ -384,16 +384,16 @@ export default function RentalsDirectory() {
                             >
                               <span>{t("visitWebsite")}</span>
                               <i className="ph-bold ph-arrow-up-right text-sm transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"></i>
-                            </motion.a>
+                            </m.a>
                           )}
                         </div>
                       )}
                     </div>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </AnimatePresence>
-          </motion.div>
+          </m.div>
         )}
 
         {/* Travel Tips & Riding Guidelines Section */}
@@ -408,7 +408,7 @@ export default function RentalsDirectory() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <motion.div
+            <m.div
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
@@ -419,9 +419,9 @@ export default function RentalsDirectory() {
                 <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip1Title")}</h4>
                 <p className="text-xs md:text-sm text-text-muted leading-relaxed">{t("tip1Desc")}</p>
               </div>
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
@@ -432,9 +432,9 @@ export default function RentalsDirectory() {
                 <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip2Title")}</h4>
                 <p className="text-xs md:text-sm text-text-muted leading-relaxed">{t("tip2Desc")}</p>
               </div>
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
@@ -445,9 +445,9 @@ export default function RentalsDirectory() {
                 <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip3Title")}</h4>
                 <p className="text-xs md:text-sm text-text-muted leading-relaxed">{t("tip3Desc")}</p>
               </div>
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
@@ -458,7 +458,7 @@ export default function RentalsDirectory() {
                 <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip4Title")}</h4>
                 <p className="text-xs md:text-sm text-text-muted leading-relaxed">{t("tip4Desc")}</p>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         </section>
 
@@ -471,7 +471,7 @@ export default function RentalsDirectory() {
           <p className="text-xs md:text-sm text-text-muted mb-6 leading-relaxed">
             {t("vendorCtaDesc")}
           </p>
-          <motion.a
+          <m.a
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             href="https://wa.me/919448244666?text=Hi%20Milan%20Farm%20Stay%2C%20I%20am%20a%20vehicle%20rental%20provider%20and%20would%20like%20to%20be%20listed."
@@ -481,7 +481,7 @@ export default function RentalsDirectory() {
           >
             <i className="ph-fill ph-whatsapp-logo text-base transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12"></i>
             <span>{t("contactUs")}</span>
-          </motion.a>
+          </m.a>
         </section>
       </main>
     </div>

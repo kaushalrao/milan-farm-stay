@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import GoogleMapsIcon from "./GoogleMapsIcon";
@@ -197,13 +198,16 @@ function CompactStopCard({
             )}
           </div>
 
-          <img
-            src={stop.img}
-            alt={stop.title || ""}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover transition-transform duration-300 md:group-hover:scale-[1.03]"
-          />
+          {stop.img && (
+            <Image
+              src={stop.img}
+              alt={stop.title || ""}
+              fill
+              sizes="(max-width: 768px) 92vw, 560px"
+              loading="lazy"
+              className="object-cover transition-transform duration-300 md:group-hover:scale-[1.03]"
+            />
+          )}
         </div>
 
         <div className="p-3.5">
@@ -315,7 +319,7 @@ function CompactStopCard({
               )}
 
               {stop.mapsUrl && (
-                <motion.a
+                <m.a
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
                   href={stop.mapsUrl}
                   target="_blank"
@@ -324,11 +328,11 @@ function CompactStopCard({
                 >
                   <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                   <span>{t("maps")}</span>
-                </motion.a>
+                </m.a>
               )}
 
               {stop.bookingLink && (
-                <motion.a
+                <m.a
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
                   href={stop.bookingLink}
                   target="_blank"
@@ -336,7 +340,7 @@ function CompactStopCard({
                   className="inline-flex items-center justify-center px-3 min-h-[34px] bg-airbnb-coral text-white rounded-full text-[11.5px] font-semibold transition-colors hover:bg-rose-600 gap-1 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <i className="ph-bold ph-ticket text-[13px]" aria-hidden="true"></i> {t("bookEntry")}
-                </motion.a>
+                </m.a>
               )}
             </div>
           </div>
@@ -344,7 +348,7 @@ function CompactStopCard({
           {/* Expandable Section */}
           <AnimatePresence initial={false}>
             {isExpanded && hasDetails && (
-              <motion.div
+              <m.div
                 initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
@@ -407,7 +411,7 @@ function CompactStopCard({
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -514,7 +518,7 @@ function DaySummaryCard({
               <span>{t("fullRoute")}</span>
             </a>
 
-            <motion.button
+            <m.button
               type="button"
               whileTap={{ scale: 0.9 }}
               onClick={handleShare}
@@ -526,7 +530,7 @@ function DaySummaryCard({
                 className={`ph-bold ${copied ? "ph-check text-green-600" : "ph-share-network"} text-[15px]`}
                 aria-hidden="true"
               ></i>
-            </motion.button>
+            </m.button>
           </div>
         </div>
 
@@ -598,13 +602,16 @@ function RestaurantCard({
       }`}
     >
       <div className="w-[96px] h-[96px] sm:w-[104px] sm:h-[104px] shrink-0 p-2">
-        <img
-          src={stop.img}
-          alt={stop.title}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover rounded-xl"
-        />
+        <div className="relative w-full h-full overflow-hidden rounded-xl">
+          <Image
+            src={stop.img}
+            alt={stop.title}
+            fill
+            sizes="104px"
+            loading="lazy"
+            className="object-cover"
+          />
+        </div>
       </div>
       <div className="p-3 flex-1 flex flex-col justify-between min-w-0">
         <div>
@@ -903,7 +910,7 @@ export default function ItineraryTimeline({
 
       {/* Timeline Container with Day Switching Animation */}
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={activeTab}
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -1193,12 +1200,12 @@ export default function ItineraryTimeline({
               />
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       {/* Complete Road Trip Route Button */}
       <div className="text-center mt-6">
-        <motion.a
+        <m.a
           whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
           href={completeRouteUrl}
           target="_blank"
@@ -1209,7 +1216,7 @@ export default function ItineraryTimeline({
             <GoogleMapsIcon className="h-3 w-auto" />
           </span>
           <span>{t("openCompleteRoute")}</span>
-        </motion.a>
+        </m.a>
       </div>
 
       {/* Custom Brand-Matched Start Time Selector Modal (<dialog>) */}

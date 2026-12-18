@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Share2,
   Check,
@@ -211,7 +211,7 @@ export default function PageShareButton({
       >
         <AnimatePresence mode="wait">
           {copied ? (
-            <motion.div
+            <m.div
               key="check"
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -220,9 +220,9 @@ export default function PageShareButton({
               className="text-emerald-600 dark:text-emerald-400"
             >
               <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
-            </motion.div>
+            </m.div>
           ) : (
-            <motion.div
+            <m.div
               key="share"
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -230,7 +230,7 @@ export default function PageShareButton({
               transition={{ duration: 0.15 }}
             >
               <Share2 className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </button>
@@ -248,7 +248,7 @@ export default function PageShareButton({
                 aria-label={t("shareWithGuest")}
               >
                 {/* Backdrop Overlay */}
-                <motion.div
+                <m.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -259,7 +259,7 @@ export default function PageShareButton({
                 />
 
                 {/* Modal Card: Centered on desktop, bottom sheet on mobile */}
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: 24, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -357,7 +357,7 @@ export default function PageShareButton({
                       </button>
                     )}
                   </div>
-                </motion.div>
+                </m.div>
               </div>
             )}
           </AnimatePresence>,

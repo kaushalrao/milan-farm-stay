@@ -2,43 +2,54 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
-export default function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [showPrompt, setShowPrompt] = useState(false);
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+export default function InstallPrompt({
+  initialPrompt = null,
+}: {
+  initialPrompt?: BeforeInstallPromptEvent | null;
+}) {
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(initialPrompt);
+  const [showPrompt, setShowPrompt] = useState(Boolean(initialPrompt));
   const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
-    // Check if the app is already installed
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || ('standalone' in window.navigator && (window.navigator as any).standalone);
-    if (isStandalone) {
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      ("standalone" in window.navigator &&
+        Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone));
+    if (isStandalone) return;
+
+    const isIOSDevice = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    if (isIOSDevice) {
+      setTimeout(() => {
+        setIsIOS(true);
+        setShowPrompt(true);
+      }, 0);
       return;
     }
 
-    // Detect iOS
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    
-    if (isIOSDevice) {
-      setTimeout(() => setIsIOS(true), 0);
-      // Show prompt after a slight delay
-      const timer = setTimeout(() => setShowPrompt(true), 2000);
-      return () => clearTimeout(timer);
+    if (initialPrompt) {
+      setTimeout(() => {
+        setDeferredPrompt(initialPrompt);
+        setShowPrompt(true);
+      }, 0);
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
       setShowPrompt(true);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    };
-  }, []);
+    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+  }, [initialPrompt]);
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
@@ -65,7 +76,7 @@ export default function InstallPrompt() {
   return (
     <AnimatePresence>
       {showPrompt && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 50, x: "-50%" }}
           animate={{ opacity: 1, y: 0, x: "-50%" }}
           exit={{ opacity: 0, y: 50, x: "-50%" }}
@@ -113,7 +124,7 @@ export default function InstallPrompt() {
               )}
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

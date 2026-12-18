@@ -1,9 +1,9 @@
 "use client";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export default function FoodDelivery() {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -43,23 +43,23 @@ export default function FoodDelivery() {
       </div>
 
       <div className="flex gap-2 relative z-10">
-        <motion.a
+        <m.a
           whileTap={{ scale: 0.97 }}
           href="tel:+910000000000"
           className="flex-1 flex items-center justify-center gap-2 py-3 bg-cream text-dark border border-border/50 rounded-xl text-sm md:text-base font-semibold transition-all hover:bg-soft-beige shadow-sm hover:-translate-y-1"
         >
           <i className="ph-fill ph-phone text-lg md:text-xl"></i> Call
-        </motion.a>
-        <motion.a
+        </m.a>
+        <m.a
           whileTap={{ scale: 0.97 }}
           href="https://wa.me/910000000000"
           target="_blank" rel="noreferrer"
           className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#25D366] text-white rounded-xl text-sm md:text-base font-semibold transition-all hover:shadow-lg hover:shadow-green-500/20 hover:-translate-y-1"
         >
           <i className="ph-fill ph-whatsapp-logo text-lg md:text-xl"></i> WhatsApp
-        </motion.a>
+        </m.a>
       </div>
 
-    </motion.div>
+    </m.div>
   );
 }

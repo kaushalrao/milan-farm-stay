@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { StayProperty } from "@/data/staysData";
 import { useTranslations } from "next-intl";
 
@@ -21,11 +20,7 @@ export default function StayCard({ property, preload, priority, minimal = false 
   )}`;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "250px" }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+    <div
       className="group relative overflow-hidden rounded-3xl bg-warm-white dark:bg-[#161C18] border border-border/80 dark:border-white/10 text-text-main dark:text-white flex flex-col justify-between shadow-sm hover:shadow-xl dark:shadow-md dark:hover:shadow-2xl transition-all duration-500 h-full"
     >
       {/* TOP: Image with Floating Badges & Theme-Aware Color Bleed */}
@@ -181,6 +176,6 @@ export default function StayCard({ property, preload, priority, minimal = false 
           </a>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

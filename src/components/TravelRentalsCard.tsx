@@ -1,18 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 export default function TravelRentalsCard() {
   const t = useTranslations("Page");
 
   return (
-    <motion.div
+    <div
       id="travel-rentals-card"
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
       className="w-full max-w-4xl mx-auto scroll-mt-28"
     >
       <Link
@@ -57,6 +53,6 @@ export default function TravelRentalsCard() {
           </div>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }

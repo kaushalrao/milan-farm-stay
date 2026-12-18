@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { m, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 // SVG Coffee Bean component with roasted split fissure
 function CoffeeBean({ className = "w-6 h-6", color = "#4A2E18" }: { className?: string; color?: string }) {
@@ -75,7 +75,7 @@ export default function Coffee3DHero() {
       <div className="absolute inset-0 max-w-[280px] max-h-[220px] m-auto rounded-full bg-gradient-to-tr from-amber-200/25 via-orange-100/35 to-amber-50/15 blur-2xl dark:opacity-0 pointer-events-none transition-opacity duration-300" />
 
       {/* Floating Coffee Bean 1 (Top Left) */}
-      <motion.div
+      <m.div
         className="absolute top-2 left-8 sm:left-14 z-20 pointer-events-none"
         animate={{
           y: [-6, 6, -6],
@@ -89,10 +89,10 @@ export default function Coffee3DHero() {
         }}
       >
         <CoffeeBean className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-lg" color="#3E2211" />
-      </motion.div>
+      </m.div>
 
       {/* Floating Coffee Bean 2 (Top Right) */}
-      <motion.div
+      <m.div
         className="absolute top-4 right-8 sm:right-14 z-20 pointer-events-none"
         animate={{
           y: [6, -8, 6],
@@ -107,10 +107,10 @@ export default function Coffee3DHero() {
         }}
       >
         <CoffeeBean className="w-6 h-6 sm:w-7 sm:h-7 drop-shadow-md" color="#523118" />
-      </motion.div>
+      </m.div>
 
       {/* Floating Coffee Bean 3 (Mid-Left, background) */}
-      <motion.div
+      <m.div
         className="absolute bottom-16 left-6 sm:left-10 z-0 pointer-events-none opacity-60 blur-[1px]"
         animate={{
           y: [-4, 6, -4],
@@ -124,10 +124,10 @@ export default function Coffee3DHero() {
         }}
       >
         <CoffeeBean className="w-5 h-5" color="#331A0C" />
-      </motion.div>
+      </m.div>
 
       {/* Floating Coffee Bean 4 (Bottom Right) */}
-      <motion.div
+      <m.div
         className="absolute bottom-8 right-8 sm:right-12 z-20 pointer-events-none"
         animate={{
           y: [5, -6, 5],
@@ -141,10 +141,10 @@ export default function Coffee3DHero() {
         }}
       >
         <CoffeeBean className="w-6 h-6 sm:w-7 sm:h-7 drop-shadow-lg" color="#482713" />
-      </motion.div>
+      </m.div>
 
       {/* Floating Coffee Bean 5 (Top Center tiny) */}
-      <motion.div
+      <m.div
         className="absolute top-0 right-24 sm:right-28 z-10 pointer-events-none opacity-75"
         animate={{
           y: [-3, 4, -3],
@@ -158,10 +158,10 @@ export default function Coffee3DHero() {
         }}
       >
         <CoffeeBean className="w-4 h-4 drop-shadow-sm" color="#412410" />
-      </motion.div>
+      </m.div>
 
       {/* 3D Floating Coffee Pack */}
-      <motion.div
+      <m.div
         className="relative z-10 w-[130px] sm:w-[155px] cursor-grab active:cursor-grabbing flex flex-col items-center"
         style={{
           rotateX,
@@ -191,7 +191,7 @@ export default function Coffee3DHero() {
             className="w-[125px] sm:w-[150px] h-auto object-contain pointer-events-none select-none"
           />
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

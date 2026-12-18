@@ -1,18 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 export default function CoffeeShowcaseCard() {
   const t = useTranslations("Page");
 
   return (
-    <motion.div
+    <div
       id="coffee-showcase-card"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
       className="bg-warm-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex flex-col justify-between border border-amber-200/60 dark:border-amber-500/20 relative overflow-hidden group hover:shadow-md transition-shadow h-full scroll-mt-28"
     >
       {/* Subtle Background Watermark */}
@@ -67,6 +63,6 @@ export default function CoffeeShowcaseCard() {
           <i className="ph-bold ph-arrow-right text-xs md:text-sm"></i>
         </Link>
       </div>
-    </motion.div>
+    </div>
   );
 }

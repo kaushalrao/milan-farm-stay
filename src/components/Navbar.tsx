@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
@@ -102,7 +102,7 @@ export default function Navbar() {
   };
 
   return (
-    <motion.nav
+    <m.nav
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
         isScrolled 
           ? "py-3 bg-warm-white/95 backdrop-blur-md shadow-sm border-b border-border/50" 
@@ -115,7 +115,7 @@ export default function Navbar() {
           <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink group">
             <div className="relative shrink-0 flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8">
               {isScrolled && (
-                <motion.div
+                <m.div
                   layoutId="hero-brand-logo-emblem"
                   transition={{
                     type: "spring",
@@ -132,7 +132,6 @@ export default function Navbar() {
                     width={36}
                     height={36}
                     className="w-full h-full object-contain dark:hidden shrink-0 transition-transform duration-300 group-hover:scale-105"
-                    preload
                   />
                   {/* Dark mode: White logo emblem */}
                   <Image
@@ -141,12 +140,11 @@ export default function Navbar() {
                     width={36}
                     height={36}
                     className="w-full h-full object-contain hidden dark:block shrink-0 transition-transform duration-300 group-hover:scale-105"
-                    preload
                   />
-                </motion.div>
+                </m.div>
               )}
             </div>
-            <motion.span
+            <m.span
               initial={false}
               animate={{
                 x: isScrolled ? 0 : (isDesktop ? -42 : -36),
@@ -160,7 +158,7 @@ export default function Navbar() {
               className="font-serif font-bold text-dark text-base sm:text-xl tracking-tight whitespace-nowrap select-none"
             >
               {t("title")}
-            </motion.span>
+            </m.span>
           </Link>
         </div>
         <div className="flex items-center gap-1 sm:gap-2 md:gap-6 shrink-0">
@@ -168,7 +166,7 @@ export default function Navbar() {
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
-                <motion.div key={item.id} whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
+                <m.div key={item.id} whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }}>
                   {item.isAnchor ? (
                     <a
                       href={item.href}
@@ -186,7 +184,7 @@ export default function Navbar() {
                       {item.label}
                     </Link>
                   )}
-                </motion.div>
+                </m.div>
               );
             })}
           </div>
@@ -211,6 +209,6 @@ export default function Navbar() {
           </select>
         </div>
       </div>
-    </motion.nav>
+    </m.nav>
   );
 }

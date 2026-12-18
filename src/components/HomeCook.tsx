@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import CookModal from "./CookModal";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -73,7 +73,7 @@ export default function HomeCook() {
       <div className="md:hidden">
         <AnimatePresence initial={false}>
           {isExpanded && (
-            <motion.div
+            <m.div
               initial={{ height: 0, opacity: 0, marginTop: 0 }}
               animate={{ height: "auto", opacity: 1, marginTop: 12 }}
               exit={{ height: 0, opacity: 0, marginTop: 0 }}
@@ -95,7 +95,7 @@ export default function HomeCook() {
                   </li>
                 </ul>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

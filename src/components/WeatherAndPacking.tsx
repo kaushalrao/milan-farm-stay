@@ -31,7 +31,7 @@ export default function WeatherAndPacking() {
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-6">
               {[
                 { icon: "ph-sneaker", label: "Shoes" },
-                { icon: "ph-jacket", label: "Jacket" },
+                { icon: "ph-hoodie", label: "Jacket" },
                 { icon: "ph-umbrella", label: "Umbrella" },
                 { icon: "ph-battery-charging", label: "Power Bank" },
                 { icon: "ph-camera", label: "Camera" },

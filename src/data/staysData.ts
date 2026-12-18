@@ -54,7 +54,7 @@ export const STAYS_DATA: StayProperty[] = [
     ],
     amenities: [
       { icon: "ph-tree", label: "Coffee Plantation" },
-      { icon: "ph-mountain", label: "Mountain & Valley Views" },
+      { icon: "ph-mountains", label: "Mountain & Valley Views" },
       { icon: "ph-bird", label: "Bird Watching" },
       { icon: "ph-wifi-high", label: "High-Speed Wi-Fi" },
       { icon: "ph-shower", label: "2 En-suite Bathrooms" },

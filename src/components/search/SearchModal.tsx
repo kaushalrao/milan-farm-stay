@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useRouter, usePathname } from "next/navigation";
 import { useSearch } from "@/context/SearchContext";
 import { useSearchIndex } from "@/hooks/useSearchIndex";
@@ -175,7 +175,7 @@ function SearchModalContent() {
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center md:pt-[10vh] md:px-4">
       {/* Backdrop Blur */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -186,7 +186,7 @@ function SearchModalContent() {
       />
 
           {/* Modal Container: Full-screen on mobile, Floating card on desktop */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
@@ -342,7 +342,7 @@ function SearchModalContent() {
                 <span>{tSearch("shortcutHint")}</span>
               </span>
             </div>
-          </motion.div>
+          </m.div>
         </div>
   );
 }

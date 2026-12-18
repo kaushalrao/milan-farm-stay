@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 export default function JioMartDelivery() {
@@ -10,11 +10,8 @@ export default function JioMartDelivery() {
   const t = useTranslations("JioMart");
 
   return (
-    <motion.div
+    <div
       id="jiomart-delivery"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
       className="bg-warm-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex flex-col justify-between border border-blue-100/60 dark:border-blue-500/20 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer md:cursor-default h-full scroll-mt-28"
       onClick={() => setIsExpanded(!isExpanded)}
     >
@@ -85,7 +82,7 @@ export default function JioMartDelivery() {
       <div className="md:hidden">
         <AnimatePresence initial={false}>
           {isExpanded && (
-            <motion.div
+            <m.div
               initial={{ height: 0, opacity: 0, marginTop: 0 }}
               animate={{ height: "auto", opacity: 1, marginTop: 12 }}
               exit={{ height: 0, opacity: 0, marginTop: 0 }}
@@ -113,7 +110,7 @@ export default function JioMartDelivery() {
                   </li>
                 </ul>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -146,6 +143,6 @@ export default function JioMartDelivery() {
           </a>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

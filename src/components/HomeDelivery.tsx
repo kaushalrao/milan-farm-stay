@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 export default function HomeDelivery() {
@@ -9,11 +9,8 @@ export default function HomeDelivery() {
   const ui = useTranslations("UI");
 
   return (
-    <motion.div
+    <div
       id="home-delivery"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
       className="bg-warm-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex flex-col justify-between border border-orange-100/60 dark:border-orange-500/20 relative overflow-hidden group hover:shadow-md transition-shadow cursor-pointer md:cursor-default h-full scroll-mt-28"
       onClick={() => setIsExpanded(!isExpanded)}
     >
@@ -66,7 +63,7 @@ export default function HomeDelivery() {
       <div className="md:hidden">
         <AnimatePresence initial={false}>
           {isExpanded && (
-            <motion.div
+            <m.div
               initial={{ height: 0, opacity: 0, marginTop: 0 }}
               animate={{ height: "auto", opacity: 1, marginTop: 12 }}
               exit={{ height: 0, opacity: 0, marginTop: 0 }}
@@ -84,7 +81,7 @@ export default function HomeDelivery() {
                   </li>
                 </ul>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -100,6 +97,6 @@ export default function HomeDelivery() {
           <span>{ui("call")}</span>
         </a>
       </div>
-    </motion.div>
+    </div>
   );
 }

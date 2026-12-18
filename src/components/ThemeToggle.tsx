@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
@@ -32,7 +32,7 @@ export default function ThemeToggle() {
       aria-label="Toggle Dark Mode"
     >
       <div className="relative w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5 flex items-center justify-center">
-        <motion.div
+        <m.div
           initial={false}
           animate={{
             scale: isDark ? 0 : 1,
@@ -43,9 +43,9 @@ export default function ThemeToggle() {
           className="absolute"
         >
           <Sun className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
-        </motion.div>
+        </m.div>
         
-        <motion.div
+        <m.div
           initial={false}
           animate={{
             scale: isDark ? 1 : 0,
@@ -56,7 +56,7 @@ export default function ThemeToggle() {
           className="absolute"
         >
           <Moon className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
-        </motion.div>
+        </m.div>
       </div>
     </button>
   );

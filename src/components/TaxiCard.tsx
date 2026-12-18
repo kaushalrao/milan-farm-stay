@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 export default function TaxiCard({ name, phone }: { name: string, phone: string }) {
@@ -10,7 +10,7 @@ export default function TaxiCard({ name, phone }: { name: string, phone: string 
   const ui = useTranslations("UI");
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -66,7 +66,7 @@ export default function TaxiCard({ name, phone }: { name: string, phone: string 
       <div className="md:hidden">
         <AnimatePresence initial={false}>
           {isExpanded && (
-            <motion.div
+            <m.div
               initial={{ height: 0, opacity: 0, marginTop: 0 }}
               animate={{ height: "auto", opacity: 1, marginTop: 12 }}
               exit={{ height: 0, opacity: 0, marginTop: 0 }}
@@ -84,7 +84,7 @@ export default function TaxiCard({ name, phone }: { name: string, phone: string 
                   </li>
                 </ul>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -100,6 +100,6 @@ export default function TaxiCard({ name, phone }: { name: string, phone: string 
           <span>{ui("call")}</span>
         </a>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

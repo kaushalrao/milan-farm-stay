@@ -1,9 +1,17 @@
 "use client";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import ItineraryTimeline from "./ItineraryTimeline";
-
+import Image from "next/image";
+import dynamic from "next/dynamic";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
+
+const ItineraryTimeline = dynamic(() => import("./ItineraryTimeline"), {
+  loading: () => (
+    <div className="max-w-xl lg:max-w-7xl mx-auto px-4 py-6">
+      <div className="h-44 rounded-3xl bg-warm-white border border-border/50 animate-pulse" />
+    </div>
+  ),
+});
 
 interface TripOption {
   id: string;
@@ -136,16 +144,18 @@ export default function TripCards() {
 
                 {/* Top Image Banner (Compact) */}
                 <div className="h-[90px] w-full relative overflow-hidden bg-soft-beige rounded-t-3xl">
-                  <img 
-                    src={trip.img} 
-                    alt={trip.destination} 
-                    className="w-full h-full object-cover transition-transform duration-500 md:group-hover:scale-105" 
-                    loading="lazy" 
+                  <Image
+                    src={trip.img}
+                    alt={trip.destination}
+                    fill
+                    sizes="(max-width: 768px) 232px, (max-width: 1024px) 272px, 240px"
+                    loading="eager"
+                    className="object-cover transition-transform duration-500 md:group-hover:scale-105"
                   />
                   {/* Subtle Top Indicator for Selected */}
                   <AnimatePresence>
                     {isSelected && (
-                      <motion.div 
+                      <m.div 
                         initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
@@ -153,7 +163,7 @@ export default function TripCards() {
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-airbnb-coral animate-pulse"></span>
                         {ui("currentStop")}
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </div>

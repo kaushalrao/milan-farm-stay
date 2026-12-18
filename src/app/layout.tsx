@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
-import Script from "next/script";
-import InstallPrompt from "@/components/InstallPrompt";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SearchProvider } from "@/context/SearchContext";
-import SearchModal from "@/components/search/SearchModal";
+import { MotionProvider } from "@/components/MotionProvider";
+import LazyRootOverlays from "@/components/LazyRootOverlays";
 import SearchTargetWatcher from "@/components/search/SearchTargetWatcher";
+import "../styles/phosphor.css";
 import "./globals.css";
 
 const inter = Inter({
@@ -49,6 +49,19 @@ export default async function RootLayout({
   const locale = await getLocale();
   const messages = await getMessages();
 
+  // Exclude heavy sub-route-only namespaces (CoffeeOrderForm, FoodOrderForm, Rentals, TripPlanner) from root HTML
+  const {
+    CoffeeOrderForm: _coffee,
+    FoodOrderForm: _food,
+    Rentals: _rentals,
+    TripPlanner: _tripPlanner,
+    ...rootMessages
+  } = messages as Record<string, unknown>;
+  void _coffee;
+  void _food;
+  void _rentals;
+  void _tripPlanner;
+
   return (
     <html
       lang={locale}
@@ -56,20 +69,16 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <head>
-        <link rel="preconnect" href="https://unpkg.com" />
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        <Script src="https://unpkg.com/@phosphor-icons/web" strategy="afterInteractive" />
-      </head>
       <body className="min-h-screen flex flex-col bg-cream text-text-main font-sans overflow-x-hidden">
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider messages={rootMessages as AbstractIntlMessages}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <SearchProvider>
-              {children}
-              <SearchModal />
-              <SearchTargetWatcher />
-              <InstallPrompt />
-            </SearchProvider>
+            <MotionProvider>
+              <SearchProvider>
+                {children}
+                <LazyRootOverlays />
+                <SearchTargetWatcher />
+              </SearchProvider>
+            </MotionProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
