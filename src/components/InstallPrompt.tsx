@@ -83,9 +83,9 @@ export default function InstallPrompt({
           className="fixed left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm"
           style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 96px)" }}
         >
-          <div className="bg-[#1F1F1F] text-white rounded-2xl p-4 shadow-xl flex items-center justify-between gap-4 border border-white/10">
+          <div className="bg-chrome-dark text-white rounded-2xl p-4 shadow-xl flex items-center justify-between gap-4 border border-white/15">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-[#181513] rounded-xl flex items-center justify-center shrink-0 border border-white/15 overflow-hidden shadow-sm p-1.5">
+              <div className="w-11 h-11 bg-chrome-dark-elevated rounded-xl flex items-center justify-center shrink-0 border border-white/15 overflow-hidden shadow-sm p-1.5">
                 <Image
                   src="/images/logo-emblem-dark.png"
                   alt="Milan Farm"
@@ -96,7 +96,7 @@ export default function InstallPrompt({
               </div>
               <div className="flex flex-col flex-1">
                 <h4 className="font-bold text-sm leading-tight">Install Offline App</h4>
-                <p className="text-xs text-gray-300 mt-0.5 leading-tight">
+                <p className="text-xs text-white/75 mt-0.5 leading-tight">
                   {isIOS ? (
                     <>Tap <i className="ph-bold ph-export"></i> Share, then <strong>Add to Home Screen</strong></>
                   ) : (
@@ -117,7 +117,7 @@ export default function InstallPrompt({
               {!isIOS && (
                 <button
                   onClick={handleInstallClick}
-                  className="bg-white text-neutral-900 dark:text-neutral-900 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-neutral-100 active:scale-95 transition-all shadow-sm"
+                  className="bg-white text-[#141513] px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-white/90 active:scale-95 transition-all shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   Install
                 </button>

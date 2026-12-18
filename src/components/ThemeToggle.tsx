@@ -17,8 +17,8 @@ export default function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full border border-border/60 shrink-0">
-        <div className="w-4 h-4 bg-border/40 rounded-full animate-pulse" />
+      <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full border border-border-strong/70 shrink-0">
+        <div className="w-4 h-4 bg-muted rounded-full animate-pulse" />
       </div>
     );
   }
@@ -28,7 +28,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-transparent text-text-main border border-border/60 hover:border-border focus:outline-none focus:ring-2 focus:ring-airbnb-coral/50 transition-colors shrink-0 cursor-pointer"
+      className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-transparent text-text-main border border-border-strong/70 hover:border-border-strong hover:bg-soft-beige/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral transition-colors shrink-0 cursor-pointer"
       aria-label="Toggle Dark Mode"
     >
       <div className="relative w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5 flex items-center justify-center">

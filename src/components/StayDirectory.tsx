@@ -22,21 +22,21 @@ export default function StayDirectory() {
   )}`;
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-[#121212] text-text-main pb-16">
+    <div className="min-h-screen bg-cream text-text-main pb-16">
       {/* Top Header - Clean, non-cramped layout on mobile */}
-      <header className="sticky top-0 z-40 h-14 bg-warm-white/90 dark:bg-[#1A1A1A]/90 backdrop-blur-md border-b border-border/60 dark:border-white/10 px-4 sm:px-6 flex items-center">
+      <header className="sticky top-0 z-40 h-14 bg-warm-white/95 backdrop-blur-md border-b border-border px-4 sm:px-6 flex items-center">
         <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-3">
           {/* Back Button */}
           <Link
             href="/"
-            className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-text-main hover:text-airbnb-coral transition-colors shrink-0"
+            className="group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-text-main hover:text-airbnb-coral transition-colors shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
           >
             <i className="ph-bold ph-arrow-left text-base sm:text-lg transition-transform duration-200 group-hover:-translate-x-1 shrink-0"></i>
             <span>{t("backToHome")}</span>
           </Link>
 
           {/* Desktop-only Center Title (Hidden on mobile to prevent truncation) */}
-          <h1 className="hidden md:block font-serif text-base font-bold text-dark dark:text-white truncate">
+          <h1 className="hidden md:block font-serif text-base font-bold text-dark truncate">
             {t("pageHeaderTitle")}
           </h1>
 
@@ -51,14 +51,14 @@ export default function StayDirectory() {
       {/* Hero Banner */}
       <section className="pt-8 pb-6 sm:pt-12 sm:pb-10 px-4 sm:px-6 text-center">
         <div className="container mx-auto max-w-4xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-airbnb-coral/10 text-airbnb-coral border border-airbnb-coral/20 mb-3.5">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent-soft text-airbnb-coral border border-airbnb-coral/25 mb-3.5">
             <i className="ph-fill ph-house text-xs"></i>
             {t("officialListingsBadge")}
           </span>
-          <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-dark dark:text-white mb-3 tracking-tight">
+          <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold text-dark mb-3 tracking-tight">
             {t("heroTitle")}
           </h2>
-          <p className="text-xs sm:text-sm md:text-base text-text-muted dark:text-neutral-300 leading-relaxed max-w-2xl mx-auto mb-6">
+          <p className="text-xs sm:text-sm md:text-base text-text-secondary leading-relaxed max-w-2xl mx-auto mb-6">
             {t("heroSubtitle")}
           </p>
 
@@ -68,8 +68,8 @@ export default function StayDirectory() {
               onClick={() => setActiveFilter("all")}
               className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                 activeFilter === "all"
-                  ? "bg-dark text-warm-white dark:bg-white dark:text-neutral-900 shadow-sm"
-                  : "bg-warm-white dark:bg-[#1A1A1A] text-text-muted hover:text-text-main dark:text-neutral-300 border border-border/80 dark:border-white/10 hover:border-border"
+                  ? "bg-inverted text-inverted-fg shadow-sm"
+                  : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
               }`}
             >
               <span className="hidden sm:inline">{t("filterAll")}</span>
@@ -79,8 +79,8 @@ export default function StayDirectory() {
               onClick={() => setActiveFilter("2bhk")}
               className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                 activeFilter === "2bhk"
-                  ? "bg-dark text-warm-white dark:bg-white dark:text-neutral-900 shadow-sm"
-                  : "bg-warm-white dark:bg-[#1A1A1A] text-text-muted hover:text-text-main dark:text-neutral-300 border border-border/80 dark:border-white/10 hover:border-border"
+                  ? "bg-inverted text-inverted-fg shadow-sm"
+                  : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
               }`}
             >
               <span className="hidden sm:inline">{t("filter2BHK")}</span>
@@ -90,8 +90,8 @@ export default function StayDirectory() {
               onClick={() => setActiveFilter("4bhk")}
               className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                 activeFilter === "4bhk"
-                  ? "bg-dark text-warm-white dark:bg-white dark:text-neutral-900 shadow-sm"
-                  : "bg-warm-white dark:bg-[#1A1A1A] text-text-muted hover:text-text-main dark:text-neutral-300 border border-border/80 dark:border-white/10 hover:border-border"
+                  ? "bg-inverted text-inverted-fg shadow-sm"
+                  : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
               }`}
             >
               <span className="hidden sm:inline">{t("filter4BHK")}</span>
@@ -115,7 +115,7 @@ export default function StayDirectory() {
         </div>
 
         {/* Mobile Swipe Cue */}
-        <div className="flex md:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted/70 dark:text-neutral-400 mt-1">
+        <div className="flex md:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted mt-1">
           <i className="ph-bold ph-arrows-left-right text-xs"></i>
           <span>{t("swipeToExplore")}</span>
         </div>
@@ -123,39 +123,39 @@ export default function StayDirectory() {
 
       {/* Comparison & Property Quick Table */}
       <section className="container mx-auto px-4 sm:px-6 max-w-5xl mb-12 sm:mb-16">
-        <div className="bg-warm-white dark:bg-[#1A1A1A] rounded-3xl p-5 sm:p-8 border border-border/80 dark:border-white/10 shadow-xs">
+        <div className="bg-warm-white rounded-3xl p-5 sm:p-8 border border-border shadow-xs">
           <div className="text-center mb-6">
-            <h3 className="font-serif text-xl sm:text-2xl font-bold text-dark dark:text-white mb-1.5">
+            <h3 className="font-serif text-xl sm:text-2xl font-bold text-dark mb-1.5">
               {t("comparisonTitle")}
             </h3>
-            <p className="text-xs sm:text-sm text-text-muted dark:text-neutral-400">
+            <p className="text-xs sm:text-sm text-text-muted">
               {t("comparisonSubtitle")}
             </p>
           </div>
 
           {/* Mobile Responsive List View (100% visible text, zero truncation) */}
-          <div className="sm:hidden divide-y divide-border/60 dark:divide-white/10">
+          <div className="sm:hidden divide-y divide-border">
             {STAYS_DATA.map((s) => (
               <div key={s.id} className="py-3.5 first:pt-0 last:pb-0 flex flex-col gap-2">
                 {/* Title & BHK Badge */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <i className="ph-fill ph-house text-[#FF5A5F] text-base shrink-0 mt-0.5"></i>
-                    <span className="font-bold text-sm text-dark dark:text-white leading-snug">
+                    <i className="ph-fill ph-house text-airbnb-coral text-base shrink-0 mt-0.5"></i>
+                    <span className="font-bold text-sm text-dark leading-snug">
                       {s.name}
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-stone-200 dark:bg-white/10 text-dark dark:text-white text-[11px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-dark text-[11px] font-bold shrink-0">
                     {s.bhkLabel}
                   </span>
                 </div>
 
                 {/* Capacity & Action Row */}
-                <div className="flex items-center justify-between text-xs text-text-muted dark:text-neutral-300 pt-0.5">
+                <div className="flex items-center justify-between text-xs text-text-secondary pt-0.5">
                   <span className="flex items-center gap-1 font-medium">
-                    <i className="ph-fill ph-users text-[#FF5A5F] text-xs"></i>
+                    <i className="ph-fill ph-users text-airbnb-coral text-xs"></i>
                     <span>{s.maxGuests} {t("guests")}</span>
-                    <span className="text-text-muted/40">•</span>
+                    <span className="text-text-muted">•</span>
                     <span>{s.bedrooms} Bed · {s.bathrooms} Bath</span>
                   </span>
                   <a
@@ -176,7 +176,7 @@ export default function StayDirectory() {
           <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-xs sm:text-sm text-left">
               <thead>
-                <tr className="border-b border-border dark:border-white/10 text-text-muted dark:text-neutral-400">
+                <tr className="border-b border-border text-text-muted">
                   <th className="py-3 px-4 font-semibold">{t("property")}</th>
                   <th className="py-3 px-4 font-semibold">{t("bhkType")}</th>
                   <th className="py-3 px-4 font-semibold">{t("capacity")}</th>
@@ -184,24 +184,24 @@ export default function StayDirectory() {
                   <th className="py-3 px-4 font-semibold text-right">{t("action")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 dark:divide-white/10">
+              <tbody className="divide-y divide-border">
                 {STAYS_DATA.map((s) => (
-                  <tr key={s.id} className="hover:bg-cream/40 dark:hover:bg-white/5 transition-colors">
-                    <td className="py-3.5 px-4 font-bold text-dark dark:text-white">
+                  <tr key={s.id} className="hover:bg-soft-beige/50 transition-colors">
+                    <td className="py-3.5 px-4 font-bold text-dark">
                       <div className="flex items-center gap-2">
-                        <i className="ph-fill ph-house text-[#FF5A5F] text-base shrink-0"></i>
+                        <i className="ph-fill ph-house text-airbnb-coral text-base shrink-0"></i>
                         <span>{s.name}</span>
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded-full bg-stone-200 dark:bg-white/10 text-dark dark:text-white text-[11px] font-bold whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-dark text-[11px] font-bold whitespace-nowrap">
                         {s.bhkLabel}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-text-muted dark:text-neutral-300 whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-text-secondary whitespace-nowrap">
                       {s.maxGuests} {t("guests")} ({s.bedrooms} Bed · {s.bathrooms} Bath)
                     </td>
-                    <td className="py-3.5 px-4 text-text-muted dark:text-neutral-300">
+                    <td className="py-3.5 px-4 text-text-secondary">
                       {s.bhk === "4bhk" ? t("largeGroupsReunions") : t("couplesSmallFamilies")}
                     </td>
                     <td className="py-3.5 px-4 text-right">
@@ -225,43 +225,43 @@ export default function StayDirectory() {
 
       {/* House Rules & Guidelines */}
       <section className="container mx-auto px-4 sm:px-6 max-w-5xl mb-12 sm:mb-16">
-        <div className="bg-warm-white dark:bg-[#1A1A1A] rounded-3xl p-5 sm:p-8 border border-border/80 dark:border-white/10 shadow-xs">
+        <div className="bg-warm-white rounded-3xl p-5 sm:p-8 border border-border shadow-xs">
           <div className="flex items-center gap-2.5 mb-5">
-            <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-success-soft text-success flex items-center justify-center shrink-0">
               <i className="ph-fill ph-shield-check text-lg"></i>
             </div>
-            <h3 className="font-serif text-xl sm:text-2xl font-bold text-dark dark:text-white">
+            <h3 className="font-serif text-xl sm:text-2xl font-bold text-dark">
               {t("houseRulesTitle")}
             </h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
-            <div className="p-4 rounded-2xl bg-cream/60 dark:bg-white/5 border border-border/60 dark:border-white/10">
-              <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-400 mb-1.5">
+            <div className="p-4 rounded-2xl bg-soft-beige/65 border border-border">
+              <div className="flex items-center gap-2 font-bold text-success mb-1.5">
                 <i className="ph-fill ph-plant text-base"></i>
                 <span>{t("ruleVegOnlyTitle")}</span>
               </div>
-              <p className="text-text-muted dark:text-neutral-300 leading-relaxed">
+              <p className="text-text-secondary leading-relaxed">
                 {t("ruleVegOnlyDesc")}
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-cream/60 dark:bg-white/5 border border-border/60 dark:border-white/10">
-              <div className="flex items-center gap-2 font-bold text-amber-700 dark:text-amber-400 mb-1.5">
+            <div className="p-4 rounded-2xl bg-soft-beige/65 border border-border">
+              <div className="flex items-center gap-2 font-bold text-warning mb-1.5">
                 <i className="ph-fill ph-moon-stars text-base"></i>
                 <span>{t("rulePeaceTitle")}</span>
               </div>
-              <p className="text-text-muted dark:text-neutral-300 leading-relaxed">
+              <p className="text-text-secondary leading-relaxed">
                 {t("rulePeaceDesc")}
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-cream/60 dark:bg-white/5 border border-border/60 dark:border-white/10">
-              <div className="flex items-center gap-2 font-bold text-sky-700 dark:text-sky-400 mb-1.5">
+            <div className="p-4 rounded-2xl bg-soft-beige/65 border border-border">
+              <div className="flex items-center gap-2 font-bold text-info mb-1.5">
                 <i className="ph-fill ph-tree text-base"></i>
                 <span>{t("ruleEstateTitle")}</span>
               </div>
-              <p className="text-text-muted dark:text-neutral-300 leading-relaxed">
+              <p className="text-text-secondary leading-relaxed">
                 {t("ruleEstateDesc")}
               </p>
             </div>
@@ -271,15 +271,15 @@ export default function StayDirectory() {
 
       {/* Host Assistance Card (Inline Banner - High Contrast in Light & Dark Mode) */}
       <section className="container mx-auto px-4 sm:px-6 max-w-5xl">
-        <div className="bg-[#1A1A1A] text-white dark:bg-[#1A1A1A] dark:border dark:border-white/15 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg">
+        <div className="bg-chrome-dark text-white border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg">
           <div className="text-center sm:text-left min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1 block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#58C48B] mb-1 block">
               {t("needAssistance")}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl font-bold text-white mb-1">
               {t("chatDirectly")}
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed max-w-md">
+            <p className="text-xs sm:text-sm text-white/75 leading-relaxed max-w-md">
               {t("chatDirectlyDesc")}
             </p>
           </div>
@@ -287,7 +287,7 @@ export default function StayDirectory() {
             href={generalWhatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-2xl text-xs sm:text-sm font-semibold shadow-md transition-all active:scale-95"
+            className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-whatsapp hover:bg-whatsapp-hover text-white rounded-2xl text-xs sm:text-sm font-semibold shadow-md transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <i className="ph-fill ph-whatsapp-logo text-lg"></i>
             <span>{t("whatsappUs")}</span>

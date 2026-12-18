@@ -7,38 +7,259 @@ html {
 }
 
 :root {
-  --app-warm-white: #FCFBF8;
-  --app-cream: #F5F2E9;
-  --app-forest-green: #2C4A3B;
-  --app-coffee-brown: #4A3B2C;
-  --app-stone-grey: #8A8A8A;
-  --app-muted-terracotta: #B97A6B;
-  --app-soft-beige: #E8E2D2;
-  --app-airbnb-coral: #FF5A5F;
-  --app-dark: #1F1F1F;
-  --app-text-main: #222222;
-  --app-text-muted: #717171;
-  --app-border: #EBEBEB;
-  --app-sky-blue: #3b82f6;
+  color-scheme: light;
+
+  /* Core Neutral Surfaces (Warm Limestone Paper) */
+  --app-bg-canvas: #F5F2E9;
+  --app-bg-surface: #FCFBF8;
+  --app-bg-subtle: #EDE8DA;
+  --app-bg-muted: #E3DCCB;
+
+  /* Text Hierarchy */
+  --app-text-primary: #1E1D1A;
+  --app-text-secondary: #4A4740;
+  --app-text-muted: #615D54;
+
+  /* Borders */
+  --app-border-subtle: #E5DFD2;
+  --app-border-strong: #CFC7B6;
+
+  /* Inverted High-Contrast Surfaces (Active filter pills, dark CTAs) */
+  --app-inverted-surface: #1E1D1A;
+  --app-inverted-fg: #FCFBF8;
+
+  /* Persistent Dark Chrome (Footer, Install Prompt, Assistance Banner) */
+  --app-chrome-dark: #141513;
+  --app-chrome-dark-elevated: #1F211E;
+
+  /* Brand & Accent Tokens (Split Foreground Text vs. Solid CTA Fill) */
+  --app-accent: #CC333C;
+  --app-accent-hover: #B82931;
+  --app-accent-solid: #CC333C;
+  --app-accent-solid-hover: #B82931;
+  --app-accent-soft: rgba(204, 51, 60, 0.10);
+  --app-accent-rgb: 204, 51, 60;
+
+  --app-forest-text: #244234;
+  --app-forest-solid: #244234;
+  --app-forest-solid-hover: #1B3327;
+  --app-forest-soft: rgba(36, 66, 52, 0.10);
+  --app-forest-border: rgba(36, 66, 52, 0.22);
+
+  --app-coffee-text: #4A3B2C;
+  --app-coffee-solid: #4A3B2C;
+  --app-coffee-solid-hover: #382C20;
+  --app-coffee-solid-fg: #FCFBF8;
+  --app-coffee-soft: rgba(74, 59, 44, 0.10);
+  --app-coffee-border: rgba(74, 59, 44, 0.20);
+
+  /* WhatsApp Action (WCAG AA 5.02:1 with white text) */
+  --app-whatsapp: #15803D;
+  --app-whatsapp-hover: #166534;
+  --app-whatsapp-soft: rgba(21, 128, 61, 0.12);
+
+  /* Semantic Status & Category Tokens */
+  --app-success: #157347;
+  --app-success-solid: #157347;
+  --app-success-solid-hover: #115C38;
+  --app-success-soft: rgba(21, 115, 71, 0.10);
+  --app-success-border: rgba(21, 115, 71, 0.22);
+
+  --app-warning: #B45309;
+  --app-warning-solid: #B45309;
+  --app-warning-solid-hover: #92400E;
+  --app-warning-soft: rgba(180, 83, 9, 0.10);
+  --app-warning-border: rgba(180, 83, 9, 0.24);
+
+  --app-info: #0369A1;
+  --app-info-solid: #0369A1;
+  --app-info-solid-hover: #075985;
+  --app-info-soft: rgba(3, 105, 161, 0.10);
+  --app-info-border: rgba(3, 105, 161, 0.22);
+
+  --app-danger: #C81E1E;
+  --app-danger-solid: #C81E1E;
+  --app-danger-soft: rgba(200, 30, 30, 0.10);
+  --app-danger-border: rgba(200, 30, 30, 0.22);
+
+  /* Backward-compatible semantic aliases */
+  --app-warm-white: var(--app-bg-surface);
+  --app-cream: var(--app-bg-canvas);
+  --app-forest-green: var(--app-forest-text);
+  --app-coffee-brown: var(--app-coffee-text);
+  --app-stone-grey: var(--app-text-muted);
+  --app-muted-terracotta: #9E5242;
+  --app-soft-beige: var(--app-bg-subtle);
+  --app-airbnb-coral: var(--app-accent);
+  --app-dark: var(--app-text-primary);
+  --app-text-main: var(--app-text-primary);
+  --app-border: var(--app-border-subtle);
+  --app-sky-blue: var(--app-info);
 }
 
 .dark {
-  --app-warm-white: #1A1A1A;
-  --app-cream: #121212;
-  --app-forest-green: #4ade80; /* lighter green for dark mode visibility */
-  --app-coffee-brown: #d4a373; /* lighter brown */
-  --app-stone-grey: #A0A0A0;
-  --app-muted-terracotta: #e07a5f;
-  --app-soft-beige: #2A2A2A; /* dark beige equivalent */
-  --app-airbnb-coral: #FF5A5F;
-  --app-dark: #F5F5F5; /* inverted */
-  --app-text-main: #F5F5F5;
-  --app-text-muted: #A0A0A0;
-  --app-border: #333333;
-  --app-sky-blue: #60a5fa;
+  color-scheme: dark;
+
+  /* Core Neutral Surfaces (Warm Forest Obsidian) */
+  --app-bg-canvas: #111210;
+  --app-bg-surface: #191B18;
+  --app-bg-subtle: #222521;
+  --app-bg-muted: #2B2F2A;
+
+  /* Text Hierarchy */
+  --app-text-primary: #F4F2EC;
+  --app-text-secondary: #D0CDC4;
+  --app-text-muted: #9E9A90;
+
+  /* Borders */
+  --app-border-subtle: #2E322D;
+  --app-border-strong: #424740;
+
+  /* Inverted High-Contrast Surfaces */
+  --app-inverted-surface: #F4F2EC;
+  --app-inverted-fg: #141513;
+
+  /* Persistent Dark Chrome */
+  --app-chrome-dark: #0D0E0C;
+  --app-chrome-dark-elevated: #191B18;
+
+  /* Brand & Accent Tokens (Split Foreground Text vs. Solid CTA Fill) */
+  --app-accent: #FF6B70;
+  --app-accent-hover: #FF878B;
+  --app-accent-solid: #D4363F;
+  --app-accent-solid-hover: #BF2C34;
+  --app-accent-soft: rgba(255, 107, 112, 0.16);
+  --app-accent-rgb: 255, 107, 112;
+
+  --app-forest-text: #68B98D;
+  --app-forest-solid: #244E3A;
+  --app-forest-solid-hover: #2C5E46;
+  --app-forest-soft: rgba(104, 185, 141, 0.14);
+  --app-forest-border: rgba(104, 185, 141, 0.28);
+
+  --app-coffee-text: #D8A979;
+  --app-coffee-solid: #D8A979;
+  --app-coffee-solid-hover: #E2BA90;
+  --app-coffee-solid-fg: #191510;
+  --app-coffee-soft: rgba(216, 169, 121, 0.16);
+  --app-coffee-border: rgba(216, 169, 121, 0.30);
+
+  /* WhatsApp Action (WCAG AA 5.02:1 with white text) */
+  --app-whatsapp: #15803D;
+  --app-whatsapp-hover: #166534;
+  --app-whatsapp-soft: rgba(88, 196, 139, 0.16);
+
+  /* Semantic Status & Category Tokens */
+  --app-success: #58C48B;
+  --app-success-solid: #157347;
+  --app-success-solid-hover: #198754;
+  --app-success-soft: rgba(88, 196, 139, 0.14);
+  --app-success-border: rgba(88, 196, 139, 0.28);
+
+  --app-warning: #F5B041;
+  --app-warning-solid: #B45309;
+  --app-warning-solid-hover: #92400E;
+  --app-warning-soft: rgba(245, 176, 65, 0.14);
+  --app-warning-border: rgba(245, 176, 65, 0.28);
+
+  --app-info: #5EB5F7;
+  --app-info-solid: #0369A1;
+  --app-info-solid-hover: #075985;
+  --app-info-soft: rgba(94, 181, 247, 0.14);
+  --app-info-border: rgba(94, 181, 247, 0.28);
+
+  --app-danger: #F87171;
+  --app-danger-solid: #B91C1C;
+  --app-danger-soft: rgba(248, 113, 113, 0.14);
+  --app-danger-border: rgba(248, 113, 113, 0.28);
+
+  /* Backward-compatible semantic aliases */
+  --app-warm-white: var(--app-bg-surface);
+  --app-cream: var(--app-bg-canvas);
+  --app-forest-green: var(--app-forest-text);
+  --app-coffee-brown: var(--app-coffee-text);
+  --app-stone-grey: var(--app-text-muted);
+  --app-muted-terracotta: #E08F7D;
+  --app-soft-beige: var(--app-bg-subtle);
+  --app-airbnb-coral: var(--app-accent);
+  --app-dark: var(--app-text-primary);
+  --app-text-main: var(--app-text-primary);
+  --app-border: var(--app-border-subtle);
+  --app-sky-blue: var(--app-info);
 }
 
 @theme {
+  /* Core Neutral Surfaces */
+  --color-bg-canvas: var(--app-bg-canvas);
+  --color-surface: var(--app-bg-surface);
+  --color-subtle: var(--app-bg-subtle);
+  --color-muted: var(--app-bg-muted);
+
+  /* Text Hierarchy */
+  --color-text-primary: var(--app-text-primary);
+  --color-text-secondary: var(--app-text-secondary);
+  --color-text-muted: var(--app-text-muted);
+
+  /* Borders */
+  --color-border: var(--app-border-subtle);
+  --color-border-strong: var(--app-border-strong);
+
+  /* Inverted & Persistent Chrome */
+  --color-inverted: var(--app-inverted-surface);
+  --color-inverted-fg: var(--app-inverted-fg);
+  --color-chrome-dark: var(--app-chrome-dark);
+  --color-chrome-dark-elevated: var(--app-chrome-dark-elevated);
+
+  /* Brand & Accent */
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-solid: var(--app-accent-solid);
+  --color-accent-solid-hover: var(--app-accent-solid-hover);
+  --color-accent-soft: var(--app-accent-soft);
+
+  --color-forest-text: var(--app-forest-text);
+  --color-forest-solid: var(--app-forest-solid);
+  --color-forest-solid-hover: var(--app-forest-solid-hover);
+  --color-forest-soft: var(--app-forest-soft);
+  --color-forest-border: var(--app-forest-border);
+
+  --color-coffee: var(--app-coffee-text);
+  --color-coffee-solid: var(--app-coffee-solid);
+  --color-coffee-solid-hover: var(--app-coffee-solid-hover);
+  --color-coffee-solid-fg: var(--app-coffee-solid-fg);
+  --color-coffee-soft: var(--app-coffee-soft);
+  --color-coffee-border: var(--app-coffee-border);
+
+  /* WhatsApp */
+  --color-whatsapp: var(--app-whatsapp);
+  --color-whatsapp-hover: var(--app-whatsapp-hover);
+  --color-whatsapp-soft: var(--app-whatsapp-soft);
+
+  /* Semantic Status & Category */
+  --color-success: var(--app-success);
+  --color-success-solid: var(--app-success-solid);
+  --color-success-solid-hover: var(--app-success-solid-hover);
+  --color-success-soft: var(--app-success-soft);
+  --color-success-border: var(--app-success-border);
+
+  --color-warning: var(--app-warning);
+  --color-warning-solid: var(--app-warning-solid);
+  --color-warning-solid-hover: var(--app-warning-solid-hover);
+  --color-warning-soft: var(--app-warning-soft);
+  --color-warning-border: var(--app-warning-border);
+
+  --color-info: var(--app-info);
+  --color-info-solid: var(--app-info-solid);
+  --color-info-solid-hover: var(--app-info-solid-hover);
+  --color-info-soft: var(--app-info-soft);
+  --color-info-border: var(--app-info-border);
+
+  --color-danger: var(--app-danger);
+  --color-danger-solid: var(--app-danger-solid);
+  --color-danger-soft: var(--app-danger-soft);
+  --color-danger-border: var(--app-danger-border);
+
+  /* Backward-compatible Tailwind color names */
   --color-warm-white: var(--app-warm-white);
   --color-cream: var(--app-cream);
   --color-forest-green: var(--app-forest-green);
@@ -49,8 +270,6 @@ html {
   --color-airbnb-coral: var(--app-airbnb-coral);
   --color-dark: var(--app-dark);
   --color-text-main: var(--app-text-main);
-  --color-text-muted: var(--app-text-muted);
-  --color-border: var(--app-border);
   --color-sky-blue: var(--app-sky-blue);
 
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
@@ -75,9 +294,9 @@ html {
   padding: 0;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  border: 1px solid var(--color-border);
-  background: var(--color-warm-white);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.10);
+  border: 1px solid var(--app-border-subtle);
+  background: var(--app-bg-surface);
 }
 .custom-popup .leaflet-popup-content {
   margin: 0;
@@ -88,21 +307,21 @@ html {
 }
 .custom-popup .leaflet-popup-tip {
   box-shadow: none;
-  background: var(--color-warm-white);
+  background: var(--app-bg-surface);
 }
 .custom-popup .leaflet-popup-content a.map-cta-primary {
   color: #ffffff;
 }
 .custom-popup .leaflet-popup-content a.map-cta-secondary {
-  color: var(--app-text-main);
+  color: var(--app-text-primary);
 }
 
 
 /* Keep map tiles and native Leaflet controls in crisp light mode for maximum map legibility */
 .dark .leaflet-control-scale-line {
-  background: rgba(255, 255, 255, 0.85);
-  color: #222222;
-  border-color: #777777;
+  background: rgba(255, 255, 255, 0.88);
+  color: #1E1D1A;
+  border-color: #615D54;
 }
 
 /* Hide Help FAB when Install Prompt is visible */
@@ -115,20 +334,20 @@ body.install-prompt-active #help-menu-container {
 /* Search Target Landing & Highlight Animation (2.6s pulse & glow) */
 @keyframes searchHighlightPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 90, 95, 0.8), 0 0 30px rgba(255, 90, 95, 0.45);
-    outline: 2px solid rgba(255, 90, 95, 0.85);
+    box-shadow: 0 0 0 0 rgba(var(--app-accent-rgb), 0.78), 0 0 30px rgba(var(--app-accent-rgb), 0.42);
+    outline: 2px solid rgba(var(--app-accent-rgb), 0.85);
     outline-offset: 4px;
     transform: scale(1.02);
   }
   25% {
-    box-shadow: 0 0 0 8px rgba(255, 90, 95, 0.4), 0 0 40px rgba(255, 90, 95, 0.3);
-    outline: 2px solid rgba(255, 90, 95, 0.65);
+    box-shadow: 0 0 0 8px rgba(var(--app-accent-rgb), 0.38), 0 0 40px rgba(var(--app-accent-rgb), 0.28);
+    outline: 2px solid rgba(var(--app-accent-rgb), 0.65);
     outline-offset: 4px;
     transform: scale(1.015);
   }
   60% {
-    box-shadow: 0 0 0 5px rgba(255, 90, 95, 0.2), 0 0 20px rgba(255, 90, 95, 0.15);
-    outline: 2px solid rgba(255, 90, 95, 0.35);
+    box-shadow: 0 0 0 5px rgba(var(--app-accent-rgb), 0.20), 0 0 20px rgba(var(--app-accent-rgb), 0.14);
+    outline: 2px solid rgba(var(--app-accent-rgb), 0.35);
     outline-offset: 2px;
     transform: scale(1);
   }
@@ -155,5 +374,11 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(17, 18, 16, 0.62);
+}
+
+/* Native form control option theme harmony */
+select option {
+  background-color: var(--app-bg-surface);
+  color: var(--app-text-primary);
 }

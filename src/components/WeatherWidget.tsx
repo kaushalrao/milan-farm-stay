@@ -70,13 +70,13 @@ export default function WeatherWidget() {
   return (
     <div className="flex justify-center lg:justify-start mt-4 md:mt-6 mb-2 min-h-[82px] items-center">
       {loading ? (
-        <div className="flex items-center gap-3 bg-warm-white/60 backdrop-blur-md px-5 py-2.5 rounded-full border border-border/50 shadow-sm">
+        <div className="flex items-center gap-3 bg-warm-white/85 backdrop-blur-md px-5 py-2.5 rounded-full border border-border shadow-sm">
           <i className="ph ph-spinner-gap text-airbnb-coral text-xl animate-spin" aria-hidden="true"></i>
-          <span className="text-[13px] font-medium text-text-muted">Fetching local weather...</span>
+          <span className="text-[13px] font-medium text-text-secondary">Fetching local weather...</span>
         </div>
       ) : weather ? (
         <div className="flex flex-col items-center lg:items-start gap-2">
-          <div className="inline-flex items-center gap-3 bg-warm-white/80 backdrop-blur-md px-4 py-2 md:px-5 md:py-2.5 rounded-full shadow-sm border border-border hover:shadow-md transition-all cursor-default">
+          <div className="inline-flex items-center gap-3 bg-warm-white/95 backdrop-blur-md px-4 py-2 md:px-5 md:py-2.5 rounded-full shadow-sm border border-border hover:shadow-md transition-all cursor-default">
             <i className={`ph-fill ${getWeatherDetails(weather.weathercode, weather.is_day).icon} text-[22px] md:text-2xl text-airbnb-coral`} aria-hidden="true"></i>
             <div className="flex flex-col text-left">
               <span className="text-[14px] md:text-[15px] font-bold text-dark leading-none">{Math.round(weather.temperature)}°C</span>
@@ -89,7 +89,7 @@ export default function WeatherWidget() {
             </div>
           </div>
 
-          <div className="text-[10px] md:text-xs font-medium text-text-main bg-soft-beige px-3 py-1.5 md:px-4 rounded-full border border-border/50 flex items-center gap-1.5 shadow-sm max-w-[90vw] text-center lg:text-left">
+          <div className="text-[10px] md:text-xs font-medium text-text-secondary bg-soft-beige px-3 py-1.5 md:px-4 rounded-full border border-border flex items-center gap-1.5 shadow-sm max-w-[90vw] text-center lg:text-left">
             <i className="ph-fill ph-backpack text-airbnb-coral text-[12px] md:text-[14px] shrink-0" aria-hidden="true"></i>
             <span className="truncate">{getWeatherDetails(weather.weathercode, weather.is_day).tips}</span>
           </div>

@@ -47,7 +47,7 @@ export default function HostProfile({ id, name, role, image, imgClass = "w-full 
         {/* Mobile expand toggle chevron */}
         <div className="md:hidden shrink-0 pl-1">
           <div 
-            className={`w-8 h-8 flex items-center justify-center rounded-full bg-cream dark:bg-white/10 text-dark dark:text-white transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+            className={`w-8 h-8 flex items-center justify-center rounded-full bg-soft-beige text-dark transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
             aria-hidden="true"
           >
             <i className="ph-bold ph-caret-down text-[13px]"></i>
@@ -64,7 +64,7 @@ export default function HostProfile({ id, name, role, image, imgClass = "w-full 
             exit={{ height: 0, opacity: 0, marginTop: 0 }}
             className="md:hidden overflow-hidden relative z-10 w-full"
           >
-            <div className="flex flex-col gap-2.5 bg-cream/40 dark:bg-white/5 p-3.5 rounded-xl border border-border/50 dark:border-white/10">
+            <div className="flex flex-col gap-2.5 bg-soft-beige/60 p-3.5 rounded-xl border border-border">
               <div className="flex items-start gap-2.5 text-dark">
                 <i className="ph-fill ph-briefcase text-text-muted text-[17px] mt-0.5 shrink-0"></i>
                 <span className="text-[13px] font-medium leading-snug">{desc}</span>
@@ -91,11 +91,11 @@ export default function HostProfile({ id, name, role, image, imgClass = "w-full 
       </div>
 
       {/* Action buttons (both Mobile and Desktop) */}
-      <div className="flex flex-row gap-2.5 md:gap-3 mt-3.5 md:mt-auto pt-3 md:pt-0 border-t border-border/60 md:border-t-0 relative z-10 w-full">
+      <div className="flex flex-row gap-2.5 md:gap-3 mt-3.5 md:mt-auto pt-3 md:pt-0 border-t border-border md:border-t-0 relative z-10 w-full">
         <a 
           href={`tel:+91${phone}`} 
           onClick={(e) => e.stopPropagation()} 
-          className="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 md:py-3 bg-dark text-warm-white hover:opacity-90 active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm"
+          className="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 md:py-3 bg-inverted text-inverted-fg hover:opacity-90 active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
         >
           <i className="ph-fill ph-phone text-base md:text-xl"></i>
           <span>{ui("call")}</span>
@@ -105,7 +105,7 @@ export default function HostProfile({ id, name, role, image, imgClass = "w-full 
           onClick={(e) => e.stopPropagation()} 
           target="_blank" 
           rel="noreferrer" 
-          className="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 md:py-3 bg-[#25D366] text-white hover:bg-[#20b858] active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm hover:shadow-md"
+          className="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 md:py-3 bg-whatsapp text-white hover:bg-whatsapp-hover active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
         >
           <i className="ph-fill ph-whatsapp-logo text-base md:text-xl"></i>
           <span>{ui("wa")}</span>

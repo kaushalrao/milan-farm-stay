@@ -86,24 +86,24 @@ export default function PageShareButton({
     if (pathname.includes("/order-coffee")) {
       return {
         title: customTitle || t("pageCoffee"),
-        icon: <Coffee className="w-4.5 h-4.5 text-[#4A3B2C] dark:text-[#d4a373]" />,
-        iconBg: "bg-[#4A3B2C]/10 dark:bg-[#d4a373]/20",
+        icon: <Coffee className="w-4.5 h-4.5 text-coffee" />,
+        iconBg: "bg-coffee-soft",
         shareText: (url: string) => t("coffeeShareText", { url }),
       };
     }
     if (pathname.includes("/order-food")) {
       return {
         title: customTitle || t("pageFood"),
-        icon: <UtensilsCrossed className="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400" />,
-        iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20",
+        icon: <UtensilsCrossed className="w-4.5 h-4.5 text-forest-text" />,
+        iconBg: "bg-forest-soft",
         shareText: (url: string) => t("foodShareText", { url }),
       };
     }
     if (pathname.includes("/rentals")) {
       return {
         title: customTitle || t("pageRentals"),
-        icon: <Car className="w-4.5 h-4.5 text-emerald-700 dark:text-emerald-300" />,
-        iconBg: "bg-emerald-600/10 dark:bg-emerald-600/20",
+        icon: <Car className="w-4.5 h-4.5 text-success" />,
+        iconBg: "bg-success-soft",
         shareText: (url: string) => t("rentalsShareText", { url }),
       };
     }
@@ -111,14 +111,14 @@ export default function PageShareButton({
       return {
         title: customTitle || t("pageStays"),
         icon: <Home className="w-4.5 h-4.5 text-airbnb-coral" />,
-        iconBg: "bg-airbnb-coral/10",
+        iconBg: "bg-accent-soft",
         shareText: (url: string) => t("staysShareText", { url }),
       };
     }
     return {
       title: customTitle || t("pageHome"),
       icon: <Compass className="w-4.5 h-4.5 text-airbnb-coral" />,
-      iconBg: "bg-airbnb-coral/10",
+      iconBg: "bg-accent-soft",
       shareText: (url: string) => t("homeShareText", { url }),
     };
   }, [pathname, customTitle, t]);
@@ -205,9 +205,9 @@ export default function PageShareButton({
         title={t("shareWithGuest")}
         className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full transition-all shrink-0 cursor-pointer ${
           isOpen
-            ? "bg-stone-200/80 dark:bg-white/15 border-airbnb-coral/50 text-airbnb-coral"
-            : "bg-transparent text-text-main border border-border/60 hover:border-border hover:text-airbnb-coral"
-        } focus:outline-none focus:ring-2 focus:ring-airbnb-coral/50 ${className}`}
+            ? "bg-muted border border-airbnb-coral/50 text-airbnb-coral"
+            : "bg-transparent text-text-main border border-border-strong/70 hover:border-border-strong hover:text-airbnb-coral hover:bg-soft-beige/60"
+        } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${className}`}
       >
         <AnimatePresence mode="wait">
           {copied ? (
@@ -217,7 +217,7 @@ export default function PageShareButton({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.5, opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="text-emerald-600 dark:text-emerald-400"
+              className="text-success"
             >
               <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
             </m.div>
@@ -264,11 +264,11 @@ export default function PageShareButton({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 24, scale: 0.96 }}
                   transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="relative w-full max-w-sm rounded-3xl bg-warm-white dark:bg-[#1A1A1A] border border-stone-200/90 dark:border-white/10 shadow-2xl p-4 sm:p-5 text-text-main z-10"
+                  className="relative w-full max-w-sm rounded-3xl bg-warm-white border border-border shadow-2xl p-4 sm:p-5 text-text-main z-10"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Header */}
-                  <div className="flex items-center justify-between pb-3 border-b border-border/60">
+                  <div className="flex items-center justify-between pb-3 border-b border-border">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-8 h-8 rounded-xl ${pageInfo.iconBg} flex items-center justify-center shrink-0 shadow-2xs`}
@@ -276,7 +276,7 @@ export default function PageShareButton({
                         {pageInfo.icon}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-bold text-sm sm:text-base text-dark dark:text-white leading-tight">
+                        <h4 className="font-bold text-sm sm:text-base text-dark leading-tight">
                           {t("shareWithGuest")}
                         </h4>
                         <p className="text-[11px] sm:text-xs text-text-muted truncate max-w-[210px]">
@@ -289,7 +289,7 @@ export default function PageShareButton({
                       type="button"
                       onClick={() => setIsOpen(false)}
                       aria-label={t("close")}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-text-muted hover:text-dark dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-text-muted hover:text-dark hover:bg-soft-beige transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -301,7 +301,7 @@ export default function PageShareButton({
                     <button
                       type="button"
                       onClick={handleWhatsAppShare}
-                      className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-sm shadow-md shadow-[#25D366]/25 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-whatsapp hover:bg-whatsapp-hover text-white font-semibold text-sm shadow-md shadow-whatsapp/25 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
                     >
                       <svg
                         className="w-4.5 h-4.5 fill-current shrink-0"
@@ -314,21 +314,21 @@ export default function PageShareButton({
                     </button>
 
                     {/* Secondary: Copy Link Row */}
-                    <div className="flex items-center gap-2 p-1.5 bg-stone-100 dark:bg-white/5 rounded-2xl border border-stone-200/80 dark:border-white/10">
+                    <div className="flex items-center gap-2 p-1.5 bg-soft-beige rounded-2xl border border-border">
                       <input
                         type="text"
                         readOnly
                         value={activeUrl}
-                        className="bg-transparent text-xs text-text-muted px-2.5 py-1.5 w-full focus:outline-none select-all font-mono truncate"
+                        className="bg-transparent text-xs text-text-secondary px-2.5 py-1.5 w-full focus:outline-none select-all font-mono truncate"
                         aria-label="Page URL"
                       />
                       <button
                         type="button"
                         onClick={handleCopyLink}
-                        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
                           copied
-                            ? "bg-emerald-600 text-white shadow-xs"
-                            : "bg-white dark:bg-white/10 text-dark dark:text-white hover:bg-stone-200 dark:hover:bg-white/20 shadow-2xs"
+                            ? "bg-success-solid text-white shadow-xs"
+                            : "bg-warm-white text-dark hover:bg-muted border border-border shadow-2xs"
                         }`}
                       >
                         {copied ? (
@@ -350,7 +350,7 @@ export default function PageShareButton({
                       <button
                         type="button"
                         onClick={handleNativeShare}
-                        className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-medium text-text-muted hover:text-dark dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/5 border border-border/40 transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-medium text-text-secondary hover:text-dark hover:bg-soft-beige border border-border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>{t("moreOptions")}</span>

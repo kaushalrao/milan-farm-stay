@@ -32,7 +32,7 @@ export default function SearchCategoryFilter({
   const tSearch = useTranslations("Search");
 
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 px-4 md:px-6 border-b border-border/50 text-xs">
+    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 px-4 md:px-6 border-b border-border text-xs">
       {CATEGORIES.map((cat) => {
         const isActive = activeCategory === cat.id;
         const count = counts?.[cat.id];
@@ -43,20 +43,20 @@ export default function SearchCategoryFilter({
             key={cat.id}
             type="button"
             onClick={() => onSelectCategory(cat.id)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 select-none ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
               isActive
-                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                : "bg-cream/60 dark:bg-white/5 text-text-muted hover:text-text-main hover:bg-cream dark:hover:bg-white/10"
+                ? "bg-inverted text-inverted-fg shadow-xs"
+                : "bg-soft-beige/80 text-text-secondary hover:text-text-main hover:bg-muted"
             }`}
           >
-            <i className={`ph ${cat.icon} text-sm ${isActive ? "text-airbnb-coral" : ""}`}></i>
+            <i className={`ph ${cat.icon} text-sm ${isActive ? "text-accent" : ""}`}></i>
             <span>{label}</span>
             {typeof count === "number" && count > 0 && (
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-semibold ${
                   isActive
-                    ? "bg-white/20 dark:bg-black/15 text-white dark:text-neutral-900"
-                    : "bg-border/60 text-text-muted"
+                    ? "bg-inverted-fg/20 text-inverted-fg"
+                    : "bg-muted text-text-secondary"
                 }`}
               >
                 {count}

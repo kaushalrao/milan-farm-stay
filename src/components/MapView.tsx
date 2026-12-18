@@ -514,12 +514,12 @@ export default function MapView({
     const content = food
       ? `<i class="ph-bold ph-fork-knife" style="font-size: 14px;"></i>`
       : `${stop.stepNumber ?? idx + 1}`;
-    const bgColor = food ? "#10b981" : isActive ? "#ff5a5f" : "#1F1F1F";
+    const bgColor = food ? "#157347" : isActive ? "#CC333C" : "#1E1D1A";
     const scale = isActive ? "scale(1.2)" : "scale(1)";
     const halo = isActive
       ? food
-        ? "0 0 0 4px rgba(16,185,129,0.35), 0 4px 10px rgba(0,0,0,0.4)"
-        : "0 0 0 4px rgba(255,90,95,0.35), 0 4px 10px rgba(0,0,0,0.4)"
+        ? "0 0 0 4px rgba(21,115,71,0.32), 0 4px 10px rgba(0,0,0,0.4)"
+        : "0 0 0 4px rgba(204,51,60,0.32), 0 4px 10px rgba(0,0,0,0.4)"
       : "0 3px 6px rgba(0,0,0,0.3)";
 
     return L.divIcon({
@@ -556,7 +556,7 @@ export default function MapView({
         <div className="absolute top-2.5 right-2.5 z-[500] flex flex-col items-end gap-1.5 max-w-[calc(100%-60px)] pointer-events-none">
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <div
-              className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-md"
+              className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong shadow-md"
               role="group"
               aria-label="Map style"
             >
@@ -570,8 +570,8 @@ export default function MapView({
                     aria-pressed={active}
                     className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
                       active
-                        ? "bg-dark text-warm-white shadow-2xs"
-                        : "text-[#525252] hover:text-dark dark:text-gray-300 dark:hover:text-white"
+                        ? "bg-inverted text-inverted-fg shadow-2xs"
+                        : "text-text-secondary hover:text-dark"
                     }`}
                   >
                     {opt.label}
@@ -587,7 +587,7 @@ export default function MapView({
                 rel="noreferrer"
                 title={uiLabels.fullRoute}
                 aria-label={uiLabels.fullRoute}
-                className="pointer-events-auto inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-airbnb-coral text-white! text-[10.5px] font-semibold shadow-md hover:bg-[#e1494e] transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="pointer-events-auto inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-accent-solid text-white! text-[10.5px] font-semibold shadow-md hover:bg-accent-solid-hover transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               >
                 <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
                   <GoogleMapsIcon className="h-2.5 w-auto" />
@@ -600,7 +600,7 @@ export default function MapView({
               <button
                 type="button"
                 onClick={onExpandFullScreen}
-                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10.5px] font-semibold text-dark dark:text-white shadow-md hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10.5px] font-semibold text-dark shadow-md hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 title={uiLabels.expandMap}
                 aria-label={uiLabels.expandMap}
               >
@@ -611,7 +611,7 @@ export default function MapView({
           </div>
 
           {locationError && (
-            <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-amber-600/95 text-white text-[10.5px] font-semibold shadow-md">
+            <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-warning-solid text-white text-[10.5px] font-semibold shadow-md">
               {uiLabels.locationUnavailable}
             </div>
           )}
@@ -619,19 +619,19 @@ export default function MapView({
 
         {/* Bottom-Left Compact Legend Pill (above Leaflet scale control) */}
         <div className="absolute bottom-7 left-2.5 z-[500] pointer-events-none">
-          <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-full bg-warm-white/92 dark:bg-[#1A1A1A]/90 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10px] font-semibold text-dark dark:text-white shadow-sm">
+          <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10px] font-semibold text-dark shadow-sm">
             <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#1F1F1F] dark:bg-gray-200"></span>
+              <span className="w-2 h-2 rounded-full bg-[#1E1D1A] dark:bg-[#F4F2EC]"></span>
               <span>{uiLabels.stops}</span>
             </span>
             {validStops.some(isFoodStop) && (
               <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#10b981]"></span>
+                <span className="w-2 h-2 rounded-full bg-[#157347]"></span>
                 <span>{uiLabels.food}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#2C4A3B]"></span>
+              <span className="w-2 h-2 rounded-full bg-[#244234]"></span>
               <span>{uiLabels.stay}</span>
             </span>
           </div>
@@ -650,8 +650,8 @@ export default function MapView({
             title={uiLabels.myLocation}
             className={`pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full backdrop-blur-md border text-[10.5px] font-semibold shadow-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
               userLocation
-                ? "bg-sky-500 text-white border-sky-400"
-                : "bg-warm-white/95 dark:bg-[#1A1A1A]/95 border-black/10 dark:border-white/15 text-dark dark:text-white hover:bg-soft-beige dark:hover:bg-white/10"
+                ? "bg-info-solid text-white border-info-solid"
+                : "bg-warm-white/95 border-border-strong text-dark hover:bg-soft-beige"
             }`}
           >
             <i
@@ -668,9 +668,9 @@ export default function MapView({
             onClick={() => setStayTrigger((prev) => prev + 1)}
             aria-label={uiLabels.focusStay}
             title={uiLabels.focusStay}
-            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10.5px] font-semibold text-dark dark:text-white shadow-md hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10.5px] font-semibold text-dark shadow-md hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
           >
-            <i className="ph-fill ph-house text-[#2C4A3B] dark:text-emerald-400 text-[11px]" aria-hidden="true"></i>
+            <i className="ph-fill ph-house text-forest-text text-[11px]" aria-hidden="true"></i>
             <span className="hidden sm:inline">{uiLabels.focusStay}</span>
           </button>
 
@@ -679,7 +679,7 @@ export default function MapView({
             onClick={() => setResetTrigger((prev) => prev + 1)}
             aria-label={uiLabels.resetView}
             title={uiLabels.resetView}
-            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-black/10 dark:border-white/15 text-[10.5px] font-semibold text-dark dark:text-white shadow-md hover:bg-soft-beige dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10.5px] font-semibold text-dark shadow-md hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
           >
             <i className="ph-bold ph-arrows-in-simple text-[11px]" aria-hidden="true"></i>
             <span>{uiLabels.resetView}</span>
@@ -721,8 +721,8 @@ export default function MapView({
                 center={[userLocation.lat, userLocation.lng]}
                 radius={userLocation.accuracy}
                 pathOptions={{
-                  color: "#0ea5e9",
-                  fillColor: "#0ea5e9",
+                  color: "#0369A1",
+                  fillColor: "#0369A1",
                   fillOpacity: 0.14,
                   weight: 1.5,
                 }}
@@ -733,7 +733,7 @@ export default function MapView({
                   className: "custom-leaflet-icon",
                   iconSize: [18, 18],
                   iconAnchor: [9, 9],
-                  html: `<div style="background-color: #0ea5e9; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 4px rgba(14,165,233,0.3), 0 2px 6px rgba(0,0,0,0.35);"></div>`,
+                  html: `<div style="background-color: #0369A1; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 4px rgba(3,105,161,0.28), 0 2px 6px rgba(0,0,0,0.35);"></div>`,
                 })}
               >
                 <Tooltip direction="top" offset={[0, -10]}>
@@ -751,7 +751,7 @@ export default function MapView({
               iconSize: [32, 32],
               iconAnchor: [16, 16],
               popupAnchor: [0, -16],
-              html: `<div style="background-color: #2C4A3B; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); border: 2px solid white;"><i class="ph-fill ph-house"></i></div>`,
+              html: `<div style="background-color: #244234; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); border: 2px solid white;"><i class="ph-fill ph-house"></i></div>`,
             })}
           >
             {!isModal && (
@@ -762,10 +762,10 @@ export default function MapView({
             <Popup className="custom-popup" closeButton={false} minWidth={200} maxWidth={200}>
               <div className="flex flex-col w-[200px]">
                 <div className="p-3 text-center">
-                  <div className="w-9 h-9 bg-green-50 dark:bg-white/5 text-green-700 dark:text-green-400 rounded-full flex items-center justify-center mx-auto mb-1.5 border border-green-100 dark:border-white/10">
+                  <div className="w-9 h-9 bg-success-soft text-success rounded-full flex items-center justify-center mx-auto mb-1.5 border border-success-border">
                     <i className="ph-fill ph-house text-lg" aria-hidden="true"></i>
                   </div>
-                  <h3 className="font-serif font-bold text-dark dark:text-white text-[15px] leading-tight mb-1">
+                  <h3 className="font-serif font-bold text-dark text-[15px] leading-tight mb-1">
                     Milan Farm Stays
                   </h3>
                   <p className="text-[11px] text-text-muted mb-2.5">Your beautiful home base.</p>
@@ -773,7 +773,7 @@ export default function MapView({
                     href="https://maps.app.goo.gl/zvLZC6bhSsjBys9p7"
                     target="_blank"
                     rel="noreferrer"
-                    className="map-cta-secondary flex items-center justify-center gap-1.5 w-full bg-cream dark:bg-white/5 text-dark! dark:text-white! dark:border dark:border-white/10 py-1.5 rounded-xl text-xs font-bold transition-colors hover:bg-soft-beige dark:hover:bg-white/10"
+                    className="map-cta-secondary flex items-center justify-center gap-1.5 w-full bg-soft-beige text-dark! border border-border py-1.5 rounded-xl text-xs font-bold transition-colors hover:bg-muted"
                   >
                     <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                     <span>{uiLabels.openInMaps}</span>
@@ -894,14 +894,14 @@ export default function MapView({
                           aria-hidden="true"
                         />
                         {stop.category && (
-                          <span className="absolute top-2 left-2 bg-warm-white/95 dark:bg-[#1A1A1A]/90 border border-black/5 dark:border-white/15 backdrop-blur-md px-2 py-0.5 rounded-full flex items-center text-[9px] font-bold uppercase tracking-[0.05em] text-dark dark:text-white shadow-sm">
+                          <span className="absolute top-2 left-2 bg-warm-white/95 border border-border backdrop-blur-md px-2 py-0.5 rounded-full flex items-center text-[9px] font-bold uppercase tracking-[0.05em] text-dark shadow-sm">
                             {stop.category}
                           </span>
                         )}
                       </div>
                     )}
                     <div className="p-3">
-                      <h3 className="font-serif font-bold text-dark dark:text-white text-[14.5px] leading-snug mb-1.5 line-clamp-2">
+                      <h3 className="font-serif font-bold text-dark text-[14.5px] leading-snug mb-1.5 line-clamp-2">
                         {!isFoodStop(stop) && (
                           <span className="text-text-muted tabular-nums mr-1.5">
                             #{stop.stepNumber ?? idx + 1}
@@ -909,10 +909,10 @@ export default function MapView({
                         )}
                         {stop.title}
                       </h3>
-                      <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-[#525252] dark:text-gray-300 font-medium mb-3">
+                      <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-text-secondary font-medium mb-3">
                         {stop.etaWindow && (
-                          <span className="flex items-center gap-1 font-semibold text-dark dark:text-white tabular-nums">
-                            <i className="ph-fill ph-clock-countdown text-forest-green dark:text-emerald-400" aria-hidden="true"></i>{" "}
+                          <span className="flex items-center gap-1 font-semibold text-dark tabular-nums">
+                            <i className="ph-fill ph-clock-countdown text-forest-text" aria-hidden="true"></i>{" "}
                             {stop.etaWindow}
                           </span>
                         )}
@@ -932,7 +932,7 @@ export default function MapView({
                           <button
                             type="button"
                             onClick={() => onOpenDetails(idx)}
-                            className="flex-1 flex items-center justify-center bg-cream/80 dark:bg-white/10 border border-border/70 dark:border-white/15 text-dark dark:text-white min-h-[32px] rounded-full text-[11px] font-semibold transition-colors hover:bg-soft-beige dark:hover:bg-white/15 cursor-pointer"
+                            className="flex-1 flex items-center justify-center bg-soft-beige border border-border-strong text-dark min-h-[32px] rounded-full text-[11px] font-semibold transition-colors hover:bg-muted cursor-pointer"
                           >
                             {uiLabels.details}
                           </button>
@@ -942,7 +942,7 @@ export default function MapView({
                             href={stop.mapsUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="map-cta-secondary flex-1 flex items-center justify-center gap-1.5 bg-warm-white dark:bg-white/5 border border-border/80 dark:border-white/15 text-dark! dark:text-white! min-h-[32px] rounded-full text-[11px] font-semibold shadow-2xs transition-colors hover:bg-soft-beige dark:hover:bg-white/10"
+                            className="map-cta-secondary flex-1 flex items-center justify-center gap-1.5 bg-warm-white border border-border-strong text-dark! min-h-[32px] rounded-full text-[11px] font-semibold shadow-2xs transition-colors hover:bg-soft-beige"
                           >
                             <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                             <span>{uiLabels.openInMaps}</span>
@@ -961,7 +961,7 @@ export default function MapView({
       {/* Grounded Bottom Stop Carousel in Full-Screen Modal (Zero Overlap with Map Pins or Nav) */}
       {isModal && validStops.length > 0 && (
         <div
-          className="shrink-0 bg-warm-white/98 dark:bg-[#1A1A1A] border-t border-border/75 dark:border-white/10 py-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_-6px_rgba(0,0,0,0.06)]"
+          className="shrink-0 bg-warm-white/98 border-t border-border py-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_-6px_rgba(0,0,0,0.06)]"
           aria-label="Itinerary stops carousel"
         >
           <div
@@ -979,8 +979,8 @@ export default function MapView({
                   }}
                   className={`relative snap-start shrink-0 w-[276px] sm:w-[300px] rounded-2xl border p-2.5 flex items-center gap-3 transition-[border-color,box-shadow,background-color] duration-150 has-[button.preview-focus-btn:focus-visible]:outline-2 has-[button.preview-focus-btn:focus-visible]:outline-airbnb-coral ${
                     isSelected
-                      ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 bg-warm-white dark:bg-[#242424] shadow-[0_4px_14px_-4px_rgba(255,90,95,0.2)]"
-                      : "border-border/75 dark:border-white/15 bg-cream/65 dark:bg-white/[0.04] hover:border-border"
+                      ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 bg-warm-white shadow-[0_4px_14px_-4px_rgba(var(--app-accent-rgb),0.22)]"
+                      : "border-border bg-soft-beige/65 hover:border-border-strong"
                   }`}
                 >
                   <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-soft-beige">
@@ -996,10 +996,10 @@ export default function MapView({
                     <span
                       className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full text-white text-[10px] font-bold tabular-nums flex items-center justify-center shadow-xs ring-2 ring-white/90 ${
                         food
-                          ? "bg-emerald-500"
+                          ? "bg-success-solid"
                           : isSelected
-                            ? "bg-airbnb-coral"
-                            : "bg-[#1F1F1F]"
+                            ? "bg-accent-solid"
+                            : "bg-[#1E1D1A]"
                       }`}
                     >
                       {food ? (
@@ -1014,14 +1014,14 @@ export default function MapView({
                     <button
                       type="button"
                       onClick={() => handlePreviewTap(idx)}
-                      className="preview-focus-btn block w-full text-left font-serif text-[14px] font-bold text-dark dark:text-white leading-snug truncate cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl"
+                      className="preview-focus-btn block w-full text-left font-serif text-[14px] font-bold text-dark leading-snug truncate cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl"
                     >
                       {stop.title}
                     </button>
-                    <div className="text-[11px] font-medium text-[#525252] dark:text-gray-300 tabular-nums truncate flex items-center gap-1">
+                    <div className="text-[11px] font-medium text-text-secondary tabular-nums truncate flex items-center gap-1">
                       {stop.etaWindow ? (
                         <>
-                          <i className="ph-fill ph-clock-countdown text-[11px] text-forest-green dark:text-emerald-400 shrink-0" aria-hidden="true"></i>
+                          <i className="ph-fill ph-clock-countdown text-[11px] text-forest-text shrink-0" aria-hidden="true"></i>
                           <span className="truncate">
                             {`${stop.etaWindow}${stop.drivingTime ? ` • ${stop.drivingTime}` : ""}`}
                           </span>
@@ -1039,7 +1039,7 @@ export default function MapView({
                         <button
                           type="button"
                           onClick={() => onOpenDetails(idx)}
-                          className="min-h-[30px] px-3 rounded-full bg-warm-white dark:bg-white/10 text-[11px] font-semibold text-dark dark:text-white border border-border/80 dark:border-white/15 cursor-pointer hover:bg-soft-beige dark:hover:bg-white/15 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                          className="min-h-[30px] px-3 rounded-full bg-warm-white text-[11px] font-semibold text-dark border border-border-strong cursor-pointer hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                         >
                           {uiLabels.details}
                         </button>
@@ -1049,7 +1049,7 @@ export default function MapView({
                           href={stop.mapsUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="map-cta-secondary inline-flex items-center justify-center gap-1.5 min-h-[30px] px-3 rounded-full bg-warm-white dark:bg-white/10 border border-border/80 dark:border-white/15 text-dark! dark:text-white! text-[11px] font-semibold shadow-2xs hover:bg-soft-beige dark:hover:bg-white/15 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                          className="map-cta-secondary inline-flex items-center justify-center gap-1.5 min-h-[30px] px-3 rounded-full bg-warm-white border border-border-strong text-dark! text-[11px] font-semibold shadow-2xs hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                         >
                           <GoogleMapsIcon className="h-3 w-auto shrink-0" />
                           <span>{uiLabels.openInMaps}</span>

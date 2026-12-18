@@ -22,7 +22,7 @@ export default function StaySection() {
         {/* Section Header with Section Divider */}
         <div className="flex items-center gap-4 mb-2.5 md:mb-3">
           <div className="flex-1 h-px bg-border"></div>
-          <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-muted/80 tracking-wide text-center uppercase">
+          <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
             {t("sectionTitle")}
           </h2>
           <div className="flex-1 h-px bg-border"></div>
@@ -39,8 +39,8 @@ export default function StaySection() {
             onClick={() => setActiveFilter("all")}
             className={`px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
               activeFilter === "all"
-                ? "bg-dark text-warm-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                : "bg-warm-white text-text-muted hover:text-text-main border border-border/80 hover:border-border"
+                ? "bg-inverted text-inverted-fg shadow-xs"
+                : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
             }`}
           >
             <span className="hidden sm:inline">{t("filterAll")}</span>
@@ -50,8 +50,8 @@ export default function StaySection() {
             onClick={() => setActiveFilter("2bhk")}
             className={`px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
               activeFilter === "2bhk"
-                ? "bg-dark text-warm-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                : "bg-warm-white text-text-muted hover:text-text-main border border-border/80 hover:border-border"
+                ? "bg-inverted text-inverted-fg shadow-xs"
+                : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
             }`}
           >
             <span className="hidden sm:inline">{t("filter2BHK")}</span>
@@ -61,8 +61,8 @@ export default function StaySection() {
             onClick={() => setActiveFilter("4bhk")}
             className={`px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
               activeFilter === "4bhk"
-                ? "bg-dark text-warm-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                : "bg-warm-white text-text-muted hover:text-text-main border border-border/80 hover:border-border"
+                ? "bg-inverted text-inverted-fg shadow-xs"
+                : "bg-warm-white text-text-secondary hover:text-text-main border border-border-strong/70 hover:border-border-strong"
             }`}
           >
             <span className="hidden sm:inline">{t("filter4BHK")}</span>
@@ -86,7 +86,7 @@ export default function StaySection() {
         </div>
 
         {/* Mobile Swipe Hint */}
-        <div className="flex md:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted/70 dark:text-neutral-400 mt-1 mb-4">
+        <div className="flex md:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted mt-1 mb-4">
           <i className="ph-bold ph-arrows-left-right text-xs"></i>
           <span>{t("swipeToExplore")}</span>
         </div>
@@ -96,7 +96,7 @@ export default function StaySection() {
           <Link
             href="/stay"
             prefetch="navigation"
-            className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-text-muted hover:text-airbnb-coral transition-colors px-4 py-2 rounded-full border border-border/70 hover:border-airbnb-coral/40 bg-warm-white/60 hover:bg-warm-white shadow-2xs"
+            className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-text-secondary hover:text-airbnb-coral transition-colors px-4 py-2 rounded-full border border-border-strong/70 hover:border-airbnb-coral/50 bg-warm-white/80 hover:bg-warm-white shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
           >
             <span>{t("viewComparisonAndRules")}</span>
             <i className="ph-bold ph-arrow-right text-xs"></i>

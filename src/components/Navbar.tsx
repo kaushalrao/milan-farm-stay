@@ -107,7 +107,7 @@ export default function Navbar() {
     <m.nav
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
         isScrolled 
-          ? "py-3 bg-warm-white/95 backdrop-blur-md shadow-sm border-b border-border/50" 
+          ? "py-3 bg-warm-white/95 backdrop-blur-md shadow-sm border-b border-border" 
           : "py-3 sm:py-3.5 bg-transparent border-b border-transparent"
       }`}
       aria-label="Main Navigation"
@@ -173,7 +173,7 @@ export default function Navbar() {
                     <a
                       href={item.href}
                       onClick={(e) => handleNavClick(e, item.href, item.isAnchor)}
-                      className={`font-medium transition-colors duration-300 ${isActive ? 'text-airbnb-coral' : 'text-text-main hover:text-airbnb-coral'}`}
+                      className={`font-medium transition-colors duration-300 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${isActive ? 'text-airbnb-coral' : 'text-text-main hover:text-airbnb-coral'}`}
                       aria-current={isActive ? "page" : undefined}
                     >
                       {item.label}
@@ -182,7 +182,7 @@ export default function Navbar() {
                     <Link
                       href={item.href}
                       prefetch="navigation"
-                      className="font-medium transition-colors duration-300 text-text-main hover:text-airbnb-coral"
+                      className="font-medium transition-colors duration-300 rounded-md text-text-main hover:text-airbnb-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                     >
                       {item.label}
                     </Link>
@@ -200,7 +200,7 @@ export default function Navbar() {
           <select
             value={locale}
             onChange={handleLanguageChange}
-            className="bg-transparent text-text-main font-medium border border-border/60 hover:border-border rounded-md px-1.5 py-1 sm:px-2 sm:py-1.5 focus:outline-none focus:ring-2 focus:ring-airbnb-coral/50 text-xs sm:text-sm md:text-base cursor-pointer transition-colors shrink-0"
+            className="bg-warm-white/80 text-text-main font-medium border border-border-strong/70 hover:border-border-strong rounded-md px-1.5 py-1 sm:px-2 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral text-xs sm:text-sm md:text-base cursor-pointer transition-colors shrink-0"
             aria-label="Select Language"
           >
             <option value="en">English</option>

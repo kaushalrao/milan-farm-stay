@@ -19,7 +19,7 @@ export default async function OrderFoodPage() {
         } as AbstractIntlMessages
       }
     >
-      <main className="min-h-screen bg-[#FCFBF8] dark:bg-[#1C1C1C] text-text-main font-sans">
+      <main className="min-h-screen bg-cream text-text-main font-sans">
         <FoodOrderForm />
       </main>
     </NextIntlClientProvider>

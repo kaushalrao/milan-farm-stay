@@ -172,10 +172,10 @@ export default function CoffeeOrderForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] dark:bg-[#121212] text-text-main font-sans pb-36 transition-colors duration-300">
+    <div className="min-h-screen bg-cream text-text-main font-sans pb-36 transition-colors duration-300">
       <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 relative">
         {/* Fixed Header */}
-        <header className="fixed top-0 left-0 right-0 z-50 bg-[#FBF9F5]/90 dark:bg-[#121212]/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-white/5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-cream/95 backdrop-blur-xl border-b border-border shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
           <div className="max-w-2xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
               <button
@@ -186,13 +186,13 @@ export default function CoffeeOrderForm() {
                     window.location.href = "/";
                   }
                 }}
-                className="p-1.5 sm:p-2 -ml-1 sm:-ml-2 hover:bg-stone-200/50 dark:hover:bg-white/5 rounded-full transition-colors shrink-0"
+                className="p-1.5 sm:p-2 -ml-1 sm:-ml-2 hover:bg-soft-beige rounded-full transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
                 aria-label="Go back"
               >
                 <ArrowLeft className="w-5 h-5 text-text-main" />
               </button>
 
-              <div className="w-8 h-8 rounded-full bg-[#4A3B2C]/10 dark:bg-[#d4a373]/20 flex items-center justify-center border border-[#4A3B2C]/20 dark:border-[#d4a373]/30 shrink-0 p-1 hidden sm:flex">
+              <div className="w-8 h-8 rounded-full bg-coffee-soft flex items-center justify-center border border-coffee-border shrink-0 p-1 hidden sm:flex">
                 <Image
                   src="/images/logo-emblem.png"
                   alt="Milan Farm Stays"
@@ -209,10 +209,10 @@ export default function CoffeeOrderForm() {
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-sm sm:text-base md:text-lg font-bold text-[#4A3B2C] dark:text-[#d4a373] leading-tight truncate">
+                <h1 className="text-sm sm:text-base md:text-lg font-bold text-coffee leading-tight truncate">
                   {t("title")}
                 </h1>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 font-medium leading-none truncate hidden sm:block">
+                <p className="text-[11px] text-text-muted font-medium leading-none truncate hidden sm:block">
                   {t("subtitle")}
                 </p>
               </div>
@@ -227,7 +227,7 @@ export default function CoffeeOrderForm() {
                   document.cookie = `NEXT_LOCALE=${e.target.value}; path=/; max-age=31536000`;
                   window.location.reload();
                 }}
-                className="bg-white dark:bg-transparent text-text-main font-semibold border border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[#4A3B2C]/40 text-[11px] sm:text-xs cursor-pointer shadow-2xs transition-colors"
+                className="bg-warm-white text-text-main font-semibold border border-border-strong/70 hover:border-border-strong rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee text-[11px] sm:text-xs cursor-pointer shadow-2xs transition-colors"
                 aria-label="Select Language"
               >
                 <option value="en">English</option>
@@ -243,23 +243,23 @@ export default function CoffeeOrderForm() {
 
         {/* Hero Section */}
         <div className="pt-24 sm:pt-28 pb-6 text-center">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#4A3B2C]/10 dark:bg-[#d4a373]/15 text-[#4A3B2C] dark:text-[#d4a373] text-xs font-semibold uppercase tracking-wider mb-4 border border-[#4A3B2C]/20 dark:border-[#d4a373]/20 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-coffee-soft text-coffee text-xs font-semibold uppercase tracking-wider mb-4 border border-coffee-border shadow-2xs">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t("directFromFarm")}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-[#F5F5F5] mb-3 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-dark mb-3 tracking-tight">
             {t("title")}
           </h2>
 
-          <p className="text-stone-600 dark:text-stone-400 text-sm sm:text-base max-w-lg mx-auto leading-relaxed mb-6 font-normal">
+          <p className="text-text-secondary text-sm sm:text-base max-w-lg mx-auto leading-relaxed mb-6 font-normal">
             {t("tagline")}
           </p>
 
           {/* 3D Floating Coffee Pack & Beans Animation */}
           <Coffee3DHero />
 
-          <p className="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 italic text-center mt-2.5 tracking-wide">
+          <p className="text-[11px] sm:text-xs text-text-muted italic text-center mt-2.5 tracking-wide">
             {t("packagingDisclaimer")}
           </p>
         </div>
@@ -274,22 +274,22 @@ export default function CoffeeOrderForm() {
           }`}
           aria-label="Guest details"
         >
-          <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl p-5 sm:p-6 border border-stone-200/90 dark:border-white/8 shadow-[0_4px_24px_rgba(74,59,44,0.05)] dark:shadow-xs">
-            <h3 className="text-base sm:text-lg font-serif font-bold text-stone-900 dark:text-white mb-1">
+          <div className="bg-warm-white rounded-3xl p-5 sm:p-6 border border-border shadow-sm">
+            <h3 className="text-base sm:text-lg font-serif font-bold text-dark mb-1">
               {t("guestDetailsTitle")}
             </h3>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mb-4">
+            <p className="text-xs text-text-muted mb-4">
               Enter your name so Host Athula Rao K can prepare your order.
             </p>
 
-            <div className="flex items-center bg-[#F8F6F0] dark:bg-[#242424] rounded-2xl px-4 py-3.5 border border-stone-200 dark:border-white/8 focus-within:border-[#4A3B2C] dark:focus-within:border-[#d4a373] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#4A3B2C]/15 focus-within:shadow-xs transition-all">
-              <User className="w-5 h-5 text-[#4A3B2C]/80 dark:text-[#d4a373]/80 mr-3 shrink-0" />
+            <div className="flex items-center bg-soft-beige/80 rounded-2xl px-4 py-3.5 border border-border focus-within:border-coffee focus-within:bg-warm-white focus-within:ring-3 focus-within:ring-coffee/15 focus-within:shadow-xs transition-all">
+              <User className="w-5 h-5 text-coffee mr-3 shrink-0" />
               <input
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder={t("yourNamePlaceholder")}
-                className="bg-transparent border-none outline-none text-stone-900 dark:text-white w-full text-base font-semibold placeholder:text-stone-400 dark:placeholder:text-stone-600"
+                className="bg-transparent border-none outline-none text-text-main w-full text-base font-semibold placeholder:text-text-muted"
               />
             </div>
           </div>
@@ -307,20 +307,20 @@ export default function CoffeeOrderForm() {
         >
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#4A3B2C] dark:bg-[#d4a373] text-white dark:text-[#1F1F1F] text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
+              <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
                 1
               </span>
               <div>
-                <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-white leading-tight">
+                <h3 className="text-lg sm:text-xl font-serif font-bold text-dark leading-tight">
                   {t("selectCoffeeType")}
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   {t("selectCoffeeTypeSubtitle")}
                 </p>
               </div>
             </div>
             {selectedCoffeeType && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-2.5 py-1 rounded-full shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shadow-2xs">
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Selected</span>
               </span>
@@ -335,49 +335,49 @@ export default function CoffeeOrderForm() {
               aria-checked={selectedCoffeeType === "arabica"}
               tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && setSelectedCoffeeType("arabica")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between ${
+              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                 selectedCoffeeType === "arabica"
-                  ? "bg-gradient-to-br from-[#FFFDF9] via-[#FAF6EE] to-[#F5EFE4] dark:bg-none dark:bg-[#231A12] border-2 border-[#4A3B2C] dark:border-[#d4a373] shadow-[0_8px_24px_rgba(74,59,44,0.10)] dark:shadow-[0_8px_24px_rgba(212,163,115,0.14)] ring-2 ring-[#4A3B2C]/20 dark:ring-[#d4a373]/40 scale-[1.01]"
-                  : "bg-white dark:bg-[#181818] border border-stone-200 dark:border-white/10 hover:border-[#4A3B2C]/40 dark:hover:border-white/20 hover:shadow-[0_4px_16px_rgba(74,59,44,0.06)] active:scale-[0.99]"
+                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
+                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#4A3B2C]/10 dark:bg-[#d4a373]/20 text-[#4A3B2C] dark:text-[#d4a373] border border-[#4A3B2C]/15 dark:border-[#d4a373]/30">
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coffee-soft text-coffee border border-coffee-border">
                     {t("arabicaBadge")}
                   </span>
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                       selectedCoffeeType === "arabica"
-                        ? "bg-[#4A3B2C] text-white dark:bg-[#d4a373] dark:text-[#18110B] shadow-xs"
-                        : "border-2 border-stone-300 dark:border-stone-600 hover:border-[#4A3B2C] dark:hover:border-[#d4a373]"
+                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                        : "border-2 border-border-strong hover:border-coffee"
                     }`}
                   >
                     {selectedCoffeeType === "arabica" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                   </div>
                 </div>
 
-                <h4 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-[#FDFBF7] mb-1">
+                <h4 className="text-lg sm:text-xl font-serif font-bold text-dark mb-1">
                   {t("arabicaTitle")}
                 </h4>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#4A3B2C]/[0.08] dark:bg-[#d4a373]/15 text-[11px] font-semibold text-[#4A3B2C] dark:text-[#d4a373] mb-2 border border-[#4A3B2C]/12 dark:border-[#d4a373]/25">
+                <div className="inline-block px-2.5 py-0.5 rounded-md bg-coffee-soft text-[11px] font-semibold text-coffee mb-2 border border-coffee-border">
                   {t("arabicaRatio")}
                 </div>
-                <p className="text-[11px] font-bold text-[#4A3B2C] dark:text-[#d4a373] mb-2">
+                <p className="text-[11px] font-bold text-coffee mb-2">
                   250g ₹175 · 500g ₹350 · 1 kg ₹700
                 </p>
 
-                <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-3">
+                <p className="text-xs text-text-secondary leading-relaxed mb-3">
                   {t("arabicaDesc")}
                 </p>
               </div>
 
               {/* Tasting Notes */}
-              <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-stone-200/80 dark:border-white/10">
+              <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
                 {[t("note1"), t("note2"), t("note4")].map((note, i) => (
                   <span
                     key={i}
-                    className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-[#F6F1EA] text-[#4A3B2C] border border-[#4A3B2C]/15 dark:bg-[#2A2016] dark:text-[#E8D5C4] dark:border-[#d4a373]/20"
+                    className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-warm-white text-coffee border border-coffee-border"
                   >
                     {note}
                   </span>
@@ -392,49 +392,49 @@ export default function CoffeeOrderForm() {
               aria-checked={selectedCoffeeType === "robusta"}
               tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && setSelectedCoffeeType("robusta")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between ${
+              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                 selectedCoffeeType === "robusta"
-                  ? "bg-gradient-to-br from-[#FFFDF9] via-[#FAF6EE] to-[#F5EFE4] dark:bg-none dark:bg-[#231A12] border-2 border-[#4A3B2C] dark:border-[#d4a373] shadow-[0_8px_24px_rgba(74,59,44,0.10)] dark:shadow-[0_8px_24px_rgba(212,163,115,0.14)] ring-2 ring-[#4A3B2C]/20 dark:ring-[#d4a373]/40 scale-[1.01]"
-                  : "bg-white dark:bg-[#181818] border border-stone-200 dark:border-white/10 hover:border-[#4A3B2C]/40 dark:hover:border-white/20 hover:shadow-[0_4px_16px_rgba(74,59,44,0.06)] active:scale-[0.99]"
+                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
+                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/25 dark:border-amber-500/30">
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-warning-soft text-warning border border-warning-border">
                     {t("robustaBadge")}
                   </span>
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                       selectedCoffeeType === "robusta"
-                        ? "bg-[#4A3B2C] text-white dark:bg-[#d4a373] dark:text-[#18110B] shadow-xs"
-                        : "border-2 border-stone-300 dark:border-stone-600 hover:border-[#4A3B2C] dark:hover:border-[#d4a373]"
+                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                        : "border-2 border-border-strong hover:border-coffee"
                     }`}
                   >
                     {selectedCoffeeType === "robusta" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                   </div>
                 </div>
 
-                <h4 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-[#FDFBF7] mb-1">
+                <h4 className="text-lg sm:text-xl font-serif font-bold text-dark mb-1">
                   {t("robustaTitle")}
                 </h4>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/10 dark:bg-amber-500/20 text-[11px] font-semibold text-amber-800 dark:text-amber-300 mb-2 border border-amber-500/20 dark:border-amber-500/30">
+                <div className="inline-block px-2.5 py-0.5 rounded-md bg-warning-soft text-[11px] font-semibold text-warning mb-2 border border-warning-border">
                   {t("robustaRatio")}
                 </div>
-                <p className="text-[11px] font-bold text-amber-900 dark:text-amber-300 mb-2">
+                <p className="text-[11px] font-bold text-warning mb-2">
                   250g ₹150 · 500g ₹300 · 1 kg ₹600
                 </p>
 
-                <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-3">
+                <p className="text-xs text-text-secondary leading-relaxed mb-3">
                   {t("robustaDesc")}
                 </p>
               </div>
 
               {/* Tasting Notes */}
-              <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-stone-200/80 dark:border-white/10">
+              <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
                 {["Strong Body", "Roasted Cocoa", "Thick Crema"].map((note, i) => (
                   <span
                     key={i}
-                    className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-[#F6F1EA] text-[#4A3B2C] border border-[#4A3B2C]/15 dark:bg-[#2A2016] dark:text-[#E8D5C4] dark:border-[#d4a373]/20"
+                    className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-warm-white text-coffee border border-coffee-border"
                   >
                     {note}
                   </span>
@@ -456,20 +456,20 @@ export default function CoffeeOrderForm() {
         >
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#4A3B2C] dark:bg-[#d4a373] text-white dark:text-[#1F1F1F] text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
+              <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
                 2
               </span>
               <div>
-                <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-white leading-tight">
+                <h3 className="text-lg sm:text-xl font-serif font-bold text-dark leading-tight">
                   {t("selectPowderType")}
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   {t("selectPowderTypeSubtitle")}
                 </p>
               </div>
             </div>
             {selectedPowderType && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-2.5 py-1 rounded-full shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shadow-2xs">
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Selected</span>
               </span>
@@ -484,44 +484,44 @@ export default function CoffeeOrderForm() {
               aria-checked={selectedPowderType === "filter"}
               tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && setSelectedPowderType("filter")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between ${
+              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                 selectedPowderType === "filter"
-                  ? "bg-gradient-to-br from-[#FFFDF9] via-[#FAF6EE] to-[#F5EFE4] dark:bg-none dark:bg-[#231A12] border-2 border-[#4A3B2C] dark:border-[#d4a373] shadow-[0_8px_24px_rgba(74,59,44,0.10)] dark:shadow-[0_8px_24px_rgba(212,163,115,0.14)] ring-2 ring-[#4A3B2C]/20 dark:ring-[#d4a373]/40 scale-[1.01]"
-                  : "bg-white dark:bg-[#181818] border border-stone-200 dark:border-white/10 hover:border-[#4A3B2C]/40 dark:hover:border-white/20 hover:shadow-[0_4px_16px_rgba(74,59,44,0.06)] active:scale-[0.99]"
+                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
+                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#4A3B2C]/10 dark:bg-[#d4a373]/20 text-[#4A3B2C] dark:text-[#d4a373] border border-[#4A3B2C]/15 dark:border-[#d4a373]/30">
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coffee-soft text-coffee border border-coffee-border">
                     <Coffee className="w-3 h-3" />
                     <span>Traditional Drip</span>
                   </span>
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                       selectedPowderType === "filter"
-                        ? "bg-[#4A3B2C] text-white dark:bg-[#d4a373] dark:text-[#18110B] shadow-xs"
-                        : "border-2 border-stone-300 dark:border-stone-600 hover:border-[#4A3B2C] dark:hover:border-[#d4a373]"
+                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                        : "border-2 border-border-strong hover:border-coffee"
                     }`}
                   >
                     {selectedPowderType === "filter" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                   </div>
                 </div>
 
-                <h4 className="text-base sm:text-lg font-serif font-bold text-stone-900 dark:text-[#FDFBF7] mb-0.5">
+                <h4 className="text-base sm:text-lg font-serif font-bold text-dark mb-0.5">
                   {t("filterPowderTitle")}
                 </h4>
-                <p className="text-[11px] font-semibold text-[#4A3B2C] dark:text-[#d4a373] mb-2">
+                <p className="text-[11px] font-semibold text-coffee mb-2">
                   {t("filterPowderSubtitle")}
                 </p>
 
-                <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                <p className="text-xs text-text-secondary leading-relaxed">
                   {t("filterPowderDesc")}
                 </p>
               </div>
 
-              <div className="mt-3.5 pt-2.5 border-t border-stone-200/80 dark:border-white/10">
-                <span className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Ideal for: <strong className="text-stone-800 dark:text-stone-100 font-semibold">Brass/Steel Filter, French Press</strong>
+              <div className="mt-3.5 pt-2.5 border-t border-border">
+                <span className="text-[11px] text-text-muted">
+                  Ideal for: <strong className="text-dark font-semibold">Brass/Steel Filter, French Press</strong>
                 </span>
               </div>
             </div>
@@ -533,44 +533,44 @@ export default function CoffeeOrderForm() {
               aria-checked={selectedPowderType === "nice"}
               tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && setSelectedPowderType("nice")}
-              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between ${
+              className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                 selectedPowderType === "nice"
-                  ? "bg-gradient-to-br from-[#FFFDF9] via-[#FAF6EE] to-[#F5EFE4] dark:bg-none dark:bg-[#231A12] border-2 border-[#4A3B2C] dark:border-[#d4a373] shadow-[0_8px_24px_rgba(74,59,44,0.10)] dark:shadow-[0_8px_24px_rgba(212,163,115,0.14)] ring-2 ring-[#4A3B2C]/20 dark:ring-[#d4a373]/40 scale-[1.01]"
-                  : "bg-white dark:bg-[#181818] border border-stone-200 dark:border-white/10 hover:border-[#4A3B2C]/40 dark:hover:border-white/20 hover:shadow-[0_4px_16px_rgba(74,59,44,0.06)] active:scale-[0.99]"
+                  ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
+                  : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-900 dark:text-emerald-300 border border-emerald-500/30 dark:border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-success-soft text-success border border-success-border">
                     <Sparkles className="w-3 h-3" />
                     <span>Fine Grind</span>
                   </span>
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                       selectedPowderType === "nice"
-                        ? "bg-[#4A3B2C] text-white dark:bg-[#d4a373] dark:text-[#18110B] shadow-xs"
-                        : "border-2 border-stone-300 dark:border-stone-600 hover:border-[#4A3B2C] dark:hover:border-[#d4a373]"
+                        ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                        : "border-2 border-border-strong hover:border-coffee"
                     }`}
                   >
                     {selectedPowderType === "nice" && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                   </div>
                 </div>
 
-                <h4 className="text-base sm:text-lg font-serif font-bold text-stone-900 dark:text-[#FDFBF7] mb-0.5">
+                <h4 className="text-base sm:text-lg font-serif font-bold text-dark mb-0.5">
                   {t("nicePowderTitle")}
                 </h4>
-                <p className="text-[11px] font-semibold text-[#4A3B2C] dark:text-[#d4a373] mb-2">
+                <p className="text-[11px] font-semibold text-coffee mb-2">
                   {t("nicePowderSubtitle")}
                 </p>
 
-                <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                <p className="text-xs text-text-secondary leading-relaxed">
                   {t("nicePowderDesc")}
                 </p>
               </div>
 
-              <div className="mt-3.5 pt-2.5 border-t border-stone-200/80 dark:border-white/10">
-                <span className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Ideal for: <strong className="text-stone-800 dark:text-stone-100 font-semibold">Stovetop Boil, Instant Decoction, Moka Pot</strong>
+              <div className="mt-3.5 pt-2.5 border-t border-border">
+                <span className="text-[11px] text-text-muted">
+                  Ideal for: <strong className="text-dark font-semibold">Stovetop Boil, Instant Decoction, Moka Pot</strong>
                 </span>
               </div>
             </div>
@@ -589,16 +589,16 @@ export default function CoffeeOrderForm() {
         >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#4A3B2C] dark:bg-[#d4a373] text-white dark:text-[#1F1F1F] text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
+              <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
                 3
               </span>
               <div>
-                <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-white leading-tight">
+                <h3 className="text-lg sm:text-xl font-serif font-bold text-dark leading-tight">
                   {t("selectQuantity")}
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   {selectedCoffeeType && selectedPowderType ? (
-                    <span className="inline-flex items-center gap-1.5 bg-[#4A3B2C]/[0.08] dark:bg-[#d4a373]/15 text-[#4A3B2C] dark:text-[#d4a373] border border-[#4A3B2C]/15 dark:border-[#d4a373]/20 px-2 py-0.5 rounded-md font-semibold text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 bg-coffee-soft text-coffee border border-coffee-border px-2 py-0.5 rounded-md font-semibold text-[11px]">
                       {selectedCoffeeType === "arabica" ? "Arabica 80/20" : "Robusta 80/20"} • {selectedPowderType === "filter" ? "Filter Grind" : "Nice Grind"}
                     </span>
                   ) : (
@@ -608,7 +608,7 @@ export default function CoffeeOrderForm() {
               </div>
             </div>
             {totalItemsCount > 0 && (
-              <span className="text-xs font-bold text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-white/10 px-2.5 py-1 rounded-full border border-stone-200/80 dark:border-white/10">
+              <span className="text-xs font-bold text-text-secondary bg-soft-beige px-2.5 py-1 rounded-full border border-border">
                 {totalItemsCount} {totalItemsCount === 1 ? "pack" : "packs"}
               </span>
             )}
@@ -634,8 +634,8 @@ export default function CoffeeOrderForm() {
                   key={pack.id}
                   className={`relative rounded-2xl p-4 sm:p-5 transition-all duration-200 border ${
                     isSelected
-                      ? "bg-gradient-to-br from-[#FFFDF9] to-[#FAF6EE] dark:bg-none dark:bg-[#231A12] border-2 border-[#4A3B2C] dark:border-[#d4a373] shadow-[0_8px_24px_rgba(74,59,44,0.08)] dark:shadow-[0_8px_24px_rgba(212,163,115,0.12)] ring-1 ring-[#4A3B2C]/20 dark:ring-[#d4a373]/30"
-                      : "bg-white dark:bg-[#181818] border border-stone-200 dark:border-white/10 hover:border-[#4A3B2C]/40 dark:hover:border-white/20 hover:shadow-[0_4px_16px_rgba(74,59,44,0.05)]"
+                      ? "bg-soft-beige border-2 border-coffee shadow-md ring-1 ring-coffee/20"
+                      : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
                   {/* Badge */}
@@ -644,10 +644,10 @@ export default function CoffeeOrderForm() {
                       <span
                         className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                           pack.isPopular
-                            ? "bg-[#4A3B2C] text-[#FFFDF9] dark:bg-[#d4a373] dark:text-[#18110B] shadow-xs"
+                            ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
                             : pack.id === "1kg"
-                            ? "bg-amber-100 text-amber-900 border border-amber-300/70 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-700/50"
-                            : "bg-stone-100 text-stone-700 border border-stone-200 dark:bg-[#2A2A2A] dark:text-stone-200 dark:border-stone-700"
+                            ? "bg-warning-soft text-warning border border-warning-border"
+                            : "bg-soft-beige text-text-secondary border border-border"
                         }`}
                       >
                         {pack.badge}
@@ -658,32 +658,32 @@ export default function CoffeeOrderForm() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 pr-16 sm:pr-20">
                       <div className="flex items-baseline gap-2 mb-1">
-                        <h4 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 dark:text-white">
+                        <h4 className="text-xl sm:text-2xl font-serif font-bold text-dark">
                           {pack.weightLabel}
                         </h4>
-                        <span className="text-lg sm:text-xl font-bold text-[#4A3B2C] dark:text-[#d4a373]">
+                        <span className="text-lg sm:text-xl font-bold text-coffee">
                           {unitPrice !== null
                             ? `₹${unitPrice}`
                             : `₹${priceRange.min} – ₹${priceRange.max}`}
                         </span>
                       </div>
-                      <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
                         {desc}
                       </p>
                     </div>
                   </div>
 
                   {/* Stepper Controls */}
-                  <div className="mt-4 pt-3.5 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between">
-                    <div className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                  <div className="mt-4 pt-3.5 border-t border-border flex items-center justify-between">
+                    <div className="text-xs font-medium text-text-muted">
                       {qty > 0 ? (
-                        <span className="text-[#4A3B2C] dark:text-[#d4a373] font-bold bg-[#4A3B2C]/10 dark:bg-[#d4a373]/20 px-2.5 py-1 rounded-md border border-[#4A3B2C]/15 dark:border-[#d4a373]/30">
+                        <span className="text-coffee font-bold bg-coffee-soft px-2.5 py-1 rounded-md border border-coffee-border">
                           {unitPrice !== null
                             ? `Subtotal: ₹${unitPrice * qty}`
                             : `Subtotal: ₹${priceRange.min * qty} – ₹${priceRange.max * qty}`}
                         </span>
                       ) : (
-                        <span className="text-stone-400 dark:text-stone-500">Tap + to add</span>
+                        <span className="text-text-muted">Tap + to add</span>
                       )}
                     </div>
 
@@ -694,21 +694,21 @@ export default function CoffeeOrderForm() {
                         aria-label={`Decrease ${pack.weightLabel}`}
                         className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                           qty > 0
-                            ? "bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 dark:bg-[#2E2218] dark:hover:bg-[#3D2D20] dark:text-stone-100 dark:border-white/20 active:scale-95 shadow-2xs cursor-pointer"
-                            : "bg-stone-100/60 dark:bg-white/[0.04] text-stone-300 dark:text-stone-600 border border-stone-200/60 dark:border-white/5 cursor-not-allowed"
+                            ? "bg-soft-beige hover:bg-muted text-dark border border-border-strong active:scale-95 shadow-2xs cursor-pointer"
+                            : "bg-muted text-text-muted/60 border border-border opacity-65 cursor-not-allowed"
                         }`}
                       >
                         <Minus className="w-4 h-4" />
                       </button>
 
-                      <span className="w-8 text-center font-bold text-base text-stone-900 dark:text-white">
+                      <span className="w-8 text-center font-bold text-base text-dark">
                         {qty}
                       </span>
 
                       <button
                         onClick={() => handleIncrement(pack.id)}
                         aria-label={`Increase ${pack.weightLabel}`}
-                        className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#4A3B2C] hover:bg-[#3B2818] text-white dark:bg-[#d4a373] dark:text-[#18110B] dark:hover:bg-[#e0b284] shadow-xs active:scale-95 transition-all cursor-pointer font-bold"
+                        className="w-9 h-9 rounded-xl flex items-center justify-center bg-coffee-solid hover:bg-coffee-solid-hover text-coffee-solid-fg shadow-xs active:scale-95 transition-all cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
                       >
                         <Plus className="w-4 h-4 stroke-[2.5]" />
                       </button>
@@ -722,18 +722,18 @@ export default function CoffeeOrderForm() {
       </div>
 
       {/* Sticky Bottom Order Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#121212]/95 backdrop-blur-xl border-t border-stone-200/90 dark:border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-6px_25px_rgba(0,0,0,0.07)]">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-warm-white/95 backdrop-blur-xl border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-6px_25px_rgba(0,0,0,0.08)]">
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
           <div className="flex flex-col">
-            <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+            <div className="flex items-center gap-1.5 text-xs text-text-muted">
               <span>{t("totalWeight")}:</span>
-              <span className="font-bold text-stone-800 dark:text-stone-200 bg-stone-100 dark:bg-white/10 px-2 py-0.5 rounded-md text-[11px]">
+              <span className="font-bold text-dark bg-soft-beige px-2 py-0.5 rounded-md text-[11px]">
                 {totalItemsCount > 0 ? formattedWeight : "0g"}
               </span>
             </div>
             <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">₹</span>
-              <span className="text-2xl font-bold font-serif text-[#4A3B2C] dark:text-[#d4a373]">
+              <span className="text-xs font-semibold text-text-muted">₹</span>
+              <span className="text-2xl font-bold font-serif text-coffee">
                 {totalItemsCount > 0 && !selectedCoffeeType
                   ? `${minTotalAmount}–${maxTotalAmount}`
                   : totalAmount}
@@ -743,10 +743,10 @@ export default function CoffeeOrderForm() {
 
           <button
             onClick={handleCheckoutClick}
-            className={`flex-1 max-w-xs py-3.5 px-4 sm:px-6 rounded-2xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
+            className={`flex-1 max-w-xs py-3.5 px-4 sm:px-6 rounded-2xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp ${
               isOrderValid
-                ? "bg-[#25D366] hover:bg-[#20b858] text-white shadow-[0_4px_16px_rgba(37,211,102,0.35)] active:scale-[0.98] cursor-pointer"
-                : "bg-stone-100 dark:bg-white/10 text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-white/10 hover:bg-stone-200/70 dark:hover:bg-white/15 cursor-pointer shadow-none"
+                ? "bg-whatsapp hover:bg-whatsapp-hover text-white shadow-md shadow-whatsapp/30 active:scale-[0.98] cursor-pointer"
+                : "bg-muted text-text-secondary border border-border-strong hover:bg-soft-beige cursor-pointer shadow-none"
             }`}
           >
             {isOrderValid && (
@@ -773,58 +773,58 @@ export default function CoffeeOrderForm() {
       {isConfirmModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
           <div
-            className="w-full max-w-lg bg-white dark:bg-[#1A1A1A] rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-warm-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-border max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-[#4A3B2C]/10 dark:bg-[#d4a373]/20 flex items-center justify-center text-[#4A3B2C] dark:text-[#d4a373] border border-[#4A3B2C]/15 dark:border-[#d4a373]/20">
+                <div className="w-10 h-10 rounded-full bg-coffee-soft flex items-center justify-center text-coffee border border-coffee-border">
                   <Coffee className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">
+                  <h3 className="text-lg font-serif font-bold text-dark">
                     {t("confirmTitle")}
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                  <p className="text-xs text-text-muted">
                     Host Athula Rao K (+91 {HOST_PHONE_NUMBER})
                   </p>
                 </div>
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mb-4 leading-relaxed">
+            <p className="text-xs sm:text-sm text-text-secondary mb-4 leading-relaxed">
               {t("confirmSubtitle")}
             </p>
 
             {/* Order Review List */}
-            <div className="bg-[#FAF8F5] dark:bg-[#181818] rounded-2xl p-4 border border-stone-200/90 dark:border-white/10 mb-4 flex flex-col gap-3">
-              <div className="flex justify-between items-center pb-2.5 border-b border-stone-200/80 dark:border-white/10 text-xs text-stone-600 dark:text-stone-300">
-                <span>Guest: <strong className="text-stone-900 dark:text-white font-semibold">{customerName}</strong></span>
-                <span>Total Weight: <strong className="text-stone-900 dark:text-white font-semibold">{formattedWeight}</strong></span>
+            <div className="bg-soft-beige/65 rounded-2xl p-4 border border-border mb-4 flex flex-col gap-3">
+              <div className="flex justify-between items-center pb-2.5 border-b border-border text-xs text-text-secondary">
+                <span>Guest: <strong className="text-dark font-semibold">{customerName}</strong></span>
+                <span>Total Weight: <strong className="text-dark font-semibold">{formattedWeight}</strong></span>
               </div>
 
               {/* Selections Summary */}
-              <div className="grid grid-cols-2 gap-2 pb-2.5 border-b border-stone-200/80 dark:border-white/10">
-                <div className="bg-white dark:bg-[#222222] rounded-xl p-2.5 border border-stone-200/80 dark:border-white/10 shadow-2xs">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block mb-0.5">
+              <div className="grid grid-cols-2 gap-2 pb-2.5 border-b border-border">
+                <div className="bg-warm-white rounded-xl p-2.5 border border-border shadow-2xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-0.5">
                     {t("coffeeTypeLabel")}
                   </span>
-                  <span className="text-xs font-bold text-[#4A3B2C] dark:text-[#d4a373] block truncate">
+                  <span className="text-xs font-bold text-coffee block truncate">
                     {selectedCoffeeType === "arabica" ? t("arabicaTitle") : t("robustaTitle")}
                   </span>
-                  <span className="text-[10px] text-stone-500 dark:text-stone-400 block">
+                  <span className="text-[10px] text-text-muted block">
                     {selectedCoffeeType === "arabica" ? t("arabicaRatio") : t("robustaRatio")}
                   </span>
                 </div>
 
-                <div className="bg-white dark:bg-[#222222] rounded-xl p-2.5 border border-stone-200/80 dark:border-white/10 shadow-2xs">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block mb-0.5">
+                <div className="bg-warm-white rounded-xl p-2.5 border border-border shadow-2xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-0.5">
                     {t("powderTypeLabel")}
                   </span>
-                  <span className="text-xs font-bold text-[#4A3B2C] dark:text-[#d4a373] block truncate">
+                  <span className="text-xs font-bold text-coffee block truncate">
                     {selectedPowderType === "filter" ? t("filterPowderTitle") : t("nicePowderTitle")}
                   </span>
-                  <span className="text-[10px] text-stone-500 dark:text-stone-400 block">
+                  <span className="text-[10px] text-text-muted block">
                     {selectedPowderType === "filter" ? t("filterPowderSubtitle") : t("nicePowderSubtitle")}
                   </span>
                 </div>
@@ -838,36 +838,36 @@ export default function CoffeeOrderForm() {
                   const unitPrice = getPackPrice(pack, selectedCoffeeType);
                   return (
                     <div key={pack.id} className="flex justify-between items-center text-sm">
-                      <span className="font-semibold text-stone-900 dark:text-white">
+                      <span className="font-semibold text-dark">
                         {qty}x {pack.weightLabel}
                       </span>
-                      <span className="font-bold text-[#4A3B2C] dark:text-[#d4a373]">
+                      <span className="font-bold text-coffee">
                         ₹{unitPrice * qty}
                       </span>
                     </div>
                   );
                 })}
 
-              <div className="flex justify-between items-center pt-2.5 mt-1 border-t border-stone-200/80 dark:border-white/5 font-bold">
-                <span className="text-sm text-stone-900 dark:text-white">{t("totalAmount")}</span>
-                <span className="text-lg text-[#4A3B2C] dark:text-[#d4a373]">₹{totalAmount}</span>
+              <div className="flex justify-between items-center pt-2.5 mt-1 border-t border-border font-bold">
+                <span className="text-sm text-dark">{t("totalAmount")}</span>
+                <span className="text-lg text-coffee">₹{totalAmount}</span>
               </div>
             </div>
 
-            <p className="text-[11px] text-stone-500 dark:text-stone-400 italic text-center mb-4 tracking-wide">
+            <p className="text-[11px] text-text-muted italic text-center mb-4 tracking-wide">
               {t("packagingDisclaimer")}
             </p>
 
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsConfirmModalOpen(false)}
-                className="flex-1 py-3 px-3 sm:px-4 rounded-xl border border-stone-200 dark:border-white/10 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/5 transition-colors whitespace-nowrap text-center"
+                className="flex-1 py-3 px-3 sm:px-4 rounded-xl border border-border-strong text-xs sm:text-sm font-semibold text-text-secondary hover:bg-soft-beige transition-colors whitespace-nowrap text-center cursor-pointer"
               >
                 {t("cancelButton")}
               </button>
               <button
                 onClick={handleConfirmOrder}
-                className="flex-1 py-3 px-3 sm:px-4 rounded-xl bg-[#25D366] hover:bg-[#20b858] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-[0_2px_10px_rgba(37,211,102,0.3)] transition-all active:scale-[0.98] whitespace-nowrap text-center"
+                className="flex-1 py-3 px-3 sm:px-4 rounded-xl bg-whatsapp hover:bg-whatsapp-hover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-md shadow-whatsapp/25 transition-all active:scale-[0.98] whitespace-nowrap text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
               >
                 <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0"></i>
                 <span className="whitespace-nowrap">{t("confirmButton")}</span>

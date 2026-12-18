@@ -20,7 +20,7 @@ export default async function OrderCoffeePage() {
         } as AbstractIntlMessages
       }
     >
-      <main className="min-h-screen bg-[#FBF9F5] dark:bg-[#121212] text-text-main font-sans">
+      <main className="min-h-screen bg-cream text-text-main font-sans">
         <CoffeeOrderForm />
       </main>
     </NextIntlClientProvider>

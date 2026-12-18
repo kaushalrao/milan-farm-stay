@@ -41,14 +41,14 @@ export default function SearchResultItem({
   const badgeClasses = useMemo(() => {
     switch (item.category) {
       case "itinerary":
-        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20";
+        return "bg-success-soft text-success border-success-border";
       case "food":
-        return "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20";
+        return "bg-warning-soft text-warning border-warning-border";
       case "rentals":
-        return "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20";
+        return "bg-info-soft text-info border-info-border";
       case "actions":
       default:
-        return "bg-rose-500/10 text-airbnb-coral dark:text-rose-400 border-rose-500/20";
+        return "bg-accent-soft text-airbnb-coral border-airbnb-coral/25";
     }
   }, [item.category]);
 
@@ -59,8 +59,8 @@ export default function SearchResultItem({
       onClick={() => onSelect(item)}
       className={`group relative flex items-center justify-between gap-3 px-3.5 py-3 md:py-3.5 rounded-2xl cursor-pointer transition-all select-none ${
         isSelected
-          ? "bg-cream dark:bg-white/10 shadow-xs ring-1 ring-airbnb-coral/40"
-          : "hover:bg-cream/60 dark:hover:bg-white/5"
+          ? "bg-soft-beige shadow-xs ring-1 ring-airbnb-coral/40"
+          : "hover:bg-soft-beige/60"
       }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -96,7 +96,7 @@ export default function SearchResultItem({
       {/* Right Action Hint / Arrow */}
       <div className="flex items-center gap-2 shrink-0">
         {isSelected && (
-          <kbd className="hidden md:inline-flex items-center text-[10px] font-semibold text-text-muted bg-warm-white dark:bg-black/30 border border-border px-1.5 py-0.5 rounded shadow-2xs">
+          <kbd className="hidden md:inline-flex items-center text-[10px] font-semibold text-text-secondary bg-warm-white border border-border px-1.5 py-0.5 rounded shadow-2xs">
             ↵
           </kbd>
         )}

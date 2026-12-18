@@ -191,13 +191,13 @@ function SearchModalContent() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ type: "spring", stiffness: 350, damping: 30 }}
-            className="relative w-full h-[100dvh] md:h-auto md:max-h-[80vh] md:max-w-2xl bg-warm-white dark:bg-[#1A1A1A] md:rounded-3xl shadow-2xl border-0 md:border md:border-border/80 flex flex-col overflow-hidden z-10"
+            className="relative w-full h-[100dvh] md:h-auto md:max-h-[80vh] md:max-w-2xl bg-warm-white md:rounded-3xl shadow-2xl border-0 md:border md:border-border flex flex-col overflow-hidden z-10"
             role="dialog"
             aria-modal="true"
             aria-label="Application Search"
           >
             {/* Top Search Header */}
-            <div className="flex items-center gap-3 px-4 md:px-6 py-3.5 border-b border-border/60 bg-warm-white/95 dark:bg-[#1A1A1A]/95 shrink-0">
+            <div className="flex items-center gap-3 px-4 md:px-6 py-3.5 border-b border-border bg-warm-white shrink-0">
               {/* Mobile Back Button */}
               <button
                 type="button"
@@ -219,7 +219,7 @@ function SearchModalContent() {
                 onChange={handleQueryChange}
                 onKeyDown={handleKeyDown}
                 placeholder={tSearch("inputPlaceholder")}
-                className="flex-1 bg-transparent text-text-main placeholder:text-text-muted/60 text-base md:text-lg font-medium focus:outline-none min-w-0"
+                className="flex-1 bg-transparent text-text-main placeholder:text-text-muted text-base md:text-lg font-medium focus:outline-none min-w-0"
               />
 
               {/* Clear Button */}
@@ -232,7 +232,7 @@ function SearchModalContent() {
                     inputRef.current?.focus();
                   }}
                   aria-label="Clear query"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-text-muted hover:text-text-main bg-cream/80 dark:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-text-muted hover:text-text-main bg-soft-beige hover:bg-muted transition-colors shrink-0 cursor-pointer"
                 >
                   <i className="ph ph-x text-xs"></i>
                 </button>
@@ -243,7 +243,7 @@ function SearchModalContent() {
                 type="button"
                 onClick={closeSearch}
                 aria-label="Close search"
-                className="hidden md:flex items-center gap-1 text-[11px] font-semibold text-text-muted hover:text-text-main bg-cream/70 dark:bg-white/5 border border-border/80 px-2 py-1 rounded-lg transition-colors shrink-0 cursor-pointer"
+                className="hidden md:flex items-center gap-1 text-[11px] font-semibold text-text-secondary hover:text-text-main bg-soft-beige border border-border-strong/70 px-2 py-1 rounded-lg transition-colors shrink-0 cursor-pointer"
               >
                 <span>Esc</span>
               </button>
@@ -285,7 +285,7 @@ function SearchModalContent() {
               ) : (
                 /* No Results State */
                 <div className="py-12 px-6 text-center">
-                  <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-cream dark:bg-white/5 flex items-center justify-center text-text-muted">
+                  <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-soft-beige flex items-center justify-center text-text-muted">
                     <i className="ph ph-magnifying-glass text-2xl"></i>
                   </div>
                   <h4 className="text-base font-semibold text-text-main mb-1">
@@ -309,7 +309,7 @@ function SearchModalContent() {
                           setSelectedIndex(0);
                           inputRef.current?.focus();
                         }}
-                        className="px-3 py-1.5 rounded-full text-xs font-medium bg-cream dark:bg-white/5 border border-border hover:border-airbnb-coral/40 transition-colors text-text-main cursor-pointer"
+                        className="px-3 py-1.5 rounded-full text-xs font-medium bg-soft-beige border border-border hover:border-airbnb-coral/50 transition-colors text-text-main cursor-pointer"
                       >
                         {suggest}
                       </button>
@@ -320,23 +320,23 @@ function SearchModalContent() {
             </div>
 
             {/* Desktop Shortcut Hints Footer */}
-            <div className="hidden md:flex items-center justify-between px-6 py-2.5 bg-cream/50 dark:bg-white/5 border-t border-border/50 text-[11px] text-text-muted shrink-0">
+            <div className="hidden md:flex items-center justify-between px-6 py-2.5 bg-soft-beige/60 border-t border-border text-[11px] text-text-muted shrink-0">
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded bg-warm-white dark:bg-white/10 border border-border text-[10px] font-semibold">
+                  <kbd className="px-1.5 py-0.5 rounded bg-warm-white border border-border text-[10px] font-semibold text-text-secondary">
                     ↑↓
                   </kbd>
                   <span>{tSearch("navigateHint")}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <kbd className="px-1.5 py-0.5 rounded bg-warm-white dark:bg-white/10 border border-border text-[10px] font-semibold">
+                  <kbd className="px-1.5 py-0.5 rounded bg-warm-white border border-border text-[10px] font-semibold text-text-secondary">
                     ↵
                   </kbd>
                   <span>{tSearch("selectHint")}</span>
                 </span>
               </div>
               <span className="flex items-center gap-1.5">
-                <kbd className="px-1.5 py-0.5 rounded bg-warm-white dark:bg-white/10 border border-border text-[10px] font-semibold">
+                <kbd className="px-1.5 py-0.5 rounded bg-warm-white border border-border text-[10px] font-semibold text-text-secondary">
                   Esc
                 </kbd>
                 <span>{tSearch("shortcutHint")}</span>

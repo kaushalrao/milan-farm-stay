@@ -119,7 +119,7 @@ export default function SearchSuggestions({
               <div
                 key={term}
                 onClick={() => onSelectQuery(term)}
-                className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream/70 dark:bg-white/5 border border-border/70 hover:border-airbnb-coral/40 hover:bg-cream dark:hover:bg-white/10 text-xs text-text-main cursor-pointer transition-all"
+                className="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-soft-beige/80 border border-border hover:border-airbnb-coral/50 hover:bg-muted text-xs text-text-main cursor-pointer transition-all"
               >
                 <i className="ph ph-magnifying-glass text-text-muted group-hover:text-airbnb-coral text-xs"></i>
                 <span>{term}</span>
@@ -149,9 +149,9 @@ export default function SearchSuggestions({
               key={item.label}
               type="button"
               onClick={() => handleSelectSuggestion(item)}
-              className="group flex items-center gap-3 p-2.5 rounded-xl bg-cream/50 dark:bg-white/5 border border-border/60 hover:border-airbnb-coral/40 hover:bg-cream dark:hover:bg-white/10 text-left transition-all cursor-pointer"
+              className="group flex items-center gap-3 p-2.5 rounded-xl bg-soft-beige/60 border border-border hover:border-airbnb-coral/50 hover:bg-soft-beige text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
             >
-              <div className="w-8 h-8 rounded-lg bg-warm-white dark:bg-white/10 flex items-center justify-center text-text-muted group-hover:text-airbnb-coral group-hover:scale-105 transition-all shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-warm-white border border-border flex items-center justify-center text-text-muted group-hover:text-airbnb-coral group-hover:scale-105 transition-all shrink-0">
                 <i className={`ph text-base ${item.icon}`}></i>
               </div>
               <span className="text-xs md:text-sm font-medium text-text-main group-hover:text-airbnb-coral transition-colors truncate">

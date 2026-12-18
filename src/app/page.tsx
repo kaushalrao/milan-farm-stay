@@ -29,7 +29,7 @@ export default function Home() {
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
             <div className="flex items-center gap-4 mb-3 md:mb-5">
               <div className="flex-1 h-px bg-border"></div>
-              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-muted/80 tracking-wide text-center uppercase">
+              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
                 {t("yourHosts")}
               </h2>
               <div className="flex-1 h-px bg-border"></div>
@@ -65,7 +65,7 @@ export default function Home() {
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
             <div className="flex items-center gap-4 mb-3 md:mb-5">
               <div className="flex-1 h-px bg-border"></div>
-              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-muted/80 tracking-wide text-center uppercase">
+              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
                 {t("foodAndDelivery")}
               </h2>
               <div className="flex-1 h-px bg-border"></div>
@@ -84,7 +84,7 @@ export default function Home() {
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
             <div className="flex items-center gap-4 mb-4 md:mb-5">
               <div className="flex-1 h-px bg-border"></div>
-              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-muted/80 tracking-wide text-center uppercase">
+              <h2 className="font-serif text-lg md:text-2xl lg:text-3xl font-semibold text-text-secondary tracking-wide text-center uppercase">
                 {t("travelAndRentals")}
               </h2>
               <div className="flex-1 h-px bg-border"></div>

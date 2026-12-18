@@ -235,13 +235,13 @@ function CompactStopCard({
       <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
         <span
           className={`w-6 h-6 rounded-full text-[11.5px] font-bold tabular-nums flex items-center justify-center shadow-sm ring-2 ring-white/90 dark:ring-black/50 transition-colors ${
-            isActive ? "bg-airbnb-coral text-white" : "bg-[#1F1F1F] text-white"
+            isActive ? "bg-accent-solid text-white" : "bg-[#1E1D1A] text-white"
           }`}
         >
           {stepNumber}
         </span>
         {stop.category && (
-          <span className="bg-warm-white/95 dark:bg-[#1A1A1A]/90 border border-black/5 dark:border-white/15 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase text-dark dark:text-white shadow-sm tracking-[0.06em]">
+          <span className="bg-warm-white/95 border border-border backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase text-dark shadow-sm tracking-[0.06em]">
             {stop.category}
           </span>
         )}
@@ -284,8 +284,8 @@ function CompactStopCard({
       <article
         className={`@container bg-warm-white rounded-2xl overflow-hidden transition-[box-shadow,border-color] duration-200 border ${
           isActive
-            ? "border-airbnb-coral ring-2 ring-airbnb-coral/20 shadow-[0_6px_20px_-6px_rgba(255,90,95,0.22)]"
-            : "border-border/75 dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
+            ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 shadow-[0_6px_20px_-6px_rgba(var(--app-accent-rgb),0.25)]"
+            : "border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
         }`}
       >
         {hasDetails ? (
@@ -310,11 +310,11 @@ function CompactStopCard({
           </h4>
 
           {schedule ? (
-            <div className="bg-cream/65 dark:bg-white/[0.04] border border-border/70 dark:border-white/10 rounded-xl px-3 py-2.5 flex flex-col gap-1.5">
+            <div className="bg-soft-beige/60 border border-border rounded-xl px-3 py-2.5 flex flex-col gap-1.5">
               {/* Tier 1: Clock Window + Driving Leg */}
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-dark tabular-nums">
-                  <i className="ph-fill ph-clock-countdown text-[14px] text-forest-green dark:text-emerald-400 shrink-0" aria-hidden="true"></i>
+                  <i className="ph-fill ph-clock-countdown text-[14px] text-forest-text shrink-0" aria-hidden="true"></i>
                   <span>
                     {schedule.driveMinutes === 0 && schedule.visitMinutes === 0
                       ? `${t("departLabel")} ${formatClockTime(schedule.departureMin)}`
@@ -325,7 +325,7 @@ function CompactStopCard({
                 </span>
 
                 {stop.drivingTime && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A4A4A] dark:text-gray-200 bg-warm-white/85 dark:bg-white/10 border border-border/60 dark:border-white/10 px-2 py-0.5 rounded-md shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-secondary bg-warm-white border border-border px-2 py-0.5 rounded-md shrink-0">
                     <i className="ph-bold ph-car text-[12px] text-text-muted shrink-0" aria-hidden="true"></i>
                     <span>{stop.drivingTime}</span>
                   </span>
@@ -336,13 +336,13 @@ function CompactStopCard({
               {((stop.duration && stop.duration !== "N/A") ||
                 schedule.bufferMinutes > 0 ||
                 schedule.isPastIdealWindow) && (
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 border-t border-border/50 dark:border-white/10 text-[11.5px]">
-                  <div className="flex flex-wrap items-center gap-1.5 font-medium text-[#555555] dark:text-gray-300">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 border-t border-border text-[11.5px]">
+                  <div className="flex flex-wrap items-center gap-1.5 font-medium text-text-secondary">
                     {stop.duration && stop.duration !== "N/A" && (
                       <span>{stop.duration}</span>
                     )}
                     {stop.duration && stop.duration !== "N/A" && schedule.bufferMinutes > 0 && (
-                      <span className="text-text-muted/60" aria-hidden="true">•</span>
+                      <span className="text-text-muted" aria-hidden="true">•</span>
                     )}
                     {schedule.bufferMinutes > 0 && (
                       <span>
@@ -352,7 +352,7 @@ function CompactStopCard({
                   </div>
 
                   {schedule.isPastIdealWindow && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/20 text-[10.5px] font-semibold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-soft text-warning border border-warning-border text-[10.5px] font-semibold">
                       <i className="ph-fill ph-sun-horizon text-[11px]" aria-hidden="true"></i>
                       <span>{t("lateArrivalHint")}</span>
                     </span>
@@ -361,15 +361,15 @@ function CompactStopCard({
               )}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 text-[#4A4A4A] dark:text-gray-200 text-[11.5px] font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-text-secondary text-[11.5px] font-semibold">
               {stop.drivingTime && (
-                <span className="bg-cream/75 dark:bg-white/5 border border-border/60 dark:border-white/10 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+                <span className="bg-soft-beige/70 border border-border px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
                   <i className="ph-bold ph-car text-[12px] text-text-muted" aria-hidden="true"></i>
                   <span>{stop.drivingTime}</span>
                 </span>
               )}
               {stop.duration && stop.duration !== "N/A" && (
-                <span className="bg-cream/75 dark:bg-white/5 border border-border/60 dark:border-white/10 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+                <span className="bg-soft-beige/70 border border-border px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
                   <i className="ph-bold ph-clock text-[12px] text-text-muted" aria-hidden="true"></i>
                   <span>{stop.duration}</span>
                 </span>
@@ -378,13 +378,13 @@ function CompactStopCard({
           )}
 
           {stop.desc && (
-            <p className="text-[#525252] dark:text-gray-300 text-[13px] leading-[1.45] line-clamp-2">
+            <p className="text-text-secondary text-[13px] leading-[1.45] line-clamp-2">
               {stop.desc}
             </p>
           )}
 
           {/* Action Bar */}
-          <footer className="pt-2.5 border-t border-border/50 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <footer className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-2">
             {hasDetails ? (
               <button
                 type="button"
@@ -392,8 +392,8 @@ function CompactStopCard({
                 aria-expanded={isExpanded}
                 className={`text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap ${
                   isExpanded
-                    ? "bg-dark text-warm-white border-dark"
-                    : "bg-cream/65 dark:bg-white/5 text-dark border-border/75 dark:border-white/15 hover:bg-soft-beige dark:hover:bg-white/10"
+                    ? "bg-inverted text-inverted-fg border-inverted"
+                    : "bg-soft-beige/75 text-dark border-border-strong hover:bg-muted"
                 }`}
               >
                 <i
@@ -415,8 +415,8 @@ function CompactStopCard({
                   onClick={onLocate}
                   className={`inline-flex items-center justify-center px-3 min-h-[36px] border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                     isActive
-                      ? "border-airbnb-coral bg-airbnb-coral/12 text-airbnb-coral shadow-xs"
-                      : "border-border/80 bg-cream/55 dark:bg-white/5 text-dark hover:bg-soft-beige dark:hover:bg-white/10"
+                      ? "border-airbnb-coral bg-accent-soft text-airbnb-coral shadow-xs"
+                      : "border-border-strong bg-soft-beige/75 text-dark hover:bg-muted"
                   }`}
                 >
                   <i className="ph-bold ph-crosshair text-[13px]" aria-hidden="true"></i>
@@ -430,7 +430,7 @@ function CompactStopCard({
                   href={stop.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center px-3 min-h-[36px] border border-border/80 bg-warm-white dark:bg-white/5 rounded-full text-[12px] font-semibold text-dark shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-soft-beige dark:hover:bg-white/10 gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="inline-flex items-center justify-center px-3 min-h-[36px] border border-border-strong bg-warm-white rounded-full text-[12px] font-semibold text-dark shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-soft-beige gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                   <span>{t("maps")}</span>
@@ -443,7 +443,7 @@ function CompactStopCard({
                   href={stop.bookingLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center px-3.5 min-h-[36px] bg-airbnb-coral text-white rounded-full text-[12px] font-semibold shadow-xs transition-colors hover:bg-[#e1494e] gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="inline-flex items-center justify-center px-3.5 min-h-[36px] bg-accent-solid text-white rounded-full text-[12px] font-semibold shadow-xs transition-colors hover:bg-accent-solid-hover gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <i className="ph-bold ph-ticket text-[13px]" aria-hidden="true"></i>
                   <span>{t("bookEntry")}</span>
@@ -462,20 +462,20 @@ function CompactStopCard({
                 transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: "easeOut" }}
                 className="overflow-hidden"
               >
-                <div className="pt-3 border-t border-border/60 dark:border-white/10 grid grid-cols-1 @md:grid-cols-2 gap-2">
+                <div className="pt-3 border-t border-border grid grid-cols-1 @md:grid-cols-2 gap-2">
                   {detailItems.map((item) => (
                     <div
                       key={item.key}
-                      className="bg-cream/60 dark:bg-white/[0.04] p-2.5 rounded-xl border border-border/50 dark:border-white/10 flex items-start gap-2.5"
+                      className="bg-soft-beige/60 p-2.5 rounded-xl border border-border flex items-start gap-2.5"
                     >
-                      <span className="w-7 h-7 rounded-lg bg-forest-green/10 text-forest-green dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-7 h-7 rounded-lg bg-forest-soft text-forest-text flex items-center justify-center shrink-0 mt-0.5">
                         <i className={`ph-fill ${item.icon} text-[14px]`} aria-hidden="true"></i>
                       </span>
                       <div className="min-w-0">
                         <h5 className="font-semibold text-dark text-[11.5px] leading-tight mb-0.5">
                           {item.label}
                         </h5>
-                        <p className="text-[11.5px] leading-snug text-[#525252] dark:text-gray-300">
+                        <p className="text-[11.5px] leading-snug text-text-secondary">
                           {item.value}
                         </p>
                       </div>
@@ -559,18 +559,18 @@ function DaySummaryCard({
   return (
     <>
       {/* Non-sticky Day Overview Header (scrolls naturally so cards get maximum screen room) */}
-      <div className="mx-auto max-w-xl lg:max-w-7xl bg-warm-white dark:bg-[#1A1A1A] border border-border/75 dark:border-white/10 rounded-2xl px-3.5 py-3 sm:px-4 mb-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-start sm:items-center justify-between gap-2.5">
+      <div className="mx-auto max-w-xl lg:max-w-7xl bg-warm-white border border-border rounded-2xl px-3.5 py-3 sm:px-4 mb-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-start sm:items-center justify-between gap-2.5">
         <div className="flex-1 min-w-0 text-left">
           <h3 className="font-serif text-[16px] sm:text-[18px] md:text-[20px] font-bold text-dark leading-snug mb-0.5">
             {summary.title}
           </h3>
-          <div className="text-[11.5px] md:text-[12.5px] font-medium text-[#525252] dark:text-gray-300 leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <div className="text-[11.5px] md:text-[12.5px] font-medium text-text-secondary leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span>{summary.text}</span>
             {weather && (
-              <span className="sm:hidden inline-flex items-center gap-1 text-dark dark:text-white font-semibold tabular-nums">
-                <span aria-hidden="true" className="text-text-muted/50">•</span>
+              <span className="sm:hidden inline-flex items-center gap-1 text-dark font-semibold tabular-nums">
+                <span aria-hidden="true" className="text-text-muted">•</span>
                 <i
-                  className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-amber-500 text-[12px]`}
+                  className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-warning text-[12px]`}
                   aria-hidden="true"
                 ></i>
                 <span>{Math.round(weather.temperature)}°C</span>
@@ -582,11 +582,11 @@ function DaySummaryCard({
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {weather && (
             <div
-              className="hidden sm:inline-flex items-center gap-1.5 bg-cream/90 dark:bg-white/5 px-2.5 min-h-[32px] rounded-full text-[11px] font-semibold text-dark dark:text-white border border-border/70 dark:border-white/10 tabular-nums"
+              className="hidden sm:inline-flex items-center gap-1.5 bg-soft-beige px-2.5 min-h-[32px] rounded-full text-[11px] font-semibold text-dark border border-border tabular-nums"
               title="Chikmagalur Current Weather"
             >
               <i
-                className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-amber-500 text-[14px]`}
+                className={`ph-fill ${getWeatherIcon(weather.weathercode, weather.is_day)} text-warning text-[14px]`}
                 aria-hidden="true"
               ></i>
               <span>{Math.round(weather.temperature)}°C</span>
@@ -598,11 +598,11 @@ function DaySummaryCard({
             whileTap={{ scale: 0.92 }}
             onClick={handleShare}
             aria-label="Share this Day"
-            className="w-8 h-8 flex items-center justify-center bg-cream/90 dark:bg-[#1A1A1A] rounded-full text-dark dark:text-white hover:bg-soft-beige dark:hover:bg-white/10 transition-colors border border-border/70 dark:border-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+            className="w-8 h-8 flex items-center justify-center bg-soft-beige rounded-full text-dark hover:bg-muted transition-colors border border-border cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             title="Share this Day"
           >
             <i
-              className={`ph-bold ${copied ? "ph-check text-green-600" : "ph-share-network"} text-[15px]`}
+              className={`ph-bold ${copied ? "ph-check text-success" : "ph-share-network"} text-[15px]`}
               aria-hidden="true"
             ></i>
           </m.button>
@@ -611,7 +611,7 @@ function DaySummaryCard({
 
       {/* Slim Single-Row Sticky Action & Day Bar (~48px height keeps middle viewport open) */}
       <div className="sticky top-[62px] md:top-[68px] z-30 mb-3.5 mx-auto max-w-xl lg:max-w-7xl shadow-[0_6px_22px_-8px_rgba(0,0,0,0.12)] rounded-full lg:rounded-2xl">
-        <div className="bg-warm-white/95 dark:bg-[#1A1A1A]/95 backdrop-blur-md border border-border/75 dark:border-white/10 rounded-full lg:rounded-2xl p-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-1.5 sm:gap-2">
+        <div className="bg-warm-white/95 backdrop-blur-md border border-border rounded-full lg:rounded-2xl p-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-1.5 sm:gap-2">
           {/* Mobile: Compact Day Selector Dropdown Pill */}
           {onSelectDay ? (
             <>
@@ -620,16 +620,16 @@ function DaySummaryCard({
                   aria-label={t("switchDayLabel")}
                   value={String(dayNum)}
                   onChange={(e) => onSelectDay(e.target.value)}
-                  className="appearance-none bg-dark text-warm-white rounded-full pl-3 pr-7 min-h-[34px] text-[11.5px] font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="appearance-none bg-inverted text-inverted-fg rounded-full pl-3 pr-7 min-h-[34px] text-[11.5px] font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   {DAY_IDS.map((id) => (
-                    <option key={id} value={id} className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                    <option key={id} value={id} className="bg-warm-white text-dark">
                       {daySummaries[id]?.day || `Day ${id}`}
                     </option>
                   ))}
                 </select>
                 <i
-                  className="ph-bold ph-caret-down text-[10px] text-warm-white pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+                  className="ph-bold ph-caret-down text-[10px] text-inverted-fg pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
                   aria-hidden="true"
                 ></i>
               </div>
@@ -650,8 +650,8 @@ function DaySummaryCard({
                       aria-current={isCurrent ? "page" : undefined}
                       className={`px-3.5 min-h-[32px] rounded-full text-[11.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                         isCurrent
-                          ? "bg-dark text-warm-white shadow-2xs"
-                          : "bg-cream/80 dark:bg-white/5 text-[#525252] dark:text-gray-300 hover:text-dark border border-border/70 dark:border-white/10"
+                          ? "bg-inverted text-inverted-fg shadow-2xs"
+                          : "bg-soft-beige/80 text-text-secondary hover:text-dark border border-border"
                       }`}
                     >
                       {label}
@@ -681,7 +681,7 @@ function DaySummaryCard({
                       ? { duration: 0 }
                       : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
                   }
-                  className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] rounded-full bg-cream/90 dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/80 dark:border-white/15 text-[11.5px] font-semibold text-dark dark:text-white shadow-2xs transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] rounded-full bg-soft-beige hover:bg-muted border border-border-strong text-[11.5px] font-semibold text-dark shadow-2xs transition-colors"
                 >
                   <FilterSlidersIcon />
                   <span className="hidden sm:inline">{t("filtersButton")}</span>
@@ -697,7 +697,7 @@ function DaySummaryCard({
               target="_blank"
               rel="noreferrer"
               title={t("openCompleteRoute")}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] rounded-full bg-cream/90 dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/80 dark:border-white/15 text-dark dark:text-white lg:bg-airbnb-coral lg:hover:bg-[#e1494e] lg:text-white lg:border-transparent text-[11.5px] font-semibold shadow-2xs lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] rounded-full bg-soft-beige hover:bg-muted border border-border-strong text-dark lg:bg-accent-solid lg:hover:bg-accent-solid-hover lg:text-white lg:border-transparent text-[11.5px] font-semibold shadow-2xs lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             >
               <span className="inline-flex items-center justify-center lg:w-4 lg:h-4 lg:rounded-full lg:bg-white shrink-0">
                 <GoogleMapsIcon className="h-3.5 lg:h-2.5 w-auto" />
@@ -708,7 +708,7 @@ function DaySummaryCard({
             <button
               type="button"
               onClick={onOpenMapModal}
-              className="lg:hidden inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 min-h-[34px] rounded-full bg-airbnb-coral hover:bg-[#e1494e] text-white text-[11.5px] font-semibold shadow-xs shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="lg:hidden inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 min-h-[34px] rounded-full bg-accent-solid hover:bg-accent-solid-hover text-white text-[11.5px] font-semibold shadow-xs shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             >
               <i className="ph-bold ph-map-trifold text-[13px] shrink-0" aria-hidden="true"></i>
               <span className="whitespace-nowrap">{t("mapView")}</span>
@@ -737,12 +737,12 @@ function RestaurantCard({
       ref={cardRef}
       className={`bg-warm-white rounded-2xl overflow-hidden transition-[box-shadow,border-color] duration-200 border mb-3.5 flex scroll-mt-40 ${
         isActive
-          ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-[0_6px_20px_-6px_rgba(16,185,129,0.2)]"
-          : "border-border/75 dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
+          ? "border-success ring-2 ring-success/25 shadow-[0_6px_20px_-6px_rgba(21,115,71,0.22)]"
+          : "border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
       }`}
     >
       <div className="w-[100px] h-[100px] sm:w-[112px] sm:h-[112px] shrink-0 p-2.5 self-start">
-        <div className="relative w-full h-full overflow-hidden rounded-xl bg-soft-beige/40">
+        <div className="relative w-full h-full overflow-hidden rounded-xl bg-soft-beige/60">
           <Image
             src={stop.img}
             alt={stop.title}
@@ -759,7 +759,7 @@ function RestaurantCard({
             <h4 className="font-serif text-[15.5px] sm:text-[16px] font-bold text-dark leading-snug line-clamp-2">
               {stop.title}
             </h4>
-            <span className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
+            <span className="bg-success-soft text-success border border-success-border px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
               {stop.category}
             </span>
           </div>
@@ -767,25 +767,25 @@ function RestaurantCard({
             {stop.tags.map((tag: string, i: number) => (
               <span
                 key={i}
-                className="text-[10.5px] font-medium text-[#525252] dark:text-gray-300 bg-cream/80 dark:bg-white/5 border border-border/60 dark:border-white/10 px-2 py-0.5 rounded-full"
+                className="text-[10.5px] font-medium text-text-secondary bg-soft-beige/75 border border-border px-2 py-0.5 rounded-full"
               >
                 {tag}
               </span>
             ))}
           </div>
-          <p className="text-[12px] text-[#525252] dark:text-gray-300 leading-snug line-clamp-2">
+          <p className="text-[12px] text-text-secondary leading-snug line-clamp-2">
             {stop.desc}
           </p>
         </div>
-        <footer className="flex justify-end items-center gap-2 pt-2 border-t border-border/45 dark:border-white/10">
+        <footer className="flex justify-end items-center gap-2 pt-2 border-t border-border">
           {typeof stop.lat === "number" && typeof stop.lng === "number" && (
             <button
               type="button"
               onClick={onLocate}
-              className={`inline-flex items-center justify-center px-3 min-h-[32px] rounded-full text-[11.5px] font-semibold gap-1.5 border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2 ${
+              className={`inline-flex items-center justify-center px-3 min-h-[32px] rounded-full text-[11.5px] font-semibold gap-1.5 border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-success focus-visible:outline-offset-2 ${
                 isActive
-                  ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                  : "border-border/80 bg-cream/55 dark:bg-white/5 text-dark hover:bg-soft-beige dark:hover:bg-white/10"
+                  ? "border-success bg-success-soft text-success"
+                  : "border-border-strong bg-soft-beige/75 text-dark hover:bg-muted"
               }`}
             >
               <i className="ph-bold ph-crosshair text-[12px]" aria-hidden="true"></i>
@@ -796,7 +796,7 @@ function RestaurantCard({
             href={stop.mapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center px-3 min-h-[32px] bg-warm-white dark:bg-white/5 text-dark hover:bg-soft-beige dark:hover:bg-white/10 rounded-full text-[11.5px] font-semibold gap-1.5 shadow-2xs transition-colors border border-border/80 dark:border-white/15 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+            className="inline-flex items-center justify-center px-3 min-h-[32px] bg-warm-white text-dark hover:bg-soft-beige rounded-full text-[11.5px] font-semibold gap-1.5 shadow-2xs transition-colors border border-border-strong focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
           >
             <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
             <span>{t("maps")}</span>
@@ -1110,17 +1110,17 @@ export default function ItineraryTimeline({
           {activeTab === 2 && (
             <div
               key="warning-2"
-              className="bg-orange-50/80 dark:bg-orange-500/10 backdrop-blur-sm border border-orange-200/60 dark:border-orange-500/20 rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+              className="bg-warning-soft backdrop-blur-sm border border-warning-border rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
             >
               <div className="flex items-start gap-3">
-                <div className="bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                <div className="bg-warning-soft border border-warning-border text-warning w-8 h-8 rounded-full flex items-center justify-center shrink-0">
                   <i className="ph-fill ph-warning-circle text-lg" aria-hidden="true"></i>
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-bold text-orange-900 dark:text-orange-400 mb-0.5">
+                  <h4 className="text-[13px] font-bold text-warning mb-0.5">
                     {t("advanceBookingRequired")}
                   </h4>
-                  <p className="text-[11px] text-orange-800/80 dark:text-orange-300/80 leading-snug">
+                  <p className="text-[11px] text-text-secondary leading-snug">
                     {t("advanceBookingMsg2")}
                   </p>
                 </div>
@@ -1129,7 +1129,7 @@ export default function ItineraryTimeline({
                 href="https://pgbiz.omniware.in/chikkamagalurutourism"
                 target="_blank"
                 rel="noreferrer"
-                className="text-center bg-orange-500 hover:bg-orange-600 text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0"
+                className="text-center bg-warning-solid hover:bg-warning-solid-hover text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
               >
                 {t("bookEntrySlots")}
               </a>
@@ -1139,17 +1139,17 @@ export default function ItineraryTimeline({
           {activeTab === 5 && (
             <div
               key="warning-5"
-              className="bg-orange-50/80 dark:bg-orange-500/10 backdrop-blur-sm border border-orange-200/60 dark:border-orange-500/20 rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+              className="bg-warning-soft backdrop-blur-sm border border-warning-border rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
             >
               <div className="flex items-start gap-3">
-                <div className="bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                <div className="bg-warning-soft border border-warning-border text-warning w-8 h-8 rounded-full flex items-center justify-center shrink-0">
                   <i className="ph-fill ph-warning-circle text-lg" aria-hidden="true"></i>
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-bold text-orange-900 dark:text-orange-400 mb-0.5">
+                  <h4 className="text-[13px] font-bold text-warning mb-0.5">
                     {t("advanceBookingRequired")}
                   </h4>
-                  <p className="text-[11px] text-orange-800/80 dark:text-orange-300/80 leading-snug">
+                  <p className="text-[11px] text-text-secondary leading-snug">
                     {t("advanceBookingMsg5")}
                   </p>
                 </div>
@@ -1158,7 +1158,7 @@ export default function ItineraryTimeline({
                 href="https://aranyavihaara.karnataka.gov.in/"
                 target="_blank"
                 rel="noreferrer"
-                className="text-center bg-orange-500 hover:bg-orange-600 text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0"
+                className="text-center bg-warning-solid hover:bg-warning-solid-hover text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
               >
                 {t("bookEntrySlots")}
               </a>
@@ -1173,35 +1173,35 @@ export default function ItineraryTimeline({
                 onClick={openTimePicker}
                 aria-haspopup="dialog"
                 aria-expanded={isTimePickerOpen}
-                className="w-full min-h-[54px] bg-warm-white dark:bg-[#1A1A1A] border border-border/75 dark:border-white/10 hover:border-border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="w-full min-h-[54px] bg-warm-white border border-border hover:border-border-strong rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
                   {!daySchedule.isStandaloneMode && (
                     <div className="flex items-center gap-2.5 min-w-0">
                       {/* Start Time */}
                       <div className="flex flex-col leading-tight">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#666666] dark:text-gray-400">
-                          <i className="ph-fill ph-car text-[10px] text-forest-green dark:text-emerald-400" aria-hidden="true"></i>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
+                          <i className="ph-fill ph-car text-[10px] text-forest-text" aria-hidden="true"></i>
                           <span>{t("startLabel")}</span>
                         </span>
-                        <span className="text-[12.5px] font-bold text-dark dark:text-white tabular-nums mt-0.5">
+                        <span className="text-[12.5px] font-bold text-dark tabular-nums mt-0.5">
                           {formatClockTime(startMinutes)}
                         </span>
                       </div>
 
-                      <i className="ph-bold ph-arrow-right text-[11px] text-text-muted/70 shrink-0" aria-hidden="true"></i>
+                      <i className="ph-bold ph-arrow-right text-[11px] text-text-muted shrink-0" aria-hidden="true"></i>
 
                       {/* Estimated Finish */}
                       <div className="flex flex-col leading-tight">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#666666] dark:text-gray-400">
-                          <i className="ph-fill ph-clock-countdown text-[10px] text-forest-green dark:text-emerald-400" aria-hidden="true"></i>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
+                          <i className="ph-fill ph-clock-countdown text-[10px] text-forest-text" aria-hidden="true"></i>
                           <span>{t("estFinishLabel")}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-forest-green dark:text-emerald-400 tabular-nums mt-0.5">
+                        <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-forest-text tabular-nums mt-0.5">
                           <span>{formatClockTime(daySchedule.dayFinishMin)}</span>
                           {daySchedule.dayFinishMin >= 18 * 60 + 30 && (
                             <i
-                              className="ph-fill ph-moon-stars text-[11.5px] text-amber-600 dark:text-amber-400 shrink-0"
+                              className="ph-fill ph-moon-stars text-[11.5px] text-warning shrink-0"
                               title={t("sunsetWarning")}
                               aria-hidden="true"
                             ></i>
@@ -1212,13 +1212,13 @@ export default function ItineraryTimeline({
                   )}
 
                   {!daySchedule.isStandaloneMode && extraBufferMinutes > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-cream dark:bg-white/10 border border-border/65 dark:border-white/10 text-[10.5px] font-semibold text-[#525252] dark:text-gray-200 tabular-nums">
+                    <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-[10.5px] font-semibold text-text-secondary tabular-nums">
                       +{extraBufferMinutes}m
                     </span>
                   )}
 
                   {hasRestaurants && effectiveFilter !== "all" && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-dark text-warm-white text-[10.5px] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-inverted text-inverted-fg text-[10.5px] font-semibold">
                       {effectiveFilter === "sightseeing" ? t("filterSightseeing") : t("filterFood")}
                     </span>
                   )}
@@ -1232,7 +1232,7 @@ export default function ItineraryTimeline({
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
                     }
-                    className="inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-cream/90 dark:bg-white/10 border border-border/75 dark:border-white/15 text-[11.5px] font-semibold text-dark dark:text-white shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-soft-beige border border-border-strong text-[11.5px] font-semibold text-dark shrink-0"
                   >
                     <FilterSlidersIcon />
                     <span>{t("filtersButton")}</span>
@@ -1340,7 +1340,7 @@ export default function ItineraryTimeline({
             e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
           if (outside) closeTimePicker();
         }}
-        className="mt-auto mb-0 w-full max-w-none max-h-[86dvh] open:flex flex-col overflow-hidden p-0 rounded-t-3xl sm:m-auto sm:max-w-md sm:rounded-3xl bg-warm-white dark:bg-[#1A1A1A] border border-border/70 dark:border-white/10 shadow-2xl text-text-main"
+        className="mt-auto mb-0 w-full max-w-none max-h-[86dvh] overflow-hidden p-0 rounded-t-3xl sm:m-auto sm:max-w-md sm:rounded-3xl bg-warm-white border border-border shadow-2xl text-text-main"
       >
         {isTimePickerOpen && (() => {
           const currentHour24 = Math.floor(startMinutes / 60);
@@ -1360,19 +1360,19 @@ export default function ItineraryTimeline({
             pm ? (hour12 === 12 ? 12 : hour12 + 12) : hour12 === 12 ? 0 : hour12;
 
           return (
-            <>
+            <div className="flex flex-col w-full max-h-[86dvh]">
               {/* Mobile Sheet Grabber */}
-              <div className="w-10 h-1 rounded-full bg-border dark:bg-white/20 mx-auto mt-2.5 sm:hidden shrink-0" aria-hidden="true" />
+              <div className="w-10 h-1 rounded-full bg-border-strong mx-auto mt-2.5 sm:hidden shrink-0" aria-hidden="true" />
 
               {/* Pinned Header (Never clips or scrolls off screen) */}
-              <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 pt-2.5 sm:pt-4 pb-3 border-b border-border/60 dark:border-white/10">
+              <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 pt-2.5 sm:pt-4 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-forest-green/10 text-forest-green dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-forest-soft text-forest-text flex items-center justify-center shrink-0">
                     <FilterSlidersIcon className="w-4 h-4" />
                   </div>
                   <h1
                     id="itinerary-time-picker-title"
-                    className="font-serif text-base font-bold text-dark dark:text-white truncate"
+                    className="font-serif text-base font-bold text-dark truncate"
                   >
                     {t("tripOptionsTitle")}
                   </h1>
@@ -1382,22 +1382,22 @@ export default function ItineraryTimeline({
                   type="button"
                   onClick={closeTimePicker}
                   aria-label={t("doneButton")}
-                  className="w-8 h-8 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/70 dark:border-white/15 flex items-center justify-center text-dark dark:text-white cursor-pointer transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                  className="w-8 h-8 rounded-full bg-soft-beige hover:bg-muted border border-border-strong flex items-center justify-center text-dark cursor-pointer transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                 >
                   <i className="ph-bold ph-x text-sm" aria-hidden="true"></i>
                 </button>
               </div>
 
-              {/* Scrollable Body */}
-              <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 flex flex-col gap-4">
+              {/* Scrollable Body (explicit max-height + flex-auto prevents iOS Safari flex-basis:0 collapse inside <dialog>) */}
+              <div className="flex-auto min-h-0 max-h-[calc(86dvh-9.5rem)] overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 flex flex-col gap-4">
                 {/* Section 1: Show Stops (Days 1 & 2) */}
                 {hasRestaurants && (
-                  <section className="pb-4 border-b border-border/60 dark:border-white/10">
+                  <section className="pb-4 border-b border-border">
                     <h2 className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-2.5">
                       {t("filterStopsLabel")}
                     </h2>
                     <div
-                      className="grid grid-cols-3 gap-1 bg-cream/80 dark:bg-white/[0.04] p-1 rounded-full border border-border/65 dark:border-white/10"
+                      className="grid grid-cols-3 gap-1 bg-soft-beige/70 p-1 rounded-full border border-border"
                       role="group"
                       aria-label={t("filterAll")}
                     >
@@ -1412,10 +1412,10 @@ export default function ItineraryTimeline({
                               setActiveMapIndex(null);
                             }}
                             aria-pressed={active}
-                            className={`min-h-[34px] px-2 rounded-full text-[11.5px] font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
+                            className={`min-h-[34px] px-2 rounded-full text-[11.5px] font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
                               active
-                                ? "bg-dark text-warm-white shadow-2xs"
-                                : "text-[#525252] dark:text-gray-300 hover:text-dark"
+                                ? "bg-inverted text-inverted-fg shadow-2xs"
+                                : "text-text-secondary hover:text-dark"
                             }`}
                           >
                             <i className={`ph-bold ${opt.icon} text-[12px] shrink-0`} aria-hidden="true"></i>
@@ -1434,13 +1434,13 @@ export default function ItineraryTimeline({
                       <h2 className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
                         {t("scheduleCardTitle")}
                       </h2>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cream/90 dark:bg-white/10 border border-border/70 dark:border-white/15 text-[11px] font-semibold text-dark dark:text-white tabular-nums">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-soft-beige border border-border text-[11px] font-semibold text-dark tabular-nums">
                         <span>{t("estFinishLabel")}:</span>
-                        <span className="text-forest-green dark:text-emerald-400 font-bold">
+                        <span className="text-forest-text font-bold">
                           {formatClockTime(daySchedule.dayFinishMin)}
                         </span>
                         {daySchedule.dayFinishMin >= 1440 && (
-                          <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
+                          <span className="text-[10px] text-warning font-semibold">
                             {t("nextDaySuffix")}
                           </span>
                         )}
@@ -1448,9 +1448,9 @@ export default function ItineraryTimeline({
                     </div>
 
                     {/* Unified Departure Time Card (Dropdowns + Now + 4 Quick Morning Picks) */}
-                    <div className="bg-cream/65 dark:bg-white/[0.04] border border-border/65 dark:border-white/10 rounded-2xl p-3 flex flex-col gap-2.5">
+                    <div className="bg-soft-beige/65 border border-border rounded-2xl p-3 flex flex-col gap-2.5">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#525252] dark:text-gray-300 shrink-0">
+                        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-text-secondary shrink-0">
                           <i className="ph-bold ph-clock text-[13px] text-text-muted" aria-hidden="true"></i>
                           <span>{t("startLabel")}</span>
                         </span>
@@ -1465,10 +1465,10 @@ export default function ItineraryTimeline({
                                 const h12 = parseInt(e.target.value, 10);
                                 setDayStartTime(toHour24(h12, isPM) * 60 + currentMinute);
                               }}
-                              className="appearance-none bg-warm-white dark:bg-[#222222] border border-border/80 dark:border-white/15 rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark dark:text-white tabular-nums cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40"
+                              className="appearance-none bg-warm-white border border-border-strong rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                             >
                               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h) => (
-                                <option key={h} value={h} className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                                <option key={h} value={h} className="bg-warm-white text-dark">
                                   {h}
                                 </option>
                               ))}
@@ -1490,10 +1490,10 @@ export default function ItineraryTimeline({
                                 const min = parseInt(e.target.value, 10);
                                 setDayStartTime(currentHour24 * 60 + min);
                               }}
-                              className="appearance-none bg-warm-white dark:bg-[#222222] border border-border/80 dark:border-white/15 rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark dark:text-white tabular-nums cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40"
+                              className="appearance-none bg-warm-white border border-border-strong rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                             >
                               {minuteOptions.map((m) => (
-                                <option key={m} value={m} className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                                <option key={m} value={m} className="bg-warm-white text-dark">
                                   {m.toString().padStart(2, "0")}
                                 </option>
                               ))}
@@ -1513,12 +1513,12 @@ export default function ItineraryTimeline({
                                 const nextPM = e.target.value === "PM";
                                 setDayStartTime(toHour24(currentHour12, nextPM) * 60 + currentMinute);
                               }}
-                              className="appearance-none bg-warm-white dark:bg-[#222222] border border-border/80 dark:border-white/15 rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark dark:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40"
+                              className="appearance-none bg-warm-white border border-border-strong rounded-full pl-3 pr-6 min-h-[34px] text-[12px] font-bold text-dark cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                             >
-                              <option value="AM" className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                              <option value="AM" className="bg-warm-white text-dark">
                                 AM
                               </option>
-                              <option value="PM" className="bg-warm-white text-dark dark:bg-[#1A1A1A] dark:text-white">
+                              <option value="PM" className="bg-warm-white text-dark">
                                 PM
                               </option>
                             </select>
@@ -1531,7 +1531,7 @@ export default function ItineraryTimeline({
                           <button
                             type="button"
                             onClick={handleSetNowStartTime}
-                            className="px-3 min-h-[34px] rounded-full bg-warm-white dark:bg-[#222222] hover:bg-soft-beige dark:hover:bg-white/10 border border-border/80 dark:border-white/15 text-[11px] font-semibold text-dark dark:text-white cursor-pointer transition-colors"
+                            className="px-3 min-h-[34px] rounded-full bg-warm-white hover:bg-muted border border-border-strong text-[11px] font-semibold text-dark cursor-pointer transition-colors"
                           >
                             {t("useNow")}
                           </button>
@@ -1539,7 +1539,7 @@ export default function ItineraryTimeline({
                       </div>
 
                       {/* 4 Quick Morning Start Shortcuts */}
-                      <div className="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-border/50 dark:border-white/10">
+                      <div className="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-border">
                         {START_TIME_PRESETS.map((presetMin) => {
                           const active = startMinutes === presetMin;
                           return (
@@ -1548,10 +1548,10 @@ export default function ItineraryTimeline({
                               type="button"
                               onClick={() => setDayStartTime(presetMin)}
                               aria-pressed={active}
-                              className={`min-h-[30px] px-1 rounded-full text-[11px] font-semibold tabular-nums transition-colors cursor-pointer border focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
+                              className={`min-h-[30px] px-1 rounded-full text-[11px] font-semibold tabular-nums transition-colors cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
                                 active
-                                  ? "bg-dark text-warm-white border-dark shadow-2xs"
-                                  : "bg-warm-white dark:bg-white/5 text-dark dark:text-gray-200 border-border/65 dark:border-white/10 hover:bg-soft-beige dark:hover:bg-white/10"
+                                  ? "bg-inverted text-inverted-fg border-inverted shadow-2xs"
+                                  : "bg-warm-white text-dark border-border hover:bg-muted"
                               }`}
                             >
                               {formatClockTime(presetMin)}
@@ -1562,14 +1562,14 @@ export default function ItineraryTimeline({
                     </div>
 
                     {/* Stop Buffer Segmented Toggle */}
-                    <div className="flex items-center justify-between gap-2 bg-cream/65 dark:bg-white/[0.04] border border-border/65 dark:border-white/10 rounded-2xl px-3 py-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#525252] dark:text-gray-300 shrink-0">
+                    <div className="flex items-center justify-between gap-2 bg-soft-beige/65 border border-border rounded-2xl px-3 py-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-text-secondary shrink-0">
                         <i className="ph-bold ph-hourglass-medium text-[13px] text-text-muted" aria-hidden="true"></i>
                         <span>{t("bufferSetting")}</span>
                       </span>
 
                       <div
-                        className="inline-flex bg-warm-white dark:bg-[#1E1E1E] p-0.5 rounded-full border border-border/75 dark:border-white/10 shadow-2xs"
+                        className="inline-flex bg-warm-white p-0.5 rounded-full border border-border shadow-2xs"
                         role="group"
                         aria-label={t("bufferSetting")}
                       >
@@ -1577,10 +1577,10 @@ export default function ItineraryTimeline({
                           type="button"
                           onClick={() => setExtraBufferMinutes(0)}
                           aria-pressed={extraBufferMinutes === 0}
-                          className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
+                          className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
                             extraBufferMinutes === 0
-                              ? "bg-dark text-warm-white shadow-2xs"
-                              : "text-[#525252] hover:text-dark dark:text-gray-300"
+                              ? "bg-inverted text-inverted-fg shadow-2xs"
+                              : "text-text-secondary hover:text-dark"
                           }`}
                         >
                           {t("standardBuffer")}
@@ -1589,10 +1589,10 @@ export default function ItineraryTimeline({
                           type="button"
                           onClick={() => setExtraBufferMinutes(10)}
                           aria-pressed={extraBufferMinutes === 10}
-                          className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-dark/40 ${
+                          className={`px-3 min-h-[30px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
                             extraBufferMinutes === 10
-                              ? "bg-dark text-warm-white shadow-2xs"
-                              : "text-[#525252] hover:text-dark dark:text-gray-300"
+                              ? "bg-inverted text-inverted-fg shadow-2xs"
+                              : "text-text-secondary hover:text-dark"
                           }`}
                         >
                           {t("relaxedBuffer")}
@@ -1602,7 +1602,7 @@ export default function ItineraryTimeline({
 
                     {/* Sunset Warning Notice (shown inside modal when finishing after 6:30 PM) */}
                     {daySchedule.dayFinishMin >= 18 * 60 + 30 && (
-                      <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+                      <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-warning bg-warning-soft border border-warning-border rounded-xl px-3 py-2">
                         <i className="ph-fill ph-moon-stars text-xs shrink-0" aria-hidden="true"></i>
                         <span>{t("sunsetWarning")}</span>
                       </div>
@@ -1612,7 +1612,7 @@ export default function ItineraryTimeline({
               </div>
 
               {/* Pinned Footer */}
-              <div className="shrink-0 flex items-center gap-2 px-4 sm:px-5 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-border/50 dark:border-white/10 bg-warm-white dark:bg-[#1A1A1A]">
+              <div className="shrink-0 flex items-center gap-2 px-4 sm:px-5 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-border bg-warm-white">
                 {isCustomized && (
                   <button
                     type="button"
@@ -1624,7 +1624,7 @@ export default function ItineraryTimeline({
                         [activeTab]: defaultStartMinutes,
                       }));
                     }}
-                    className="px-4 min-h-[40px] rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/75 dark:border-white/15 text-xs font-semibold text-dark dark:text-white cursor-pointer transition-colors"
+                    className="px-4 min-h-[40px] rounded-full bg-soft-beige hover:bg-muted border border-border-strong text-xs font-semibold text-dark cursor-pointer transition-colors"
                   >
                     {t("resetStartTime")}
                   </button>
@@ -1633,12 +1633,12 @@ export default function ItineraryTimeline({
                   type="button"
                   onClick={closeTimePicker}
                   autoFocus
-                  className="flex-1 min-h-[40px] rounded-full bg-airbnb-coral hover:bg-[#e1494e] text-white text-xs font-semibold shadow-sm cursor-pointer transition-colors"
+                  className="flex-1 min-h-[40px] rounded-full bg-accent-solid hover:bg-accent-solid-hover text-white text-xs font-semibold shadow-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                 >
                   {t("doneButton")}
                 </button>
               </div>
-            </>
+            </div>
           );
         })()}
       </dialog>
@@ -1648,20 +1648,20 @@ export default function ItineraryTimeline({
         ref={mapDialogRef}
         aria-labelledby="itinerary-map-modal-title"
         onClose={() => setIsMapModalOpen(false)}
-        className="fixed inset-0 m-0 p-0 w-full h-full max-w-none max-h-none border-0 bg-cream dark:bg-[#121212] text-text-main open:flex flex-col overflow-hidden"
+        className="fixed inset-0 m-0 p-0 w-full h-full max-w-none max-h-none border-0 bg-cream text-text-main open:flex flex-col overflow-hidden"
       >
         {isMapModalOpen && (
           <>
             {/* Dedicated Modal Top Bar (Zero overlap with Leaflet zoom or popups) */}
-            <header className="shrink-0 bg-warm-white dark:bg-[#1A1A1A] border-b border-border/70 dark:border-white/10 px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+            <header className="shrink-0 bg-warm-white border-b border-border px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h1
                   id="itinerary-map-modal-title"
-                  className="font-serif text-[15px] sm:text-base font-bold text-dark dark:text-white truncate leading-snug"
+                  className="font-serif text-[15px] sm:text-base font-bold text-dark truncate leading-snug"
                 >
                   {activeSummary.day} • {activeSummary.title}
                 </h1>
-                <p className="text-[11px] sm:text-xs font-medium text-[#525252] dark:text-gray-300 truncate">
+                <p className="text-[11px] sm:text-xs font-medium text-text-secondary truncate">
                   {activeSummary.text}
                 </p>
               </div>
@@ -1671,7 +1671,7 @@ export default function ItineraryTimeline({
                   href={completeRouteUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full bg-airbnb-coral hover:bg-[#e1494e] text-white text-[11.5px] font-semibold shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full bg-accent-solid hover:bg-accent-solid-hover text-white text-[11.5px] font-semibold shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
                     <GoogleMapsIcon className="h-2.5 w-auto" />
@@ -1683,7 +1683,7 @@ export default function ItineraryTimeline({
                   onClick={closeMapModal}
                   autoFocus
                   aria-label={t("closeMap")}
-                  className="w-9 h-9 rounded-full bg-cream dark:bg-white/10 hover:bg-soft-beige dark:hover:bg-white/15 border border-border/70 dark:border-white/15 flex items-center justify-center text-dark dark:text-white cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="w-9 h-9 rounded-full bg-soft-beige hover:bg-muted border border-border-strong flex items-center justify-center text-dark cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <i className="ph-bold ph-x text-base" aria-hidden="true"></i>
                 </button>
@@ -1692,7 +1692,7 @@ export default function ItineraryTimeline({
 
             {/* Optional Filter Strip Inside Modal for Days 1 & 2 */}
             {hasRestaurants && (
-              <div className="shrink-0 bg-warm-white/95 dark:bg-[#1A1A1A]/95 border-b border-border/50 dark:border-white/10 px-3.5 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto">
+              <div className="shrink-0 bg-warm-white/95 border-b border-border px-3.5 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto">
                 {filterOptions.map((opt) => {
                   const active = effectiveFilter === opt.id;
                   return (
@@ -1706,8 +1706,8 @@ export default function ItineraryTimeline({
                       aria-pressed={active}
                       className={`px-3.5 min-h-[30px] rounded-full text-[11px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                         active
-                          ? "bg-dark text-warm-white shadow-2xs"
-                          : "bg-cream/80 dark:bg-white/5 text-[#525252] dark:text-gray-300 hover:text-dark border border-border/70 dark:border-white/10"
+                          ? "bg-inverted text-inverted-fg shadow-2xs"
+                          : "bg-soft-beige/80 text-text-secondary hover:text-dark border border-border"
                       }`}
                     >
                       <i className={`ph-bold ${opt.icon} text-[11.5px] shrink-0`} aria-hidden="true"></i>
