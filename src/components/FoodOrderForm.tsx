@@ -330,7 +330,7 @@ export default function FoodOrderForm() {
         <section aria-label="Order details" className="px-4 md:px-6 mb-7">
           <div className="bg-warm-white rounded-3xl p-4 sm:p-6 shadow-xs border border-border flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2 pb-1 border-b border-border/70">
-              <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-text-secondary">
+              <div className="flex items-center gap-2 form-hint font-semibold text-text-secondary">
                 <Info className="w-3.5 h-3.5 text-forest-text shrink-0" aria-hidden="true" />
                 <span>{t("mandatoryNote")}</span>
               </div>
@@ -344,12 +344,12 @@ export default function FoodOrderForm() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="food-customer-name"
-                className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1"
+                className="form-label flex items-center gap-1"
               >
                 {t("yourNamePlaceholder")} <span className="text-accent" aria-hidden="true">*</span>
               </label>
               <div
-                className={`w-full flex items-center bg-soft-beige/70 rounded-2xl px-3 sm:px-3.5 min-h-[42px] sm:min-h-[48px] border transition-all ${
+                className={`w-full flex items-center bg-soft-beige/70 form-control border transition-all ${
                   highlightField === "name" || showNameError
                     ? "border-danger bg-danger-soft/20 ring-2 ring-danger/20"
                     : "border-border focus-within:bg-warm-white focus-within:border-forest-text focus-within:ring-2 focus-within:ring-forest-text/15"
@@ -370,7 +370,7 @@ export default function FoodOrderForm() {
                   onBlur={() => setNameTouched(true)}
                   aria-invalid={showNameError ? "true" : undefined}
                   aria-describedby={showNameError ? "food-name-error" : undefined}
-                  className="bg-transparent border-none outline-none text-text-main w-full text-sm sm:text-base font-semibold placeholder:text-text-muted/80"
+                  className="form-input w-full"
                 />
               </div>
               {showNameError && (
@@ -385,12 +385,12 @@ export default function FoodOrderForm() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="food-order-date"
-                  className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1"
+                  className="form-label flex items-center gap-1"
                 >
                   {t("dateLabel")} <span className="text-accent" aria-hidden="true">*</span>
                 </label>
                 <div
-                  className={`w-full flex items-center justify-between bg-soft-beige/70 rounded-2xl px-3 sm:px-3.5 min-h-[42px] sm:min-h-[48px] border transition-all ${
+                  className={`w-full flex items-center justify-between bg-soft-beige/70 form-control border transition-all ${
                     highlightField === "date"
                       ? "border-danger ring-2 ring-danger/20"
                       : "border-border focus-within:bg-warm-white focus-within:border-forest-text focus-within:ring-2 focus-within:ring-forest-text/15 hover:border-border-strong"
@@ -415,7 +415,7 @@ export default function FoodOrderForm() {
                         // Fallback to native browser date input click
                       }
                     }}
-                    className="w-full bg-transparent border-none outline-none text-sm sm:text-base font-semibold cursor-pointer text-text-main"
+                    className="form-input w-full cursor-pointer"
                   />
                 </div>
               </div>
@@ -424,7 +424,7 @@ export default function FoodOrderForm() {
               <div ref={mealSectionRef} className="flex flex-col gap-1.5">
                 <span
                   id="food-meal-label"
-                  className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1"
+                  className="form-label flex items-center gap-1"
                 >
                   Meal <span className="text-accent" aria-hidden="true">*</span>
                 </span>

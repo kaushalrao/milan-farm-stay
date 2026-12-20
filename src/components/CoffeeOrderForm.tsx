@@ -269,19 +269,19 @@ export default function CoffeeOrderForm() {
             <h3 className="text-[15px] sm:text-lg font-serif font-bold text-dark mb-1">
               {t("guestDetailsTitle")}
             </h3>
-            <p className="text-[11px] sm:text-xs text-text-muted mb-3.5">
+            <p className="form-hint text-text-muted mb-3.5">
               Enter your name so Host Athula Rao K can prepare your order.
             </p>
 
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="coffee-customer-name"
-                className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1 whitespace-nowrap"
+                className="form-label flex items-center gap-1 whitespace-nowrap"
               >
                 Your Name <span className="text-accent" aria-hidden="true">*</span>
               </label>
               <div
-                className={`flex items-center bg-soft-beige/70 rounded-2xl px-3 sm:px-3.5 min-h-[42px] sm:min-h-[48px] border transition-all ${
+                className={`flex items-center bg-soft-beige/70 form-control border transition-all ${
                   highlightSection === "name" || showNameError
                     ? "border-danger bg-danger-soft/20 ring-2 ring-danger/20"
                     : "border-border focus-within:border-coffee focus-within:bg-warm-white focus-within:ring-2 focus-within:ring-coffee/15"
@@ -302,7 +302,7 @@ export default function CoffeeOrderForm() {
                   aria-invalid={showNameError ? "true" : undefined}
                   aria-describedby={showNameError ? "coffee-name-error" : undefined}
                   placeholder="e.g., Priya Sharma"
-                  className="bg-transparent border-none outline-none text-text-main w-full text-sm sm:text-base font-semibold placeholder:text-text-muted/80"
+                  className="form-input w-full"
                 />
               </div>
               {showNameError && (
