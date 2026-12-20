@@ -6,6 +6,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import GoogleMapsIcon from "./GoogleMapsIcon";
+import AppLogoLoader from "./ui/AppLogoLoader";
 import type { MapStop } from "./MapView";
 import type { TimelineStop, RestaurantStop, DaySummaryEntry } from "@/types/itinerary";
 import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
@@ -23,8 +24,8 @@ const START_TIME_PRESETS = [360, 420, 480, 540]; // 6:00 AM - 9:00 AM
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
   loading: () => (
-    <div className="h-full w-full bg-soft-beige rounded-2xl animate-pulse flex items-center justify-center text-text-muted font-bold text-sm">
-      Loading Map...
+    <div className="h-full w-full bg-soft-beige rounded-2xl flex items-center justify-center">
+      <AppLogoLoader size="md" label="Loading Map..." />
     </div>
   ),
 });
@@ -823,7 +824,7 @@ export default function ItineraryTimeline({
         setActiveMapIndex(null);
         setIsFilterDocked(false);
       }, 0);
-      if (timelineRef.current) {
+      if (!isMapModalOpen && timelineRef.current) {
         const rect = timelineRef.current.getBoundingClientRect();
         if (rect.top < 80) {
           const offset = window.scrollY + rect.top - 96;
@@ -831,7 +832,7 @@ export default function ItineraryTimeline({
         }
       }
     }
-  }, [activeTab]);
+  }, [activeTab, isMapModalOpen]);
 
   const openMapModal = () => {
     setIsMapModalOpen(true);
@@ -846,6 +847,7 @@ export default function ItineraryTimeline({
     if (dialog && dialog.open) {
       dialog.close();
     }
+    setFocusTrigger(0);
     setIsMapModalOpen(false);
   };
 
@@ -1040,9 +1042,8 @@ export default function ItineraryTimeline({
           dayNum={activeTab}
           onSelectDay={onSelectDay}
           onOpenMapModal={() => {
-            if (activeMapIndex == null && mapStops.length > 0) {
-              setActiveMapIndex(0);
-            }
+            setFocusTrigger(0);
+            setActiveMapIndex(null);
             openMapModal();
           }}
           completeRouteUrl={completeRouteUrl}
@@ -1061,62 +1062,39 @@ export default function ItineraryTimeline({
           transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
           className="relative flex flex-col gap-2"
         >
-          {activeTab === 2 && (
-            <div
-              key="warning-2"
-              className="bg-warning-soft backdrop-blur-sm border border-warning-border rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
+          {(activeTab === 2 || activeTab === 5) && (
+            <section
+              key={`warning-${activeTab}`}
+              aria-label={t("advanceBookingRequired")}
+              className="bg-warm-white border border-warning-border rounded-2xl p-3.5 sm:p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 shadow-[0_2px_10px_-4px_rgba(180,83,9,0.12)]"
             >
-              <div className="flex items-start gap-3">
-                <div className="bg-warning-soft border border-warning-border text-warning w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-                  <i className="ph-fill ph-warning-circle text-lg" aria-hidden="true"></i>
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="bg-warning-soft border border-warning-border text-warning w-9 h-9 rounded-full flex items-center justify-center shrink-0 mt-0.5">
+                  <i className="ph-fill ph-warning-circle text-[18px]" aria-hidden="true"></i>
                 </div>
-                <div>
-                  <h4 className="text-[13px] font-bold text-warning mb-0.5">
+                <div className="min-w-0">
+                  <h4 className="text-[13.5px] font-bold text-warning leading-snug mb-0.5">
                     {t("advanceBookingRequired")}
                   </h4>
-                  <p className="text-[11px] text-text-secondary leading-snug">
-                    {t("advanceBookingMsg2")}
+                  <p className="text-[12px] text-text-secondary leading-relaxed">
+                    {activeTab === 2 ? t("advanceBookingMsg2") : t("advanceBookingMsg5")}
                   </p>
                 </div>
               </div>
               <a
-                href={EXTERNAL_LINKS.tourismBookingDay2}
+                href={
+                  activeTab === 2
+                    ? EXTERNAL_LINKS.tourismBookingDay2
+                    : EXTERNAL_LINKS.forestBookingDay5
+                }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-center bg-warning-solid hover:bg-warning-solid-hover text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
+                className="inline-flex items-center justify-center gap-1.5 bg-warning-solid hover:bg-warning-solid-hover active:scale-[0.98] text-white! text-[12px] font-semibold px-4.5 min-h-[38px] rounded-full transition-all shadow-xs hover:shadow-sm shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
               >
-                {t("bookEntrySlots")}
+                <span>{t("bookEntrySlots")}</span>
+                <i className="ph-bold ph-arrow-up-right text-[13px] shrink-0" aria-hidden="true"></i>
               </a>
-            </div>
-          )}
-
-          {activeTab === 5 && (
-            <div
-              key="warning-5"
-              className="bg-warning-soft backdrop-blur-sm border border-warning-border rounded-2xl p-4 mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm"
-            >
-              <div className="flex items-start gap-3">
-                <div className="bg-warning-soft border border-warning-border text-warning w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-                  <i className="ph-fill ph-warning-circle text-lg" aria-hidden="true"></i>
-                </div>
-                <div>
-                  <h4 className="text-[13px] font-bold text-warning mb-0.5">
-                    {t("advanceBookingRequired")}
-                  </h4>
-                  <p className="text-[11px] text-text-secondary leading-snug">
-                    {t("advanceBookingMsg5")}
-                  </p>
-                </div>
-              </div>
-              <a
-                href={EXTERNAL_LINKS.forestBookingDay5}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-center bg-warning-solid hover:bg-warning-solid-hover text-white text-[12px] font-bold px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
-              >
-                {t("bookEntrySlots")}
-              </a>
-            </div>
+            </section>
           )}
 
           {/* Unified Compact Summary & Filter Modal Trigger (docks Filters pill into sticky header on scroll) */}
@@ -1259,10 +1237,10 @@ export default function ItineraryTimeline({
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}
                 onOpenDetails={handleOpenDetailsFromMap}
+                onResetView={() => setActiveMapIndex(null)}
                 onExpandFullScreen={() => {
-                  if (activeMapIndex == null && mapStops.length > 0) {
-                    setActiveMapIndex(0);
-                  }
+                  setFocusTrigger(0);
+                  setActiveMapIndex(null);
                   openMapModal();
                 }}
                 labels={mapLabels}
@@ -1644,31 +1622,85 @@ export default function ItineraryTimeline({
               </div>
             </header>
 
-            {/* Optional Filter Strip Inside Modal for Days 1 & 2 */}
-            {hasRestaurants && (
-              <div className="shrink-0 bg-warm-white/95 border-b border-border px-3.5 sm:px-5 py-2 flex items-center gap-1.5 overflow-x-auto">
-                {filterOptions.map((opt) => {
-                  const active = effectiveFilter === opt.id;
-                  return (
-                    <button
-                      key={`modal-filter-${opt.id}`}
-                      type="button"
-                      onClick={() => {
-                        setCategoryFilter(opt.id);
-                        setActiveMapIndex(0);
-                      }}
-                      aria-pressed={active}
-                      className={`px-3.5 min-h-[30px] rounded-full text-[11px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
-                        active
-                          ? "bg-inverted text-inverted-fg shadow-2xs"
-                          : "bg-soft-beige/80 text-text-secondary hover:text-dark border border-border"
-                      }`}
+            {/* Single-Row Day Selector (Compact Dropdown on Mobile, Pills on Desktop) + Optional Filter Strip */}
+            {(onSelectDay || hasRestaurants) && (
+              <div className="shrink-0 bg-warm-white/95 border-b border-border px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2">
+                {onSelectDay && (
+                  <>
+                    {/* Mobile/Tablet: Compact Day Selector Dropdown Pill */}
+                    <div className="relative shrink-0 lg:hidden">
+                      <select
+                        aria-label={t("switchDayLabel")}
+                        value={String(activeTab)}
+                        onChange={(e) => onSelectDay(e.target.value)}
+                        className="appearance-none bg-inverted text-inverted-fg rounded-full pl-3 pr-7 min-h-[30px] text-[11px] font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                      >
+                        {DAY_IDS.map((id) => (
+                          <option key={`modal-day-opt-${id}`} value={id} className="bg-warm-white text-dark">
+                            {daySummaries[id]?.day || `Day ${id}`}
+                          </option>
+                        ))}
+                      </select>
+                      <i
+                        className="ph-bold ph-caret-down text-[9.5px] text-inverted-fg pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+                        aria-hidden="true"
+                      ></i>
+                    </div>
+
+                    {/* Desktop: Inline Day Pill Switcher */}
+                    <nav
+                      aria-label={t("switchDayLabel")}
+                      className="hidden lg:flex items-center gap-1.5 min-w-0"
                     >
-                      <i className={`ph-bold ${opt.icon} text-[11.5px] shrink-0`} aria-hidden="true"></i>
-                      <span>{opt.label}</span>
-                    </button>
-                  );
-                })}
+                      {DAY_IDS.map((id) => {
+                        const isCurrent = String(activeTab) === id;
+                        const label = daySummaries[id]?.day || `Day ${id}`;
+                        return (
+                          <button
+                            key={`modal-day-${id}`}
+                            type="button"
+                            onClick={() => onSelectDay(id)}
+                            aria-current={isCurrent ? "page" : undefined}
+                            className={`px-3 min-h-[30px] rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                              isCurrent
+                                ? "bg-inverted text-inverted-fg shadow-2xs"
+                                : "bg-soft-beige/80 text-text-secondary hover:text-dark border border-border"
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </nav>
+                  </>
+                )}
+
+                {hasRestaurants && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 ml-auto">
+                    {filterOptions.map((opt) => {
+                      const active = effectiveFilter === opt.id;
+                      return (
+                        <button
+                          key={`modal-filter-${opt.id}`}
+                          type="button"
+                          onClick={() => {
+                            setCategoryFilter(opt.id);
+                            setActiveMapIndex(null);
+                          }}
+                          aria-pressed={active}
+                          className={`px-3 min-h-[30px] rounded-full text-[11px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                            active
+                              ? "bg-inverted text-inverted-fg shadow-2xs"
+                              : "bg-soft-beige/80 text-text-secondary hover:text-dark border border-border"
+                          }`}
+                        >
+                          <i className={`ph-bold ${opt.icon} text-[11px] shrink-0`} aria-hidden="true"></i>
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1684,6 +1716,7 @@ export default function ItineraryTimeline({
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}
                 onOpenDetails={handleOpenDetailsFromMap}
+                onResetView={() => setActiveMapIndex(null)}
                 labels={mapLabels}
               />
             </div>

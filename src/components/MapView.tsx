@@ -15,6 +15,7 @@ import {
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import GoogleMapsIcon from "./GoogleMapsIcon";
+import AppLogoLoader from "./ui/AppLogoLoader";
 import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
 
 export interface MapStop {
@@ -61,6 +62,7 @@ interface MapViewProps {
   onSelectStop?: (index: number) => void;
   onOpenDetails?: (index: number) => void;
   onExpandFullScreen?: () => void;
+  onResetView?: () => void;
   labels?: MapViewLabels;
 }
 
@@ -167,6 +169,7 @@ function getTileConfig(layer: MapLayerId) {
 // Handles bounds fitting, focus panning, GPS locate, Stay focus, and ResizeObserver invalidateSize
 function MapController({
   stops,
+  routePositions,
   activeStopIndex,
   focusTrigger,
   resetTrigger,
@@ -178,6 +181,7 @@ function MapController({
   onLocationError,
 }: {
   stops: MapStop[];
+  routePositions: [number, number][];
   activeStopIndex?: number | null;
   focusTrigger: number;
   resetTrigger: number;
@@ -195,6 +199,35 @@ function MapController({
   const lastLocateTriggerRef = useRef(0);
   const lastStayTriggerRef = useRef(0);
   const lastStopsRef = useRef(stops);
+
+  const fitFullPictureBounds = React.useCallback(
+    (animate: boolean) => {
+      const points: [number, number][] = stops
+        .filter(
+          (s): s is MapStop & { lat: number; lng: number } =>
+            isValidCoord(s.lat) && isValidCoord(s.lng)
+        )
+        .map((s) => [s.lat, s.lng]);
+      for (const pt of routePositions) {
+        points.push(pt);
+      }
+      points.push(STAY_COORDS);
+
+      if (points.length > 0) {
+        const bounds = L.latLngBounds(points);
+        if (bounds.isValid()) {
+          map.stop();
+          map.fitBounds(bounds, {
+            paddingTopLeft: [32, 56],
+            paddingBottomRight: [32, 72],
+            animate,
+            ...(animate ? { duration: 0.6 } : {}),
+          });
+        }
+      }
+    },
+    [map, stops, routePositions]
+  );
 
   const runInitialPositioning = React.useCallback(() => {
     map.invalidateSize(false);
@@ -215,23 +248,10 @@ function MapController({
       return true;
     }
 
-    const points: [number, number][] = stops
-      .filter(
-        (s): s is MapStop & { lat: number; lng: number } =>
-          isValidCoord(s.lat) && isValidCoord(s.lng)
-      )
-      .map((s) => [s.lat, s.lng]);
-    points.push(STAY_COORDS);
-
-    if (points.length > 0) {
-      const bounds = L.latLngBounds(points);
-      if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [44, 44], animate: false });
-      }
-    }
+    fitFullPictureBounds(false);
     hasInitializedRef.current = true;
     return true;
-  }, [map, stops, activeStopIndex, focusTrigger, markerRefs, openPopupOnFocus]);
+  }, [map, stops, activeStopIndex, focusTrigger, markerRefs, openPopupOnFocus, fitFullPictureBounds]);
 
   useEffect(() => {
     const container = map.getContainer();
@@ -284,22 +304,9 @@ function MapController({
     const size = map.getSize();
     if (size.x <= 0 || size.y <= 0) return;
 
-    const points: [number, number][] = stops
-      .filter(
-        (s): s is MapStop & { lat: number; lng: number } =>
-          isValidCoord(s.lat) && isValidCoord(s.lng)
-      )
-      .map((s) => [s.lat, s.lng]);
-    points.push(STAY_COORDS);
-
-    if (points.length > 0) {
-      const bounds = L.latLngBounds(points);
-      if (bounds.isValid()) {
-        map.stop();
-        map.fitBounds(bounds, { padding: [44, 44], animate: true, duration: 0.6 });
-      }
-    }
-  }, [stops, resetTrigger, map, runInitialPositioning]);
+    map.closePopup();
+    fitFullPictureBounds(true);
+  }, [stops, resetTrigger, map, runInitialPositioning, fitFullPictureBounds]);
 
   useEffect(() => {
     if (!hasInitializedRef.current) return;
@@ -358,6 +365,7 @@ export default function MapView({
   onSelectStop,
   onOpenDetails,
   onExpandFullScreen,
+  onResetView,
   labels,
 }: MapViewProps) {
   const [mounted, setMounted] = useState(false);
@@ -371,10 +379,12 @@ export default function MapView({
   const [locationError, setLocationError] = useState(false);
   const [osrmRoute, setOsrmRoute] = useState<{ key: string; coords: [number, number][] } | null>(null);
   const [osrmTrekRoutes, setOsrmTrekRoutes] = useState<Record<string, [number, number][]>>({});
+  const [isSwitchingRoute, setIsSwitchingRoute] = useState(false);
 
   const markerRefs = useRef<(L.Marker | null)[]>([]);
   const previewRefs = useRef<(HTMLElement | null)[]>([]);
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const prevRouteKeyRef = useRef<string | null>(null);
 
   const isModal = mode === "modal";
 
@@ -442,32 +452,80 @@ export default function MapView({
   // Fetch road-following route geometry via OpenStreetMap OSRM (Days 1-4 circuit & Day 5 treks from Stay)
   useEffect(() => {
     const controller = new AbortController();
+    const isRouteSwitch =
+      prevRouteKeyRef.current !== null && prevRouteKeyRef.current !== routeKey;
+    prevRouteKeyRef.current = routeKey;
+
+    let minTimer: ReturnType<typeof setTimeout> | undefined;
+    let maxTimer: ReturnType<typeof setTimeout> | undefined;
+    let minElapsed = !isRouteSwitch;
+    let fetchFinished = false;
+
+    const tryClearLoader = () => {
+      if (minElapsed && fetchFinished) {
+        setIsSwitchingRoute(false);
+      }
+    };
+
+    if (isRouteSwitch) {
+      setTimeout(() => setIsSwitchingRoute(true), 0);
+      minTimer = setTimeout(() => {
+        minElapsed = true;
+        tryClearLoader();
+      }, 320);
+      maxTimer = setTimeout(() => {
+        setIsSwitchingRoute(false);
+      }, 1800);
+    }
+
+    const markFetchDone = () => {
+      fetchFinished = true;
+      tryClearLoader();
+    };
 
     if (isTrekDay) {
       const trekWaypoints = stopPositions.map((pos) => [STAY_COORDS, pos] as [number, number][]);
       const uncached = trekWaypoints.filter((pts) => !osrmRouteCache.has(toWaypointKey(pts)));
-      if (uncached.length === 0) return () => controller.abort();
+      if (uncached.length === 0) {
+        markFetchDone();
+        return () => {
+          controller.abort();
+          if (minTimer) clearTimeout(minTimer);
+          if (maxTimer) clearTimeout(maxTimer);
+        };
+      }
 
       Promise.all(
         uncached.map(async (pts) => {
           const coords = await fetchOsrmRoute(pts, controller.signal).catch(() => null);
           return coords ? ([toWaypointKey(pts), coords] as const) : null;
         })
-      ).then((results) => {
-        const additions: Record<string, [number, number][]> = {};
-        for (const item of results) {
-          if (item) additions[item[0]] = item[1];
-        }
-        if (Object.keys(additions).length > 0) {
-          setOsrmTrekRoutes((prev) => ({ ...prev, ...additions }));
-        }
-      });
+      )
+        .then((results) => {
+          const additions: Record<string, [number, number][]> = {};
+          for (const item of results) {
+            if (item) additions[item[0]] = item[1];
+          }
+          if (Object.keys(additions).length > 0) {
+            setOsrmTrekRoutes((prev) => ({ ...prev, ...additions }));
+          }
+        })
+        .finally(markFetchDone);
 
-      return () => controller.abort();
+      return () => {
+        controller.abort();
+        if (minTimer) clearTimeout(minTimer);
+        if (maxTimer) clearTimeout(maxTimer);
+      };
     }
 
     if (routePositions.length < 2 || osrmRouteCache.has(routeKey)) {
-      return () => controller.abort();
+      markFetchDone();
+      return () => {
+        controller.abort();
+        if (minTimer) clearTimeout(minTimer);
+        if (maxTimer) clearTimeout(maxTimer);
+      };
     }
 
     fetchOsrmRoute(routePositions, controller.signal)
@@ -478,13 +536,22 @@ export default function MapView({
       })
       .catch(() => {
         // Offline or rate-limited: straight dashed Polyline fallback renders automatically
-      });
+      })
+      .finally(markFetchDone);
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (minTimer) clearTimeout(minTimer);
+      if (maxTimer) clearTimeout(maxTimer);
+    };
   }, [isTrekDay, stopPositions, routePositions, routeKey]);
 
   useEffect(() => {
-    if (!mounted || !isModal || activeStopIndex == null) return;
+    if (!mounted || !isModal) return;
+    if (activeStopIndex == null) {
+      carouselRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    }
     const rafId = requestAnimationFrame(() => {
       const container = carouselRef.current;
       const card = previewRefs.current[activeStopIndex];
@@ -497,7 +564,7 @@ export default function MapView({
       });
     });
     return () => cancelAnimationFrame(rafId);
-  }, [mounted, isModal, activeStopIndex, focusTrigger]);
+  }, [mounted, isModal, activeStopIndex, focusTrigger, validStops]);
 
   const handleLocationFound = React.useCallback((loc: UserLocationState) => {
     setIsLocating(false);
@@ -512,7 +579,11 @@ export default function MapView({
   }, []);
 
   if (!mounted) {
-    return <div className="h-full w-full bg-soft-beige animate-pulse" />;
+    return (
+      <div className="h-full w-full bg-soft-beige flex items-center justify-center">
+        <AppLogoLoader size="md" label="Loading Map..." />
+      </div>
+    );
   }
 
   const cachedRoadCoords = osrmRouteCache.get(routeKey);
@@ -564,6 +635,7 @@ export default function MapView({
     <div className="flex flex-col h-full w-full bg-soft-beige overflow-hidden relative">
       {/* Interactive Map Canvas */}
       <div className="relative flex-1 min-h-0 w-full">
+        {isSwitchingRoute && <AppLogoLoader overlay size="md" />}
         {/* Top-Right Map View Controls: Layer Switcher (+ Full Route / Full Screen in inline mode) */}
         <div className="absolute top-2.5 right-2.5 z-[500] flex flex-col items-end gap-1.5 max-w-[calc(100%-60px)] pointer-events-none">
           <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -688,7 +760,10 @@ export default function MapView({
 
           <button
             type="button"
-            onClick={() => setResetTrigger((prev) => prev + 1)}
+            onClick={() => {
+              setResetTrigger((prev) => prev + 1);
+              onResetView?.();
+            }}
             aria-label={uiLabels.resetView}
             title={uiLabels.resetView}
             className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10.5px] font-semibold text-dark shadow-md hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
@@ -715,6 +790,7 @@ export default function MapView({
 
           <MapController
             stops={validStops}
+            routePositions={routePositions}
             activeStopIndex={activeStopIndex}
             focusTrigger={combinedFocusTrigger}
             resetTrigger={resetTrigger}
