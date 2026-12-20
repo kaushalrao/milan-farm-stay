@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { Coffee, User, Sparkles, Check } from "lucide-react";
+import { Coffee, User, Sparkles, Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Coffee3DHero from "./Coffee3DHero";
 import SubpageHeader from "./ui/SubpageHeader";
@@ -34,9 +34,11 @@ export default function CoffeeOrderForm() {
   });
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [highlightSection, setHighlightSection] = useState<"name" | "coffee" | "powder" | "packs" | null>(null);
+  const [nameTouched, setNameTouched] = useState(false);
 
   // Section refs for smooth scrolling to unselected requirements
   const nameSectionRef = useRef<HTMLElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const coffeeTypeRef = useRef<HTMLElement>(null);
   const powderTypeRef = useRef<HTMLElement>(null);
   const packsSectionRef = useRef<HTMLElement>(null);
@@ -101,12 +103,15 @@ export default function CoffeeOrderForm() {
     totalItemsCount > 0 &&
     selectedCoffeeType !== null &&
     selectedPowderType !== null;
+  const showNameError = nameTouched && customerName.trim() === "";
 
   const handleCheckoutClick = () => {
     if (!isOrderValid) {
       // Guide user to the missing requirement
       if (!customerName.trim()) {
+        setNameTouched(true);
         nameSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.setTimeout(() => nameInputRef.current?.focus(), 250);
         setHighlightSection("name");
       } else if (!selectedCoffeeType) {
         coffeeTypeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -171,8 +176,8 @@ export default function CoffeeOrderForm() {
       notes: isArabica ? [t("note1"), t("note2"), t("note4")] : option.tastingNotes,
       badgeClass: isArabica
         ? "bg-coffee-soft text-coffee border-coffee-border"
-        : "bg-warning-soft text-warning border-warning-border",
-      priceClass: isArabica ? "text-coffee" : "text-warning",
+        : "bg-soft-beige text-dark border-border-strong",
+      priceClass: "text-coffee",
     };
   });
 
@@ -183,7 +188,7 @@ export default function CoffeeOrderForm() {
       badge: isFilter ? "Traditional Drip" : "Fine Grind",
       badgeClass: isFilter
         ? "bg-coffee-soft text-coffee border-coffee-border"
-        : "bg-success-soft text-success border-success-border",
+        : "bg-soft-beige text-dark border-border-strong",
       title: isFilter ? t("filterPowderTitle") : t("nicePowderTitle"),
       subtitle: isFilter ? t("filterPowderSubtitle") : t("nicePowderSubtitle"),
       desc: isFilter ? t("filterPowderDesc") : t("nicePowderDesc"),
@@ -192,13 +197,6 @@ export default function CoffeeOrderForm() {
         : "Stovetop Boil, Instant Decoction, Moka Pot",
     };
   });
-
-  const handleRadioKeyDown = (e: React.KeyboardEvent, action: () => void) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      action();
-    }
-  };
 
   return (
     <div className="min-h-screen bg-cream text-text-main font-sans pb-36 transition-colors duration-300">
@@ -235,13 +233,13 @@ export default function CoffeeOrderForm() {
 
       <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 relative">
         {/* Hero Section */}
-        <div className="pt-8 sm:pt-12 pb-6 text-center">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-coffee-soft text-coffee text-xs font-semibold uppercase tracking-wider mb-4 border border-coffee-border shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5" />
+        <div className="pt-7 sm:pt-10 pb-6 text-center">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-coffee-soft text-coffee text-xs font-semibold uppercase tracking-wider mb-3.5 border border-coffee-border shadow-2xs">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t("directFromFarm")}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-dark mb-3 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-dark mb-2.5 tracking-tight">
             {t("title")}
           </h2>
 
@@ -262,28 +260,56 @@ export default function CoffeeOrderForm() {
           ref={nameSectionRef}
           className={`mb-8 transition-all duration-300 rounded-3xl ${
             highlightSection === "name"
-              ? "ring-2 ring-airbnb-coral/80 shadow-md"
+              ? "ring-2 ring-danger/40 shadow-md"
               : ""
           }`}
           aria-label="Guest details"
         >
-          <div className="bg-warm-white rounded-3xl p-5 sm:p-6 border border-border shadow-sm">
+          <div className="bg-warm-white rounded-3xl p-4 sm:p-6 border border-border shadow-xs">
             <h3 className="text-base sm:text-lg font-serif font-bold text-dark mb-1">
               {t("guestDetailsTitle")}
             </h3>
-            <p className="text-xs text-text-muted mb-4">
+            <p className="text-xs text-text-muted mb-3.5">
               Enter your name so Host Athula Rao K can prepare your order.
             </p>
 
-            <div className="flex items-center bg-soft-beige/80 rounded-2xl px-4 py-3.5 border border-border focus-within:border-coffee focus-within:bg-warm-white focus-within:ring-3 focus-within:ring-coffee/15 focus-within:shadow-xs transition-all">
-              <User className="w-5 h-5 text-coffee mr-3 shrink-0" />
-              <input
-                type="text"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder={t("yourNamePlaceholder")}
-                className="bg-transparent border-none outline-none text-text-main w-full text-base font-semibold placeholder:text-text-muted"
-              />
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="coffee-customer-name"
+                className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1 whitespace-nowrap"
+              >
+                Your Name <span className="text-accent" aria-hidden="true">*</span>
+              </label>
+              <div
+                className={`flex items-center bg-soft-beige/70 rounded-2xl px-3.5 min-h-[48px] border transition-all ${
+                  highlightSection === "name" || showNameError
+                    ? "border-danger bg-danger-soft/20 ring-2 ring-danger/20"
+                    : "border-border focus-within:border-coffee focus-within:bg-warm-white focus-within:ring-2 focus-within:ring-coffee/15"
+                }`}
+              >
+                <User className="w-4 h-4 text-coffee mr-3 shrink-0" aria-hidden="true" />
+                <input
+                  ref={nameInputRef}
+                  id="coffee-customer-name"
+                  name="customerName"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  enterKeyHint="done"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  onBlur={() => setNameTouched(true)}
+                  aria-invalid={showNameError ? "true" : undefined}
+                  aria-describedby={showNameError ? "coffee-name-error" : undefined}
+                  placeholder="e.g., Priya Sharma"
+                  className="bg-transparent border-none outline-none text-text-main w-full text-base font-semibold placeholder:text-text-muted/80"
+                />
+              </div>
+              {showNameError && (
+                <p id="coffee-name-error" role="alert" className="text-xs font-semibold text-danger pl-1">
+                  {t("yourNameRequired")}
+                </p>
+              )}
             </div>
           </div>
         </section>
@@ -293,12 +319,12 @@ export default function CoffeeOrderForm() {
           ref={coffeeTypeRef}
           className={`mb-8 transition-all duration-300 rounded-3xl ${
             highlightSection === "coffee"
-              ? "ring-2 ring-airbnb-coral/80 shadow-md"
+              ? "ring-2 ring-danger/40 shadow-md p-2 -m-2"
               : ""
           }`}
           aria-label="Select Coffee Type"
         >
-          <div className="flex items-center justify-between mb-3.5">
+          <div className="flex items-center justify-between gap-2 mb-3.5">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
                 1
@@ -313,8 +339,8 @@ export default function CoffeeOrderForm() {
               </div>
             </div>
             {selectedCoffeeType && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shadow-2xs">
-                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shrink-0">
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                 <span>Selected</span>
               </span>
             )}
@@ -324,31 +350,31 @@ export default function CoffeeOrderForm() {
             {coffeeOptionCards.map((card) => {
               const isSelected = selectedCoffeeType === card.id;
               return (
-                <div
+                <button
                   key={card.id}
+                  type="button"
                   onClick={() => setSelectedCoffeeType(card.id)}
                   role="radio"
                   aria-checked={isSelected}
-                  tabIndex={0}
-                  onKeyDown={(e) => handleRadioKeyDown(e, () => setSelectedCoffeeType(card.id))}
-                  className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                  className={`relative rounded-2xl p-4 sm:p-5 text-left cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                     isSelected
-                      ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
-                      : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
+                      ? "bg-warm-white border-2 border-coffee shadow-md ring-2 ring-coffee/15"
+                      : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="w-full">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
                       <span
                         className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${card.badgeClass}`}
                       >
                         {card.badge}
                       </span>
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                        aria-hidden="true"
+                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all shrink-0 ${
                           isSelected
                             ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                            : "border-2 border-border-strong hover:border-coffee"
+                            : "border-2 border-border-strong"
                         }`}
                       >
                         {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -363,7 +389,7 @@ export default function CoffeeOrderForm() {
                     >
                       {card.ratio}
                     </div>
-                    <p className={`text-[11px] font-bold mb-2 ${card.priceClass}`}>
+                    <p className={`text-[11px] font-bold mb-2 tabular-nums ${card.priceClass}`}>
                       {card.priceSummary}
                     </p>
 
@@ -373,17 +399,17 @@ export default function CoffeeOrderForm() {
                   </div>
 
                   {/* Tasting Notes */}
-                  <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border">
+                  <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border w-full">
                     {card.notes.map((note) => (
                       <span
                         key={note}
-                        className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-warm-white text-coffee border border-coffee-border"
+                        className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-soft-beige text-coffee border border-coffee-border/70"
                       >
                         {note}
                       </span>
                     ))}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -394,12 +420,12 @@ export default function CoffeeOrderForm() {
           ref={powderTypeRef}
           className={`mb-8 transition-all duration-300 rounded-3xl ${
             highlightSection === "powder"
-              ? "ring-2 ring-airbnb-coral/80 shadow-md"
+              ? "ring-2 ring-danger/40 shadow-md p-2 -m-2"
               : ""
           }`}
           aria-label="Select Powder Type"
         >
-          <div className="flex items-center justify-between mb-3.5">
+          <div className="flex items-center justify-between gap-2 mb-3.5">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
                 2
@@ -414,8 +440,8 @@ export default function CoffeeOrderForm() {
               </div>
             </div>
             {selectedPowderType && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shadow-2xs">
-                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shrink-0">
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                 <span>Selected</span>
               </span>
             )}
@@ -425,36 +451,36 @@ export default function CoffeeOrderForm() {
             {powderOptionCards.map((card) => {
               const isSelected = selectedPowderType === card.id;
               return (
-                <div
+                <button
                   key={card.id}
+                  type="button"
                   onClick={() => setSelectedPowderType(card.id)}
                   role="radio"
                   aria-checked={isSelected}
-                  tabIndex={0}
-                  onKeyDown={(e) => handleRadioKeyDown(e, () => setSelectedPowderType(card.id))}
-                  className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                  className={`relative rounded-2xl p-4 sm:p-5 text-left cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                     isSelected
-                      ? "bg-soft-beige border-2 border-coffee shadow-md ring-2 ring-coffee/20 scale-[1.01]"
-                      : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm active:scale-[0.99]"
+                      ? "bg-warm-white border-2 border-coffee shadow-md ring-2 ring-coffee/15"
+                      : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="w-full">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${card.badgeClass}`}
                       >
                         {card.id === "filter" ? (
-                          <Coffee className="w-3 h-3" />
+                          <Coffee className="w-3 h-3" aria-hidden="true" />
                         ) : (
-                          <Sparkles className="w-3 h-3" />
+                          <Sparkles className="w-3 h-3" aria-hidden="true" />
                         )}
                         <span>{card.badge}</span>
                       </span>
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                        aria-hidden="true"
+                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all shrink-0 ${
                           isSelected
                             ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                            : "border-2 border-border-strong hover:border-coffee"
+                            : "border-2 border-border-strong"
                         }`}
                       >
                         {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -473,12 +499,12 @@ export default function CoffeeOrderForm() {
                     </p>
                   </div>
 
-                  <div className="mt-3.5 pt-2.5 border-t border-border">
+                  <div className="mt-3.5 pt-2.5 border-t border-border w-full">
                     <span className="text-[11px] text-text-muted">
                       Ideal for: <strong className="text-dark font-semibold">{card.idealFor}</strong>
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -489,12 +515,12 @@ export default function CoffeeOrderForm() {
           ref={packsSectionRef}
           className={`mb-10 transition-all duration-300 rounded-3xl ${
             highlightSection === "packs"
-              ? "ring-2 ring-airbnb-coral/80 shadow-md"
+              ? "ring-2 ring-danger/40 shadow-md p-2 -m-2"
               : ""
           }`}
           aria-label="Pack size and quantity selection"
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
                 3
@@ -515,7 +541,7 @@ export default function CoffeeOrderForm() {
               </div>
             </div>
             {totalItemsCount > 0 && (
-              <span className="text-xs font-bold text-text-secondary bg-soft-beige px-2.5 py-1 rounded-full border border-border">
+              <span className="text-xs font-bold text-text-secondary bg-soft-beige px-2.5 py-1 rounded-full border border-border shrink-0">
                 {totalItemsCount} {totalItemsCount === 1 ? "pack" : "packs"}
               </span>
             )}
@@ -539,55 +565,51 @@ export default function CoffeeOrderForm() {
               return (
                 <div
                   key={pack.id}
-                  className={`relative rounded-2xl p-4 sm:p-5 transition-all duration-200 border ${
+                  className={`rounded-2xl p-4 sm:p-5 transition-all duration-200 border ${
                     isSelected
-                      ? "bg-soft-beige border-2 border-coffee shadow-md ring-1 ring-coffee/20"
+                      ? "bg-warm-white border-2 border-coffee shadow-md ring-1 ring-coffee/15"
                       : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  {/* Badge */}
-                  {pack.badge && (
-                    <div className="absolute top-3.5 right-3.5">
+                  <div className="flex items-start justify-between gap-3 mb-1.5">
+                    <div className="flex items-baseline gap-2.5 flex-wrap">
+                      <h4 className="text-xl sm:text-2xl font-serif font-bold text-dark">
+                        {pack.weightLabel}
+                      </h4>
+                      <span className="text-lg sm:text-xl font-bold text-coffee tabular-nums">
+                        {unitPrice !== null
+                          ? `₹${unitPrice}`
+                          : `₹${priceRange.min}–₹${priceRange.max}`}
+                      </span>
+                    </div>
+
+                    {pack.badge && (
                       <span
-                        className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                        className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shrink-0 ${
                           pack.isPopular
                             ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
                             : pack.id === "1kg"
-                            ? "bg-warning-soft text-warning border border-warning-border"
+                            ? "bg-success-soft text-success border border-success-border"
                             : "bg-soft-beige text-text-secondary border border-border"
                         }`}
                       >
                         {pack.badge}
                       </span>
-                    </div>
-                  )}
-
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 pr-16 sm:pr-20">
-                      <div className="flex items-baseline gap-2 mb-1">
-                        <h4 className="text-xl sm:text-2xl font-serif font-bold text-dark">
-                          {pack.weightLabel}
-                        </h4>
-                        <span className="text-lg sm:text-xl font-bold text-coffee">
-                          {unitPrice !== null
-                            ? `₹${unitPrice}`
-                            : `₹${priceRange.min} – ₹${priceRange.max}`}
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                        {desc}
-                      </p>
-                    </div>
+                    )}
                   </div>
 
+                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                    {desc}
+                  </p>
+
                   {/* Stepper Controls */}
-                  <div className="mt-4 pt-3.5 border-t border-border flex items-center justify-between">
+                  <div className="mt-4 pt-3.5 border-t border-border flex items-center justify-between gap-3">
                     <div className="text-xs font-medium text-text-muted">
                       {qty > 0 ? (
-                        <span className="text-coffee font-bold bg-coffee-soft px-2.5 py-1 rounded-md border border-coffee-border">
+                        <span className="text-coffee font-bold bg-coffee-soft px-2.5 py-1 rounded-md border border-coffee-border tabular-nums">
                           {unitPrice !== null
                             ? `Subtotal: ₹${unitPrice * qty}`
-                            : `Subtotal: ₹${priceRange.min * qty} – ₹${priceRange.max * qty}`}
+                            : `Subtotal: ₹${priceRange.min * qty}–₹${priceRange.max * qty}`}
                         </span>
                       ) : (
                         <span className="text-text-muted">Tap + to add</span>
@@ -610,18 +632,18 @@ export default function CoffeeOrderForm() {
       </div>
 
       {/* Sticky Bottom Order Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-warm-white/95 backdrop-blur-xl border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-6px_25px_rgba(0,0,0,0.08)]">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5 text-xs text-text-muted">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-warm-white/95 backdrop-blur-xl border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_25px_rgba(0,0,0,0.08)]">
+        <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] text-text-muted whitespace-nowrap">
               <span>{t("totalWeight")}:</span>
-              <span className="font-bold text-dark bg-soft-beige px-2 py-0.5 rounded-md text-[11px]">
+              <span className="font-bold text-dark bg-soft-beige px-2 py-0.5 rounded-md tabular-nums">
                 {totalItemsCount > 0 ? formattedWeight : "0g"}
               </span>
             </div>
-            <div className="flex items-baseline gap-1 mt-0.5">
+            <div className="flex items-baseline gap-1 mt-0.5 whitespace-nowrap">
               <span className="text-xs font-semibold text-text-muted">₹</span>
-              <span className="text-2xl font-bold font-serif text-coffee">
+              <span className="text-xl sm:text-2xl font-bold font-serif text-coffee tabular-nums">
                 {totalItemsCount > 0 && !selectedCoffeeType
                   ? `${minTotalAmount}–${maxTotalAmount}`
                   : totalAmount}
@@ -630,15 +652,16 @@ export default function CoffeeOrderForm() {
           </div>
 
           <button
+            type="button"
             onClick={handleCheckoutClick}
-            className={`flex-1 max-w-xs py-3.5 px-4 sm:px-6 rounded-2xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp ${
+            className={`py-3 px-4 sm:px-5 rounded-2xl font-bold text-[13px] sm:text-sm flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp ${
               isOrderValid
                 ? "bg-whatsapp hover:bg-whatsapp-hover text-white shadow-md shadow-whatsapp/30 active:scale-[0.98] cursor-pointer"
-                : "bg-muted text-text-secondary border border-border-strong hover:bg-soft-beige cursor-pointer shadow-none"
+                : "bg-soft-beige text-text-secondary border border-border-strong hover:bg-muted cursor-pointer shadow-xs"
             }`}
           >
             {isOrderValid && (
-              <i className="ph-fill ph-whatsapp-logo text-base sm:text-xl shrink-0"></i>
+              <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0" aria-hidden="true"></i>
             )}
             <span className="whitespace-nowrap">
               {totalItemsCount === 0
@@ -666,20 +689,28 @@ export default function CoffeeOrderForm() {
         maxWidthClass="max-w-lg"
         className="p-6"
       >
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-coffee-soft flex items-center justify-center text-coffee border border-coffee-border">
-                  <Coffee className="w-5 h-5" />
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-coffee-soft flex items-center justify-center text-coffee border border-coffee-border shrink-0">
+                  <Coffee className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <div>
-                  <h3 id="coffee-confirm-title" className="text-lg font-serif font-bold text-dark">
+                <div className="min-w-0">
+                  <h3 id="coffee-confirm-title" className="text-lg font-serif font-bold text-dark truncate">
                     {t("confirmTitle")}
                   </h3>
-                  <p className="text-xs text-text-muted">
+                  <p className="text-xs text-text-muted truncate">
                     Host Athula Rao K (+91 {HOST_PHONE_NUMBER})
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsConfirmModalOpen(false)}
+                aria-label="Close confirmation dialog"
+                className="p-1.5 rounded-full bg-soft-beige text-text-secondary hover:text-text-main hover:bg-muted transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
 
             <p className="text-xs sm:text-sm text-text-secondary mb-4 leading-relaxed">
@@ -688,9 +719,9 @@ export default function CoffeeOrderForm() {
 
             {/* Order Review List */}
             <div className="bg-soft-beige/65 rounded-2xl p-4 border border-border mb-4 flex flex-col gap-3">
-              <div className="flex justify-between items-center pb-2.5 border-b border-border text-xs text-text-secondary">
-                <span>Guest: <strong className="text-dark font-semibold">{customerName}</strong></span>
-                <span>Total Weight: <strong className="text-dark font-semibold">{formattedWeight}</strong></span>
+              <div className="flex justify-between items-center pb-2.5 border-b border-border text-xs text-text-secondary gap-2">
+                <span className="truncate">Guest: <strong className="text-dark font-semibold">{customerName.trim()}</strong></span>
+                <span className="whitespace-nowrap">Total Weight: <strong className="text-dark font-semibold tabular-nums">{formattedWeight}</strong></span>
               </div>
 
               {/* Selections Summary */}
@@ -731,7 +762,7 @@ export default function CoffeeOrderForm() {
                       <span className="font-semibold text-dark">
                         {qty}x {pack.weightLabel}
                       </span>
-                      <span className="font-bold text-coffee">
+                      <span className="font-bold text-coffee tabular-nums">
                         ₹{unitPrice * qty}
                       </span>
                     </div>
@@ -740,7 +771,7 @@ export default function CoffeeOrderForm() {
 
               <div className="flex justify-between items-center pt-2.5 mt-1 border-t border-border font-bold">
                 <span className="text-sm text-dark">{t("totalAmount")}</span>
-                <span className="text-lg text-coffee">₹{totalAmount}</span>
+                <span className="text-lg text-coffee tabular-nums">₹{totalAmount}</span>
               </div>
             </div>
 
@@ -750,16 +781,18 @@ export default function CoffeeOrderForm() {
 
             <div className="flex items-center gap-3">
               <button
+                type="button"
                 onClick={() => setIsConfirmModalOpen(false)}
                 className="flex-1 py-3 px-3 sm:px-4 rounded-xl border border-border-strong text-xs sm:text-sm font-semibold text-text-secondary hover:bg-soft-beige transition-colors whitespace-nowrap text-center cursor-pointer"
               >
                 {t("cancelButton")}
               </button>
               <button
+                type="button"
                 onClick={handleConfirmOrder}
                 className="flex-1 py-3 px-3 sm:px-4 rounded-xl bg-whatsapp hover:bg-whatsapp-hover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-md shadow-whatsapp/25 transition-all active:scale-[0.98] whitespace-nowrap text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
               >
-                <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0"></i>
+                <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0" aria-hidden="true"></i>
                 <span className="whitespace-nowrap">{t("confirmButton")}</span>
               </button>
             </div>
