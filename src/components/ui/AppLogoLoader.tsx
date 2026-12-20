@@ -31,13 +31,35 @@ export default function AppLogoLoader({
       className={`flex flex-col items-center justify-center gap-2.5 ${className}`}
     >
       <div
-        className={`relative ${dims.ring} flex items-center justify-center rounded-full bg-warm-white/85 backdrop-blur-md shadow-md border border-border`}
+        className={`relative ${dims.ring} flex items-center justify-center rounded-full bg-warm-white/90 backdrop-blur-md shadow-md border border-border`}
       >
-        {/* Spinning accent orbital ring */}
-        <span
+        {/* Smooth GPU-accelerated SVG orbital ring */}
+        <svg
           aria-hidden="true"
-          className="absolute inset-0 rounded-full border-2 border-border-strong/30 border-t-airbnb-coral animate-spin motion-reduce:animate-none"
-        />
+          viewBox="0 0 48 48"
+          className="absolute inset-0 w-full h-full animate-[spin_0.85s_linear_infinite] will-change-transform"
+        >
+          <circle
+            cx="24"
+            cy="24"
+            r="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            className="text-border-strong/25"
+          />
+          <circle
+            cx="24"
+            cy="24"
+            r="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray="44 100"
+            className="text-airbnb-coral"
+          />
+        </svg>
 
         {/* Breathing app emblem (light & dark mode) */}
         <div className={`${dims.pad} relative flex items-center justify-center animate-pulse motion-reduce:animate-none`}>
@@ -80,4 +102,3 @@ export default function AppLogoLoader({
 
   return content;
 }
-

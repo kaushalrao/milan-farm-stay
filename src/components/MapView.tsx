@@ -520,6 +520,7 @@ export default function MapView({
       prevRouteKeyRef.current !== null && prevRouteKeyRef.current !== routeKey;
     prevRouteKeyRef.current = routeKey;
 
+    let startTimer: ReturnType<typeof setTimeout> | undefined;
     let minTimer: ReturnType<typeof setTimeout> | undefined;
     let maxTimer: ReturnType<typeof setTimeout> | undefined;
     let minElapsed = !isRouteSwitch;
@@ -532,7 +533,7 @@ export default function MapView({
     };
 
     if (isRouteSwitch) {
-      setTimeout(() => setIsSwitchingRoute(true), 0);
+      startTimer = setTimeout(() => setIsSwitchingRoute(true), 0);
       minTimer = setTimeout(() => {
         minElapsed = true;
         tryClearLoader();
@@ -554,6 +555,7 @@ export default function MapView({
         markFetchDone();
         return () => {
           controller.abort();
+          if (startTimer) clearTimeout(startTimer);
           if (minTimer) clearTimeout(minTimer);
           if (maxTimer) clearTimeout(maxTimer);
         };
