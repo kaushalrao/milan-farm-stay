@@ -338,11 +338,42 @@ html {
 }
 
 
-/* Keep map tiles and native Leaflet controls in crisp light mode for maximum map legibility */
-.dark .leaflet-control-scale-line {
-  background: rgba(255, 255, 255, 0.88);
-  color: #1E1D1A;
-  border-color: #615D54;
+/* Match native Leaflet scale & attribution controls to the warm pill HUD */
+.leaflet-control-scale {
+  margin-left: 10px !important;
+  margin-bottom: 6px !important;
+}
+.leaflet-control-scale-line {
+  background: color-mix(in srgb, var(--app-bg-surface) 90%, transparent) !important;
+  backdrop-filter: blur(8px);
+  color: var(--app-text-secondary) !important;
+  border: 1px solid var(--app-border-strong) !important;
+  border-radius: 9999px !important;
+  padding: 1px 8px !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  text-shadow: none !important;
+}
+.leaflet-control-attribution {
+  background: color-mix(in srgb, var(--app-bg-surface) 88%, transparent) !important;
+  backdrop-filter: blur(8px);
+  color: var(--app-text-muted) !important;
+  border: 1px solid var(--app-border-subtle) !important;
+  border-radius: 9999px !important;
+  margin: 0 10px 6px 0 !important;
+  padding: 1px 8px !important;
+  font-size: 9px !important;
+  line-height: 1.5 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.leaflet-control-attribution a {
+  color: var(--app-text-secondary) !important;
+  text-decoration: none !important;
+}
+.leaflet-control-attribution a:hover {
+  text-decoration: underline !important;
 }
 
 /* Hide Help FAB when Install Prompt is visible */

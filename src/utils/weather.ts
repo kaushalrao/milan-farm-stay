@@ -273,3 +273,107 @@ export async function fetchCurrentWeather(signal?: AbortSignal): Promise<Current
   }
   return data.current_weather;
 }
+
+export interface AirQualityStatus {
+  aqi: number;
+  label: string;
+  tone: "success" | "warning" | "danger";
+}
+
+function classifyUsAqi(aqi: number): AirQualityStatus {
+  const rounded = Math.round(aqi);
+  if (rounded <= 50) return { aqi: rounded, label: "Pure Air", tone: "success" };
+  if (rounded <= 100) return { aqi: rounded, label: "Moderate", tone: "warning" };
+  return { aqi: rounded, label: "Unhealthy", tone: "danger" };
+}
+
+export async function fetchChikmagalurAqi(
+  signal?: AbortSignal
+): Promise<AirQualityStatus | null> {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(WEATHER_CONFIG.airQualityCacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { ts: number; data: AirQualityStatus };
+        if (Date.now() - parsed.ts < WEATHER_CONFIG.cacheTtlMs && parsed.data) {
+          return parsed.data;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const res = await fetch(WEATHER_CONFIG.airQualityApiUrl, { signal });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { current?: { us_aqi?: number } };
+  const rawAqi = json?.current?.us_aqi;
+  if (typeof rawAqi !== "number" || !Number.isFinite(rawAqi)) return null;
+
+  const status = classifyUsAqi(rawAqi);
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(
+        WEATHER_CONFIG.airQualityCacheKey,
+        JSON.stringify({ ts: Date.now(), data: status })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  return status;
+}
+
+export interface ElevationPoint {
+  label: string;
+  elevationMeters: number;
+}
+
+export async function fetchRouteElevations(
+  points: ReadonlyArray<{ label: string; lat: number; lng: number }>,
+  signal?: AbortSignal
+): Promise<ElevationPoint[] | null> {
+  if (points.length === 0) return null;
+  const key = points.map((p) => `${p.lat.toFixed(3)},${p.lng.toFixed(3)}`).join("|");
+
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(WEATHER_CONFIG.elevationCacheKey);
+      if (raw) {
+        const cache = JSON.parse(raw) as Record<string, ElevationPoint[]>;
+        if (Array.isArray(cache[key])) return cache[key];
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const lats = points.map((p) => p.lat.toFixed(4)).join(",");
+  const lngs = points.map((p) => p.lng.toFixed(4)).join(",");
+  const url = `${WEATHER_CONFIG.elevationApiUrl}?latitude=${lats}&longitude=${lngs}`;
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { elevation?: number[] };
+  if (!Array.isArray(json?.elevation) || json.elevation.length !== points.length) {
+    return null;
+  }
+
+  const result: ElevationPoint[] = points.map((p, idx) => ({
+    label: p.label,
+    elevationMeters: Math.round(json.elevation![idx] ?? 0),
+  }));
+
+  if (typeof window !== "undefined") {
+    try {
+      const existingRaw = window.sessionStorage.getItem(WEATHER_CONFIG.elevationCacheKey);
+      const existing = existingRaw ? (JSON.parse(existingRaw) as Record<string, ElevationPoint[]>) : {};
+      existing[key] = result;
+      window.sessionStorage.setItem(WEATHER_CONFIG.elevationCacheKey, JSON.stringify(existing));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  return result;
+}

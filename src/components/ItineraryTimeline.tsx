@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
+import ElevationProfile from "./ElevationProfile";
 import type { MapStop } from "./MapView";
 import type { TimelineStop, RestaurantStop, DaySummaryEntry } from "@/types/itinerary";
 import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
@@ -452,6 +453,7 @@ function CompactStopCard({
 
 function DaySummaryCard({
   dayNum,
+  elevationPoints,
   onSelectDay,
   onOpenMapModal,
   completeRouteUrl,
@@ -460,6 +462,7 @@ function DaySummaryCard({
   onOpenFilters,
 }: {
   dayNum: number;
+  elevationPoints?: ReadonlyArray<{ label: string; lat: number; lng: number }>;
   onSelectDay?: (day: string) => void;
   onOpenMapModal: () => void;
   completeRouteUrl: string;
@@ -471,7 +474,9 @@ function DaySummaryCard({
   const daySummaries = data.raw("daySummaries") as Record<string, DaySummaryEntry>;
   const summary = daySummaries[String(dayNum)] || daySummaries["1"];
   const [copied, setCopied] = useState(false);
+  const [showElevation, setShowElevation] = useState(false);
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
+  const hasElevationProfile = (dayNum === 2 || dayNum === 5) && (elevationPoints?.length ?? 0) >= 2;
   const t = useTranslations("ItineraryTimeline");
   const shouldReduceMotion = useReducedMotion();
 
@@ -514,54 +519,78 @@ function DaySummaryCard({
   return (
     <>
       {/* Non-sticky Day Overview Header (scrolls naturally so cards get maximum screen room) */}
-      <div className="mx-auto max-w-xl lg:max-w-7xl bg-warm-white border border-border rounded-2xl px-3.5 py-3 sm:px-4 mb-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-start sm:items-center justify-between gap-2.5">
-        <div className="flex-1 min-w-0 text-left">
-          <h3 className="font-serif text-[16px] sm:text-[18px] md:text-[20px] font-bold text-dark leading-snug mb-0.5">
-            {summary.title}
-          </h3>
-          <div className="text-[11.5px] md:text-[12.5px] font-medium text-text-secondary leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            <span>{summary.text}</span>
+      <div className="mx-auto max-w-xl lg:max-w-7xl bg-warm-white border border-border rounded-2xl px-3.5 py-3 sm:px-4 mb-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+        <div className="flex items-start sm:items-center justify-between gap-2.5">
+          <div className="flex-1 min-w-0 text-left">
+            <h3 className="font-serif text-[16px] sm:text-[18px] md:text-[20px] font-bold text-dark leading-snug mb-0.5">
+              {summary.title}
+            </h3>
+            <div className="text-[11.5px] md:text-[12.5px] font-medium text-text-secondary leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span>{summary.text}</span>
+              {weather && weatherIcon && (
+                <span className="sm:hidden inline-flex items-center gap-1 text-dark font-semibold tabular-nums">
+                  <span aria-hidden="true" className="text-text-muted">•</span>
+                  <i
+                    className={`ph-fill ${weatherIcon} text-warning text-[12px]`}
+                    aria-hidden="true"
+                  ></i>
+                  <span>{Math.round(weather.temperature)}°C</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {weather && weatherIcon && (
-              <span className="sm:hidden inline-flex items-center gap-1 text-dark font-semibold tabular-nums">
-                <span aria-hidden="true" className="text-text-muted">•</span>
+              <div
+                className="hidden sm:inline-flex items-center gap-1.5 bg-soft-beige px-2.5 min-h-[32px] rounded-full text-[11px] font-semibold text-dark border border-border tabular-nums"
+                title="Chikmagalur Current Weather"
+              >
                 <i
-                  className={`ph-fill ${weatherIcon} text-warning text-[12px]`}
+                  className={`ph-fill ${weatherIcon} text-warning text-[14px]`}
                   aria-hidden="true"
                 ></i>
                 <span>{Math.round(weather.temperature)}°C</span>
-              </span>
+              </div>
             )}
+
+            {hasElevationProfile && (
+              <button
+                type="button"
+                onClick={() => setShowElevation((prev) => !prev)}
+                aria-expanded={showElevation}
+                aria-label={showElevation ? "Hide elevation profile" : "Show elevation profile"}
+                className={`inline-flex items-center gap-1 px-2.5 min-h-[32px] rounded-full text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                  showElevation
+                    ? "bg-inverted text-inverted-fg border-transparent"
+                    : "bg-soft-beige text-dark hover:bg-muted border-border"
+                }`}
+                title="Route Elevation Profile"
+              >
+                <i className="ph-bold ph-mountains text-[13px]" aria-hidden="true"></i>
+                <span className="hidden sm:inline">Elevation</span>
+              </button>
+            )}
+
+            <m.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              onClick={handleShare}
+              aria-label="Share this Day"
+              className="w-8 h-8 flex items-center justify-center bg-soft-beige rounded-full text-dark hover:bg-muted transition-colors border border-border cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              title="Share this Day"
+            >
+              <i
+                className={`ph-bold ${copied ? "ph-check text-success" : "ph-share-network"} text-[15px]`}
+                aria-hidden="true"
+              ></i>
+            </m.button>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {weather && weatherIcon && (
-            <div
-              className="hidden sm:inline-flex items-center gap-1.5 bg-soft-beige px-2.5 min-h-[32px] rounded-full text-[11px] font-semibold text-dark border border-border tabular-nums"
-              title="Chikmagalur Current Weather"
-            >
-              <i
-                className={`ph-fill ${weatherIcon} text-warning text-[14px]`}
-                aria-hidden="true"
-              ></i>
-              <span>{Math.round(weather.temperature)}°C</span>
-            </div>
-          )}
-
-          <m.button
-            type="button"
-            whileTap={{ scale: 0.92 }}
-            onClick={handleShare}
-            aria-label="Share this Day"
-            className="w-8 h-8 flex items-center justify-center bg-soft-beige rounded-full text-dark hover:bg-muted transition-colors border border-border cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-            title="Share this Day"
-          >
-            <i
-              className={`ph-bold ${copied ? "ph-check text-success" : "ph-share-network"} text-[15px]`}
-              aria-hidden="true"
-            ></i>
-          </m.button>
-        </div>
+        {hasElevationProfile && elevationPoints && (
+          <ElevationProfile points={elevationPoints} isOpen={showElevation} />
+        )}
       </div>
 
       {/* Slim Single-Row Sticky Action & Day Bar (~48px height keeps middle viewport open) */}
@@ -806,6 +835,20 @@ export default function ItineraryTimeline({
     return [];
   }, [activeTab, data]);
 
+  const elevationPoints = useMemo(
+    () =>
+      currentStops
+        .filter(
+          (s): s is TimelineStop & { lat: number; lng: number } =>
+            typeof s.lat === "number" &&
+            Number.isFinite(s.lat) &&
+            typeof s.lng === "number" &&
+            Number.isFinite(s.lng)
+        )
+        .map((s) => ({ label: s.title || "Stop", lat: s.lat, lng: s.lng })),
+    [currentStops]
+  );
+
   const restaurants = useMemo(() => {
     if (activeTab === 1) return (data.raw("day1Restaurants") as RestaurantStop[]) || [];
     if (activeTab === 2) return (data.raw("day2Restaurants") as RestaurantStop[]) || [];
@@ -1040,6 +1083,7 @@ export default function ItineraryTimeline({
       <LayoutGroup>
         <DaySummaryCard
           dayNum={activeTab}
+          elevationPoints={elevationPoints}
           onSelectDay={onSelectDay}
           onOpenMapModal={() => {
             setFocusTrigger(0);

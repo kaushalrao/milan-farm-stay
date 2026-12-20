@@ -14,9 +14,15 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import { Sunset, Map as MapIcon, Mountain, Satellite, Plus, Minus } from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
+import {
+  fetchChikmagalurForecast,
+  getWeatherDetails,
+  type ChikmagalurForecast,
+} from "@/utils/weather";
 
 export interface MapStop {
   title?: string;
@@ -167,6 +173,53 @@ function getTileConfig(layer: MapLayerId) {
 }
 
 // Handles bounds fitting, focus panning, GPS locate, Stay focus, and ResizeObserver invalidateSize
+function MapZoomControl() {
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  const minZoom = map.getMinZoom();
+  const maxZoom = map.getMaxZoom();
+
+  useEffect(() => {
+    const onZoom = () => setZoom(map.getZoom());
+    map.on("zoomend", onZoom);
+    return () => {
+      map.off("zoomend", onZoom);
+    };
+  }, [map]);
+
+  return (
+    <div
+      className="absolute top-2.5 left-2.5 z-[500] inline-flex flex-col items-center p-0.5 rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 shadow-sm pointer-events-auto"
+      role="group"
+      aria-label="Map zoom controls"
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        onClick={() => map.zoomIn()}
+        disabled={zoom >= maxZoom}
+        aria-label="Zoom in"
+        title="Zoom in"
+        className="w-7 h-7 rounded-full flex items-center justify-center text-dark hover:bg-soft-beige active:scale-95 disabled:opacity-35 disabled:pointer-events-none transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+      >
+        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+      </button>
+      <div className="w-4 h-px bg-border/80 my-0.5" aria-hidden="true" />
+      <button
+        type="button"
+        onClick={() => map.zoomOut()}
+        disabled={zoom <= minZoom}
+        aria-label="Zoom out"
+        title="Zoom out"
+        className="w-7 h-7 rounded-full flex items-center justify-center text-dark hover:bg-soft-beige active:scale-95 disabled:opacity-35 disabled:pointer-events-none transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+      >
+        <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 function MapController({
   stops,
   routePositions,
@@ -375,6 +428,17 @@ export default function MapView({
   const [locateTrigger, setLocateTrigger] = useState(0);
   const [stayTrigger, setStayTrigger] = useState(0);
   const [isLocating, setIsLocating] = useState(false);
+  const [forecast, setForecast] = useState<ChikmagalurForecast | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchChikmagalurForecast(controller.signal)
+      .then((data) => {
+        if (data) setForecast(data);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [userLocation, setUserLocation] = useState<UserLocationState | null>(null);
   const [locationError, setLocationError] = useState(false);
   const [osrmRoute, setOsrmRoute] = useState<{ key: string; coords: [number, number][] } | null>(null);
@@ -625,10 +689,10 @@ export default function MapView({
 
   const combinedFocusTrigger = focusTrigger + localFocusTrigger;
 
-  const layerOptions: { id: MapLayerId; label: string }[] = [
-    { id: "street", label: uiLabels.layerStreet },
-    { id: "terrain", label: uiLabels.layerTerrain },
-    { id: "satellite", label: uiLabels.layerSatellite },
+  const layerOptions: { id: MapLayerId; label: string; icon: React.ReactNode }[] = [
+    { id: "street", label: uiLabels.layerStreet, icon: <MapIcon className="w-3.5 h-3.5" aria-hidden="true" /> },
+    { id: "terrain", label: uiLabels.layerTerrain, icon: <Mountain className="w-3.5 h-3.5" aria-hidden="true" /> },
+    { id: "satellite", label: uiLabels.layerSatellite, icon: <Satellite className="w-3.5 h-3.5" aria-hidden="true" /> },
   ];
 
   return (
@@ -636,11 +700,41 @@ export default function MapView({
       {/* Interactive Map Canvas */}
       <div className="relative flex-1 min-h-0 w-full">
         {isSwitchingRoute && <AppLogoLoader overlay size="md" />}
-        {/* Top-Right Map View Controls: Layer Switcher (+ Full Route / Full Screen in inline mode) */}
-        <div className="absolute top-2.5 right-2.5 z-[500] flex flex-col items-end gap-1.5 max-w-[calc(100%-60px)] pointer-events-none">
+        {/* Top-Right Map View Controls: Weather Pill + Layer Switcher (+ Full Route / Full Screen in inline mode) */}
+        <div className="absolute top-2.5 right-2.5 z-[500] flex flex-col items-end gap-1.5 max-w-[calc(100%-56px)] pointer-events-none">
           <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {forecast && (() => {
+              const details = getWeatherDetails(
+                forecast.current.weathercode,
+                forecast.current.is_day
+              );
+              return (
+                <div
+                  className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 min-h-[30px] rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 text-[10.5px] font-semibold text-dark shadow-sm tabular-nums"
+                  title={`Chikmagalur: ${details.label} · Sunset ${forecast.sunsetLabel}`}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <i
+                      className={`ph-fill ${details.icon} text-[13px] ${
+                        forecast.current.weathercode >= 50 ? "text-info" : "text-warning"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{Math.round(forecast.current.temperature)}°C</span>
+                  </span>
+                  <span aria-hidden="true" className="text-border-strong">
+                    ·
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-text-secondary" title="Sunset">
+                    <Sunset className="w-3 h-3 text-airbnb-coral shrink-0" aria-hidden="true" />
+                    <span>{forecast.sunsetLabel}</span>
+                  </span>
+                </div>
+              );
+            })()}
+
             <div
-              className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong shadow-md"
+              className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 shadow-sm"
               role="group"
               aria-label="Map style"
             >
@@ -652,13 +746,15 @@ export default function MapView({
                     type="button"
                     onClick={() => setMapLayer(opt.id)}
                     aria-pressed={active}
-                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
+                    aria-label={opt.label}
+                    title={opt.label}
+                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
                       active
                         ? "bg-inverted text-inverted-fg shadow-2xs"
                         : "text-text-secondary hover:text-dark"
                     }`}
                   >
-                    {opt.label}
+                    {opt.icon}
                   </button>
                 );
               })}
@@ -671,7 +767,7 @@ export default function MapView({
                 rel="noreferrer"
                 title={uiLabels.fullRoute}
                 aria-label={uiLabels.fullRoute}
-                className="pointer-events-auto inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-accent-solid text-white! text-[10.5px] font-semibold shadow-md hover:bg-accent-solid-hover transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="pointer-events-auto inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-accent-solid text-white! text-[10.5px] font-semibold shadow-sm hover:bg-accent-solid-hover transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               >
                 <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white shrink-0">
                   <GoogleMapsIcon className="h-2.5 w-auto" />
@@ -684,7 +780,7 @@ export default function MapView({
               <button
                 type="button"
                 onClick={onExpandFullScreen}
-                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10.5px] font-semibold text-dark shadow-md hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 text-[10.5px] font-semibold text-dark shadow-sm hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 title={uiLabels.expandMap}
                 aria-label={uiLabels.expandMap}
               >
@@ -695,7 +791,7 @@ export default function MapView({
           </div>
 
           {locationError && (
-            <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-warning-solid text-white text-[10.5px] font-semibold shadow-md">
+            <div className="pointer-events-auto px-2.5 py-1 rounded-full bg-warning-solid text-white text-[10.5px] font-semibold shadow-sm">
               {uiLabels.locationUnavailable}
             </div>
           )}
@@ -703,7 +799,7 @@ export default function MapView({
 
         {/* Bottom-Left Compact Legend Pill (above Leaflet scale control) */}
         <div className="absolute bottom-7 left-2.5 z-[500] pointer-events-none">
-          <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10px] font-semibold text-dark shadow-sm">
+          <div className="inline-flex items-center gap-2.5 px-2.5 min-h-[28px] rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 text-[10.5px] font-semibold text-dark shadow-sm">
             <span className="inline-flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-[#1E1D1A] dark:bg-[#F4F2EC]"></span>
               <span>{uiLabels.stops}</span>
@@ -721,64 +817,72 @@ export default function MapView({
           </div>
         </div>
 
-        {/* Bottom-Right Map Navigation & Camera Utility Bar */}
-        <div className="absolute bottom-7 right-2.5 z-[500] flex items-center gap-1.5 pointer-events-none">
-          <button
-            type="button"
-            onClick={() => {
-              setLocationError(false);
-              setIsLocating(true);
-              setLocateTrigger((prev) => prev + 1);
-            }}
-            aria-label={uiLabels.myLocation}
-            title={uiLabels.myLocation}
-            className={`pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full backdrop-blur-md border text-[10.5px] font-semibold shadow-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
-              userLocation
-                ? "bg-info-solid text-white border-info-solid"
-                : "bg-warm-white/95 border-border-strong text-dark hover:bg-soft-beige"
-            }`}
-          >
-            <i
-              className={`ph-bold ${
-                isLocating ? "ph-spinner animate-spin" : "ph-navigation-arrow"
-              } text-[11px]`}
-              aria-hidden="true"
-            ></i>
-            <span className="hidden sm:inline">{uiLabels.myLocation}</span>
-          </button>
+        {/* Bottom-Right Unified Map Navigation & Camera Pill */}
+        <div className="absolute bottom-7 right-2.5 z-[500] pointer-events-none">
+          <div className="pointer-events-auto inline-flex items-center p-0.5 rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 shadow-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setLocationError(false);
+                setIsLocating(true);
+                setLocateTrigger((prev) => prev + 1);
+              }}
+              aria-label={uiLabels.myLocation}
+              title={uiLabels.myLocation}
+              className={`w-7 h-7 sm:w-auto sm:px-2.5 rounded-full inline-flex items-center justify-center gap-1 text-[10.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
+                userLocation
+                  ? "bg-info-solid text-white"
+                  : "text-dark hover:bg-soft-beige"
+              }`}
+            >
+              <i
+                className={`ph-bold ${
+                  isLocating ? "ph-spinner animate-spin" : "ph-navigation-arrow"
+                } text-[12px]`}
+                aria-hidden="true"
+              ></i>
+              <span className="hidden sm:inline">{uiLabels.myLocation}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setStayTrigger((prev) => prev + 1)}
-            aria-label={uiLabels.focusStay}
-            title={uiLabels.focusStay}
-            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10.5px] font-semibold text-dark shadow-md hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-          >
-            <i className="ph-fill ph-house text-forest-text text-[11px]" aria-hidden="true"></i>
-            <span className="hidden sm:inline">{uiLabels.focusStay}</span>
-          </button>
+            <div className="w-px h-4 bg-border/80 mx-0.5" aria-hidden="true" />
 
-          <button
-            type="button"
-            onClick={() => {
-              setResetTrigger((prev) => prev + 1);
-              onResetView?.();
-            }}
-            aria-label={uiLabels.resetView}
-            title={uiLabels.resetView}
-            className="pointer-events-auto inline-flex items-center gap-1 px-2.5 min-h-[30px] rounded-full bg-warm-white/95 backdrop-blur-md border border-border-strong text-[10.5px] font-semibold text-dark shadow-md hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-          >
-            <i className="ph-bold ph-arrows-in-simple text-[11px]" aria-hidden="true"></i>
-            <span>{uiLabels.resetView}</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setStayTrigger((prev) => prev + 1)}
+              aria-label={uiLabels.focusStay}
+              title={uiLabels.focusStay}
+              className="w-7 h-7 sm:w-auto sm:px-2.5 rounded-full inline-flex items-center justify-center gap-1 text-[10.5px] font-semibold text-dark hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+            >
+              <i className="ph-fill ph-house text-forest-text text-[12px]" aria-hidden="true"></i>
+              <span className="hidden sm:inline">{uiLabels.focusStay}</span>
+            </button>
+
+            <div className="w-px h-4 bg-border/80 mx-0.5" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => {
+                setResetTrigger((prev) => prev + 1);
+                onResetView?.();
+              }}
+              aria-label={uiLabels.resetView}
+              title={uiLabels.resetView}
+              className="h-7 px-2.5 rounded-full inline-flex items-center justify-center gap-1 text-[10.5px] font-semibold text-dark hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+            >
+              <i className="ph-bold ph-arrows-in-simple text-[12px]" aria-hidden="true"></i>
+              <span className="hidden sm:inline">{uiLabels.resetView}</span>
+            </button>
+          </div>
         </div>
 
         <MapContainer
           center={routePositions[0] || [13.3, 75.7]}
           zoom={10}
+          zoomControl={false}
           style={{ height: "100%", width: "100%" }}
           scrollWheelZoom={isModal}
         >
+          <MapZoomControl />
           <TileLayer
             key={mapLayer}
             attribution={tileConfig.attribution}
