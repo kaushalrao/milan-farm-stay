@@ -12,6 +12,26 @@ export interface WeatherDetails {
   tips: string;
 }
 
+export interface HourlyForecastPoint {
+  timeIso: string;
+  hourLabel: string;
+  minutesFromMidnight: number;
+  temperature: number;
+  precipProb: number;
+  weathercode: number;
+  isDay: number;
+}
+
+export interface ChikmagalurForecast {
+  current: CurrentWeather;
+  sunriseLabel: string;
+  sunsetLabel: string;
+  sunriseMinutes: number;
+  sunsetMinutes: number;
+  uvIndexMax: number | null;
+  hourly: HourlyForecastPoint[];
+}
+
 export function getWeatherDetails(code: number, isDay: number): WeatherDetails {
   if (code === 0) {
     return {
@@ -69,7 +89,154 @@ export function getWeatherDetails(code: number, isDay: number): WeatherDetails {
   };
 }
 
+function parseIsoClock(isoString?: string): { label: string; minutes: number } {
+  if (!isoString) return { label: "--:--", minutes: 0 };
+  const timePart = isoString.split("T")[1];
+  if (!timePart) return { label: "--:--", minutes: 0 };
+  const [hStr, mStr] = timePart.split(":");
+  const h24 = Number(hStr);
+  const mins = Number(mStr);
+  if (!Number.isFinite(h24) || !Number.isFinite(mins)) {
+    return { label: "--:--", minutes: 0 };
+  }
+  const period = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return {
+    label: `${h12}:${mins.toString().padStart(2, "0")} ${period}`,
+    minutes: h24 * 60 + mins,
+  };
+}
+
+function formatHourShort(isoString: string): { hourLabel: string; minutes: number } {
+  const timePart = isoString.split("T")[1] || "";
+  const [hStr] = timePart.split(":");
+  const h24 = Number(hStr);
+  if (!Number.isFinite(h24)) return { hourLabel: "--", minutes: 0 };
+  const period = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return {
+    hourLabel: `${h12} ${period}`,
+    minutes: h24 * 60,
+  };
+}
+
+interface RawOpenMeteoResponse {
+  current?: {
+    temperature_2m?: number;
+    weather_code?: number;
+    is_day?: number;
+  };
+  hourly?: {
+    time?: string[];
+    temperature_2m?: number[];
+    precipitation_probability?: number[];
+    weather_code?: number[];
+    is_day?: number[];
+  };
+  daily?: {
+    sunrise?: string[];
+    sunset?: string[];
+    uv_index_max?: number[];
+  };
+}
+
+function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecast {
+  const current: CurrentWeather = {
+    temperature: raw.current?.temperature_2m ?? 22,
+    weathercode: raw.current?.weather_code ?? 1,
+    is_day: raw.current?.is_day ?? 1,
+  };
+
+  const sunriseParsed = parseIsoClock(raw.daily?.sunrise?.[0]);
+  const sunsetParsed = parseIsoClock(raw.daily?.sunset?.[0]);
+  const uvIndexMax =
+    typeof raw.daily?.uv_index_max?.[0] === "number"
+      ? Math.round(raw.daily.uv_index_max[0])
+      : null;
+
+  const times = raw.hourly?.time ?? [];
+  const temps = raw.hourly?.temperature_2m ?? [];
+  const precips = raw.hourly?.precipitation_probability ?? [];
+  const codes = raw.hourly?.weather_code ?? [];
+  const isDays = raw.hourly?.is_day ?? [];
+
+  const now = new Date();
+  const currentHourKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate()
+  ).padStart(2, "0")}T${String(now.getHours()).padStart(2, "0")}:00`;
+
+  let startIndex = times.findIndex((t) => t >= currentHourKey);
+  if (startIndex < 0) startIndex = 0;
+
+  const hourly: HourlyForecastPoint[] = [];
+  for (let i = startIndex; i < times.length && hourly.length < 7; i += 2) {
+    const timeIso = times[i];
+    const { hourLabel, minutes } = formatHourShort(timeIso);
+    hourly.push({
+      timeIso,
+      hourLabel,
+      minutesFromMidnight: minutes,
+      temperature: Math.round(temps[i] ?? current.temperature),
+      precipProb: Math.round(precips[i] ?? 0),
+      weathercode: codes[i] ?? current.weathercode,
+      isDay: isDays[i] ?? current.is_day,
+    });
+  }
+
+  return {
+    current,
+    sunriseLabel: sunriseParsed.label,
+    sunsetLabel: sunsetParsed.label,
+    sunriseMinutes: sunriseParsed.minutes,
+    sunsetMinutes: sunsetParsed.minutes,
+    uvIndexMax,
+    hourly,
+  };
+}
+
+export function readCachedForecast(): ChikmagalurForecast | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(WEATHER_CONFIG.forecastCacheKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { ts: number; data: ChikmagalurForecast };
+    if (Date.now() - parsed.ts < WEATHER_CONFIG.cacheTtlMs && parsed.data?.current) {
+      return parsed.data;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+export async function fetchChikmagalurForecast(
+  signal?: AbortSignal
+): Promise<ChikmagalurForecast | null> {
+  const cached = readCachedForecast();
+  if (cached) return cached;
+
+  const res = await fetch(WEATHER_CONFIG.forecastApiUrl, { signal });
+  if (!res.ok) return null;
+  const rawJson = (await res.json()) as RawOpenMeteoResponse;
+  if (!rawJson?.current) return null;
+
+  const payload = buildChikmagalurForecast(rawJson);
+
+  try {
+    window.sessionStorage.setItem(
+      WEATHER_CONFIG.forecastCacheKey,
+      JSON.stringify({ ts: Date.now(), data: payload })
+    );
+  } catch {
+    // Ignore storage errors
+  }
+  return payload;
+}
+
 export function readCachedWeather(): CurrentWeather | null {
+  const forecast = readCachedForecast();
+  if (forecast) return forecast.current;
+
   if (typeof window === "undefined") return null;
   try {
     const raw = window.sessionStorage.getItem(WEATHER_CONFIG.cacheKey);
@@ -85,6 +252,9 @@ export function readCachedWeather(): CurrentWeather | null {
 }
 
 export async function fetchCurrentWeather(signal?: AbortSignal): Promise<CurrentWeather | null> {
+  const forecast = await fetchChikmagalurForecast(signal).catch(() => null);
+  if (forecast) return forecast.current;
+
   const cached = readCachedWeather();
   if (cached) return cached;
 
@@ -103,4 +273,3 @@ export async function fetchCurrentWeather(signal?: AbortSignal): Promise<Current
   }
   return data.current_weather;
 }
-

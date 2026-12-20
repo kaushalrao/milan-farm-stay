@@ -58,7 +58,7 @@ export default function Hero() {
           <p className="text-[17px] md:text-2xl lg:text-xl leading-snug text-text-muted max-w-2xl mx-auto lg:mx-0 mb-2 md:mb-4 px-2 lg:px-0 lg:max-w-xl">
             {t("subtitle")}
           </p>
-          <div className="lg:w-full">
+          <div className="w-full max-w-full min-w-0">
             <WeatherWidget />
           </div>
         </div>

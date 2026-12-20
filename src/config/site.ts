@@ -60,7 +60,10 @@ export const MAP_CONFIG = {
 export const WEATHER_CONFIG = {
   apiUrl:
     "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true",
+  forecastApiUrl:
+    "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=sunrise,sunset,uv_index_max&timezone=Asia%2FKolkata&forecast_days=2",
   cacheKey: "milan_weather_cache_v1",
+  forecastCacheKey: "milan_weather_forecast_v1",
   cacheTtlMs: 15 * 60 * 1000,
 } as const;
 
