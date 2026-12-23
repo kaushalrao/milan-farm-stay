@@ -1362,43 +1362,46 @@ export default function ItineraryTimeline({
             </section>
           )}
 
-          {/* Unified Compact Summary, Reset & Filter Modal Trigger */}
+          {/* Unified Compact Summary, Reset & Filter Bar */}
           {(showFilterBar || isDayCustomized) && (
-            <div ref={setFilterTriggerNode} className="mb-3 flex items-center gap-2">
+            <div
+              ref={setFilterTriggerNode}
+              className="mb-3 min-h-[52px] bg-warm-white border border-border hover:border-border-strong rounded-2xl px-3 sm:px-3.5 py-2 flex items-center justify-between gap-2 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors"
+            >
               <button
                 type="button"
                 onClick={openTimePicker}
                 aria-haspopup="dialog"
                 aria-expanded={isTimePickerOpen}
-                className="flex-1 min-w-0 min-h-[54px] bg-warm-white border border-border hover:border-border-strong rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="flex-1 min-w-0 flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 rounded-xl"
               >
-                <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
                   {!daySchedule.isStandaloneMode && (
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
                       {/* Start Time */}
                       <div className="flex flex-col leading-tight">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
+                        <span className="inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wide text-text-muted">
                           <i className="ph-fill ph-car text-[10px] text-forest-text" aria-hidden="true"></i>
                           <span>{t("startLabel")}</span>
                         </span>
-                        <span className="text-[12.5px] font-bold text-dark tabular-nums mt-0.5">
+                        <span className="text-[12px] sm:text-[12.5px] font-bold text-dark tabular-nums mt-0.5">
                           {formatClockTime(startMinutes)}
                         </span>
                       </div>
 
-                      <i className="ph-bold ph-arrow-right text-[11px] text-text-muted shrink-0" aria-hidden="true"></i>
+                      <i className="ph-bold ph-arrow-right text-[10px] text-text-muted shrink-0" aria-hidden="true"></i>
 
                       {/* Estimated Finish */}
                       <div className="flex flex-col leading-tight">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
+                        <span className="inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wide text-text-muted">
                           <i className="ph-fill ph-clock-countdown text-[10px] text-forest-text" aria-hidden="true"></i>
                           <span>{t("estFinishLabel")}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-forest-text tabular-nums mt-0.5">
+                        <span className="inline-flex items-center gap-1 text-[12px] sm:text-[12.5px] font-bold text-forest-text tabular-nums mt-0.5">
                           <span>{formatClockTime(daySchedule.dayFinishMin)}</span>
                           {daySchedule.dayFinishMin >= 18 * 60 + 30 && (
                             <i
-                              className="ph-fill ph-moon-stars text-[11.5px] text-warning shrink-0"
+                              className="ph-fill ph-moon-stars text-[11px] text-warning shrink-0"
                               title={t("sunsetWarning")}
                               aria-hidden="true"
                             ></i>
@@ -1409,55 +1412,62 @@ export default function ItineraryTimeline({
                   )}
 
                   {!daySchedule.isStandaloneMode && extraBufferMinutes > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-[10.5px] font-semibold text-text-secondary tabular-nums">
+                    <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-[10px] font-semibold text-text-secondary tabular-nums whitespace-nowrap">
                       +{extraBufferMinutes}m
                     </span>
                   )}
 
                   {skippedSet.size > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-[10.5px] font-semibold text-text-secondary tabular-nums">
-                      {currentStops.length - skippedSet.size}/{currentStops.length} stops
+                    <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-[10px] font-semibold text-text-secondary tabular-nums whitespace-nowrap">
+                      {currentStops.length - skippedSet.size}/{currentStops.length}
+                      <span className="hidden sm:inline"> stops</span>
                     </span>
                   )}
 
                   {hasRestaurants && effectiveFilter !== "all" && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-inverted text-inverted-fg text-[10.5px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-full bg-inverted text-inverted-fg text-[10px] font-semibold whitespace-nowrap">
                       {effectiveFilter === "sightseeing" ? t("filterSightseeing") : t("filterFood")}
                     </span>
                   )}
                 </div>
+              </button>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {isDayCustomized && (
+                  <button
+                    type="button"
+                    onClick={handleResetDay}
+                    aria-label="Reset day itinerary customizations"
+                    title="Reset day to default"
+                    className="inline-flex items-center justify-center gap-1 min-h-[30px] px-2 sm:px-2.5 rounded-full bg-soft-beige border border-border hover:border-airbnb-coral/60 hover:text-airbnb-coral text-text-secondary text-[11px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="hidden sm:inline">Reset</span>
+                  </button>
+                )}
 
                 {!dockedFilters && showFilterBar && (
-                  <m.span
+                  <m.button
+                    type="button"
+                    onClick={openTimePicker}
+                    aria-haspopup="dialog"
+                    aria-expanded={isTimePickerOpen}
                     layoutId="itinerary-filters-pill"
                     transition={
                       shouldReduceMotion
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
                     }
-                    className="inline-flex items-center gap-1.5 px-3 min-h-[30px] rounded-full bg-control border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.07)] text-[11.5px] font-semibold text-dark shrink-0"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[30px] rounded-full bg-control border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.07)] text-[11px] sm:text-[11.5px] font-semibold text-dark shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                   >
                     <FilterSlidersIcon />
                     <span>{t("filtersButton")}</span>
                     {isFilterCustomized && (
                       <span className="w-1.5 h-1.5 rounded-full bg-airbnb-coral shrink-0" aria-hidden="true" />
                     )}
-                  </m.span>
+                  </m.button>
                 )}
-              </button>
-
-              {isDayCustomized && (
-                <button
-                  type="button"
-                  onClick={handleResetDay}
-                  aria-label="Reset day itinerary customizations"
-                  title="Reset day to default"
-                  className="shrink-0 min-h-[54px] px-3.5 rounded-2xl bg-warm-white border border-border hover:border-airbnb-coral/60 hover:text-airbnb-coral text-text-secondary text-[11.5px] font-semibold inline-flex items-center gap-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">Reset</span>
-                </button>
-              )}
+              </div>
             </div>
           )}
 
