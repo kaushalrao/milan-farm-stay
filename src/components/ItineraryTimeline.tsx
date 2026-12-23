@@ -5,7 +5,7 @@ import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Circle, MinusCircle, PlusCircle, RotateCcw } from "lucide-react";
+import { MinusCircle, PlusCircle, RotateCcw } from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import ElevationProfile from "./ElevationProfile";
@@ -151,14 +151,12 @@ function CompactStopCard({
   index,
   stepNumber,
   isActive,
-  isVisited = false,
   isSkipped = false,
   canSkip = false,
   disableSkip = false,
   expandSignal,
   schedule,
   onLocate,
-  onToggleVisited,
   onToggleSkip,
   cardRef,
 }: {
@@ -166,14 +164,12 @@ function CompactStopCard({
   index: number;
   stepNumber: number;
   isActive: boolean;
-  isVisited?: boolean;
   isSkipped?: boolean;
   canSkip?: boolean;
   disableSkip?: boolean;
   expandSignal: number;
   schedule?: CalculatedStopSchedule;
   onLocate: () => void;
-  onToggleVisited?: () => void;
   onToggleSkip?: () => void;
   cardRef: (el: HTMLDivElement | null) => void;
 }) {
@@ -247,10 +243,14 @@ function CompactStopCard({
       <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
         <span
           className={`w-6 h-6 rounded-full text-[11.5px] font-bold tabular-nums flex items-center justify-center shadow-sm ring-2 ring-white/90 dark:ring-black/50 transition-colors ${
-            isActive ? "bg-accent-solid text-white" : "bg-[#1E1D1A] text-white"
+            isSkipped
+              ? "bg-text-muted text-white"
+              : isActive
+                ? "bg-accent-solid text-white"
+                : "bg-[#1E1D1A] text-white"
           }`}
         >
-          {stepNumber}
+          {isSkipped ? "–" : stepNumber}
         </span>
         {stop.category && (
           <span className="bg-warm-white/95 border border-border backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase text-dark shadow-sm tracking-[0.06em]">
@@ -299,9 +299,7 @@ function CompactStopCard({
             ? "opacity-65 border-border/80 shadow-none"
             : isActive
               ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 shadow-[0_6px_20px_-6px_rgba(var(--app-accent-rgb),0.25)]"
-              : isVisited
-                ? "border-success-border/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
-                : "border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
+              : "border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
         }`}
       >
         {hasDetails ? (
@@ -330,29 +328,8 @@ function CompactStopCard({
               {stop.title}
             </h4>
 
-            <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-              {onToggleVisited && !isSkipped && (
-                <button
-                  type="button"
-                  onClick={onToggleVisited}
-                  aria-pressed={isVisited}
-                  title={isVisited ? "Mark as not visited" : "Mark as visited"}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
-                    isVisited
-                      ? "bg-success-soft text-success border-success-border"
-                      : "bg-soft-beige/80 text-text-secondary border-border hover:text-dark hover:border-border-strong"
-                  }`}
-                >
-                  {isVisited ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Circle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{isVisited ? "Visited" : "Visit"}</span>
-                </button>
-              )}
-
-              {canSkip && onToggleSkip && (
+            {canSkip && onToggleSkip && (
+              <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
                 <button
                   type="button"
                   onClick={onToggleSkip}
@@ -378,8 +355,8 @@ function CompactStopCard({
                   )}
                   <span>{isSkipped ? "Include" : "Skip"}</span>
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {isSkipped ? (
@@ -926,7 +903,6 @@ export default function ItineraryTimeline({
   );
   const [extraBufferMinutes, setExtraBufferMinutes] = useState(0);
   const [skippedByDay, setSkippedByDay] = useState<Record<number, number[]>>({});
-  const [visitedByDay, setVisitedByDay] = useState<Record<number, number[]>>({});
   const [hasHydratedCustom, setHasHydratedCustom] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [isFilterDocked, setIsFilterDocked] = useState(false);
@@ -1035,7 +1011,7 @@ export default function ItineraryTimeline({
     setStartTimesByDay((prev) => ({ ...prev, [activeTab]: clamped }));
   };
 
-  // Hydrate per-day stop customizations (skipped, visited, start time, buffer) from localStorage
+  // Hydrate per-day stop customizations (skipped, start time, buffer) from localStorage
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const raw = safeLocalStorageGet(STORAGE_KEYS.itineraryCustomization);
@@ -1043,7 +1019,6 @@ export default function ItineraryTimeline({
         try {
           const parsed = JSON.parse(raw) as {
             skippedByDay?: Record<string, number[]>;
-            visitedByDay?: Record<string, number[]>;
             startTimesByDay?: Record<string, number>;
             extraBufferMinutes?: number;
           };
@@ -1053,13 +1028,6 @@ export default function ItineraryTimeline({
               if (Array.isArray(v)) nextSkipped[Number(k)] = v;
             }
             setSkippedByDay(nextSkipped);
-          }
-          if (parsed.visitedByDay) {
-            const nextVisited: Record<number, number[]> = {};
-            for (const [k, v] of Object.entries(parsed.visitedByDay)) {
-              if (Array.isArray(v)) nextVisited[Number(k)] = v;
-            }
-            setVisitedByDay(nextVisited);
           }
           if (parsed.startTimesByDay) {
             setStartTimesByDay((prev) => {
@@ -1089,20 +1057,15 @@ export default function ItineraryTimeline({
       STORAGE_KEYS.itineraryCustomization,
       JSON.stringify({
         skippedByDay,
-        visitedByDay,
         startTimesByDay,
         extraBufferMinutes,
       })
     );
-  }, [hasHydratedCustom, skippedByDay, visitedByDay, startTimesByDay, extraBufferMinutes]);
+  }, [hasHydratedCustom, skippedByDay, startTimesByDay, extraBufferMinutes]);
 
   const skippedSet = useMemo(
     () => new Set<number>(skippedByDay[activeTab] || []),
     [skippedByDay, activeTab]
-  );
-  const visitedSet = useMemo(
-    () => new Set<number>(visitedByDay[activeTab] || []),
-    [visitedByDay, activeTab]
   );
 
   const isStopSkippable = (idx: number) => {
@@ -1136,25 +1099,8 @@ export default function ItineraryTimeline({
     setActiveMapIndex(null);
   };
 
-  const handleToggleVisited = (idx: number) => {
-    setVisitedByDay((prev) => {
-      const current = new Set(prev[activeTab] || []);
-      if (current.has(idx)) {
-        current.delete(idx);
-      } else {
-        current.add(idx);
-      }
-      return { ...prev, [activeTab]: Array.from(current) };
-    });
-  };
-
   const handleResetDay = () => {
     setSkippedByDay((prev) => {
-      const next = { ...prev };
-      delete next[activeTab];
-      return next;
-    });
-    setVisitedByDay((prev) => {
       const next = { ...prev };
       delete next[activeTab];
       return next;
@@ -1187,7 +1133,6 @@ export default function ItineraryTimeline({
   const defaultStartMinutes = DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60;
   const isDayCustomized =
     skippedSet.size > 0 ||
-    visitedSet.size > 0 ||
     (!daySchedule.isStandaloneMode &&
       (startMinutes !== defaultStartMinutes || extraBufferMinutes > 0)) ||
     (hasRestaurants && effectiveFilter !== "all");
@@ -1266,7 +1211,7 @@ export default function ItineraryTimeline({
                 lat: stop.lat,
                 lng: stop.lng,
                 isFood: false,
-                stepNumber: idx + 1,
+                stepNumber: (activeMapIndexByStopIndex.get(idx) ?? idx) + 1,
                 etaWindow,
               };
             });
@@ -1532,9 +1477,8 @@ export default function ItineraryTimeline({
                       key={stop.title || idx}
                       stop={stop}
                       index={idx}
-                      stepNumber={idx + 1}
+                      stepNumber={mappedIdx !== undefined ? mappedIdx + 1 : idx + 1}
                       isActive={mappedIdx !== undefined && activeMapIndex === mappedIdx}
-                      isVisited={visitedSet.has(idx)}
                       isSkipped={skippedSet.has(idx)}
                       canSkip={canSkip}
                       disableSkip={disableSkip}
@@ -1543,7 +1487,6 @@ export default function ItineraryTimeline({
                       onLocate={() => {
                         if (mappedIdx !== undefined) handleLocateStop(mappedIdx);
                       }}
-                      onToggleVisited={() => handleToggleVisited(idx)}
                       onToggleSkip={() => handleToggleSkip(idx)}
                       cardRef={(el) => {
                         stopCardRefs.current[idx] = el;
