@@ -19,6 +19,7 @@ export interface CalculatedStopSchedule {
   visitMinutes: number;
   bufferMinutes: number;
   isPastIdealWindow: boolean;
+  isSkipped?: boolean;
 }
 
 export interface CalculatedDaySchedule {
@@ -123,6 +124,22 @@ export function formatDurationCompact(minutes: number): string {
   return `${h}h ${m}m`;
 }
 
+function haversineKm(
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number }
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h =
+    sinLat * sinLat +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 /**
  * Compute per-stop ETAs and buffers for a day given a departure time (minutes from midnight).
  * Day 5 treks are calculated independently from startMinutes since travelers pick one trek per day.
@@ -132,7 +149,9 @@ export function calculateDaySchedule(
   startMinutes: number,
   stopsCount: number,
   extraBufferMinutes = 0,
-  selectedStandaloneIndex = 0
+  selectedStandaloneIndex = 0,
+  skippedIndices?: ReadonlySet<number>,
+  stopCoords?: ReadonlyArray<{ lat?: number; lng?: number }>
 ): CalculatedDaySchedule {
   const specs = ITINERARY_TIMING[dayNum] || [];
   const isStandaloneMode = dayNum === 5;
@@ -142,16 +161,61 @@ export function calculateDaySchedule(
   let totalDriveMinutes = 0;
   let totalVisitMinutes = 0;
   let totalBufferMinutes = 0;
+  let lastIncludedIndex = -1;
+  let lastIncludedDeparture = startMinutes;
 
   for (let i = 0; i < stopsCount; i++) {
     const spec = specs[i] || { driveMinutes: 30, visitMinutes: 60, bufferMinutes: 10 };
-    const bufferMinutes = spec.bufferMinutes > 0 ? spec.bufferMinutes + extraBufferMinutes : 0;
+    const isSkipped = !isStandaloneMode && Boolean(skippedIndices?.has(i));
 
+    if (isSkipped) {
+      stops.push({
+        driveStartMin: cursor,
+        arrivalMin: cursor,
+        visitEndMin: cursor,
+        departureMin: cursor,
+        driveMinutes: 0,
+        visitMinutes: 0,
+        bufferMinutes: 0,
+        isPastIdealWindow: false,
+        isSkipped: true,
+      });
+      continue;
+    }
+
+    // If an intermediate stop was skipped, estimate direct drive time between last included stop and i
+    let effectiveDriveMinutes = spec.driveMinutes;
+    if (
+      !isStandaloneMode &&
+      lastIncludedIndex !== -1 &&
+      lastIncludedIndex !== i - 1 &&
+      stopCoords
+    ) {
+      const prevCoord = stopCoords[lastIncludedIndex];
+      const currCoord = stopCoords[i];
+      if (
+        prevCoord &&
+        currCoord &&
+        typeof prevCoord.lat === "number" &&
+        typeof prevCoord.lng === "number" &&
+        typeof currCoord.lat === "number" &&
+        typeof currCoord.lng === "number"
+      ) {
+        // Road tortuosity factor ~1.35x over hill terrain at ~35 km/h
+        const roadKm = haversineKm(
+          { lat: prevCoord.lat, lng: prevCoord.lng },
+          { lat: currCoord.lat, lng: currCoord.lng }
+        ) * 1.35;
+        effectiveDriveMinutes = Math.max(5, Math.round((roadKm / 35) * 60));
+      }
+    }
+
+    const bufferMinutes = spec.bufferMinutes > 0 ? spec.bufferMinutes + extraBufferMinutes : 0;
     const driveStartMin = isStandaloneMode ? startMinutes : cursor;
-    const arrivalMin = driveStartMin + spec.driveMinutes;
+    const arrivalMin = driveStartMin + effectiveDriveMinutes;
     const visitEndMin = arrivalMin + spec.visitMinutes;
     const departureMin = visitEndMin + bufferMinutes;
-    const returnToStayMin = isStandaloneMode ? departureMin + spec.driveMinutes : undefined;
+    const returnToStayMin = isStandaloneMode ? departureMin + effectiveDriveMinutes : undefined;
 
     const isPastIdealWindow =
       typeof spec.idealBeforeHour === "number" &&
@@ -163,25 +227,28 @@ export function calculateDaySchedule(
       visitEndMin,
       departureMin,
       returnToStayMin,
-      driveMinutes: spec.driveMinutes,
+      driveMinutes: effectiveDriveMinutes,
       visitMinutes: spec.visitMinutes,
       bufferMinutes,
       isPastIdealWindow,
+      isSkipped: false,
     });
 
     if (!isStandaloneMode) {
       cursor = departureMin;
-      totalDriveMinutes += spec.driveMinutes;
+      totalDriveMinutes += effectiveDriveMinutes;
       totalVisitMinutes += spec.visitMinutes;
       totalBufferMinutes += bufferMinutes;
+      lastIncludedIndex = i;
+      lastIncludedDeparture = departureMin;
     }
   }
 
   const activeStandaloneStop = stops[selectedStandaloneIndex] || stops[0];
   const dayFinishMin = isStandaloneMode
     ? (activeStandaloneStop?.returnToStayMin ?? startMinutes)
-    : stops.length > 0
-      ? stops[stops.length - 1].departureMin
+    : lastIncludedIndex >= 0
+      ? lastIncludedDeparture
       : startMinutes;
 
   return {

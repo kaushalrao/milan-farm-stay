@@ -1,0 +1,14 @@
+{
+  "name": "milan-farm-stay-team",
+  "displayName": "Milan Farm Stay Expert Team",
+  "version": "1.0.0",
+  "description": "Project-specific specialist agents (BA, UX, Dev, QA/i18n) and workspace rules for the Milan Farm Stays Next.js PWA.",
+  "keywords": [
+    "milan-farm-stays",
+    "nextjs",
+    "pwa",
+    "hospitality",
+    "next-intl"
+  ]
+}
+

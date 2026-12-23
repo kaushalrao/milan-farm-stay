@@ -5,13 +5,19 @@ import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { CheckCircle2, Circle, MinusCircle, PlusCircle, RotateCcw } from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import ElevationProfile from "./ElevationProfile";
 import type { MapStop } from "./MapView";
 import type { TimelineStop, RestaurantStop, DaySummaryEntry } from "@/types/itinerary";
-import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
-import { slugify, copyToClipboard } from "@/utils/browser";
+import { EXTERNAL_LINKS, MAP_CONFIG, STORAGE_KEYS } from "@/config/site";
+import {
+  slugify,
+  copyToClipboard,
+  safeLocalStorageGet,
+  safeLocalStorageSet,
+} from "@/utils/browser";
 import { fetchCurrentWeather, getWeatherDetails, type CurrentWeather } from "@/utils/weather";
 import {
   DEFAULT_DEPARTURE_MINUTES,
@@ -54,40 +60,72 @@ function FilterSlidersIcon({ className = "w-3.5 h-3.5 shrink-0" }: { className?:
   );
 }
 
-/** Build a Google Maps multi-stop directions URL using exact coordinates for a day's itinerary. */
+/** Build a Google Maps multi-stop directions URL using landmark names for accurate place labels across all days. */
 function buildCompleteRouteUrl(
   stops: TimelineStop[],
   activeTab: number,
-  activeStopIndex?: number | null
+  activeStopIndex?: number | null,
+  skippedIndices?: ReadonlySet<number>
 ): string {
   if (!stops || stops.length === 0) return "https://maps.google.com";
 
-  const stayCoord = MAP_CONFIG.stayCoordsString;
+  const stayPlace = "Milan Farm Stay, Mudigere, Karnataka";
   const cleanTitle = (title?: string) =>
-    (title || "").replace("Departure from ", "").replace("Arrival at ", "");
-  const toPoint = (stop: TimelineStop) =>
-    typeof stop.lat === "number" &&
-    Number.isFinite(stop.lat) &&
-    typeof stop.lng === "number" &&
-    Number.isFinite(stop.lng)
-      ? `${stop.lat},${stop.lng}`
-      : cleanTitle(stop.title);
+    (title || "").replace("Departure from ", "").replace("Arrival at ", "").trim();
+
+  const toPoint = (stop: TimelineStop): string => {
+    const searchPrefix = "https://www.google.com/maps/search/";
+    if (stop.mapsUrl && stop.mapsUrl.startsWith(searchPrefix)) {
+      const rawQuery = stop.mapsUrl.slice(searchPrefix.length).split("?")[0];
+      const decoded = decodeURIComponent(rawQuery.replace(/\+/g, " ")).trim();
+      if (decoded) {
+        return /karnataka|bangalore|bengaluru|mudigere|chikmagalur|halebidu|belur|kalasa/i.test(
+          decoded
+        )
+          ? decoded
+          : `${decoded}, Chikmagalur, Karnataka`;
+      }
+    }
+
+    const title = cleanTitle(stop.title)
+      .replace(/\s*\([^)]*\)\s*/g, " ")
+      .trim();
+    if (title) {
+      return /karnataka|bangalore|bengaluru|chikmagalur/i.test(title)
+        ? title
+        : `${title}, Chikmagalur, Karnataka`;
+    }
+
+    if (
+      typeof stop.lat === "number" &&
+      Number.isFinite(stop.lat) &&
+      typeof stop.lng === "number" &&
+      Number.isFinite(stop.lng)
+    ) {
+      return `${stop.lat},${stop.lng}`;
+    }
+
+    return stayPlace;
+  };
 
   // Day 5 treks are standalone full-day options from Stay
   if (activeTab === 5) {
     const target =
       activeStopIndex != null && stops[activeStopIndex] ? stops[activeStopIndex] : stops[0];
     return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
-      stayCoord
+      stayPlace
     )}&destination=${encodeURIComponent(toPoint(target))}&travelmode=driving`;
   }
 
-  // Day 1 road trip: Bangalore -> NH75 (Kunigal -> Hassan) -> stops -> Milan Farm Stay
+  // Day 1 road trip: Bangalore -> NH75 (Kunigal -> Hassan) -> active middle stops -> Milan Farm Stay
   if (activeTab === 1) {
     const origin = toPoint(stops[0]);
     const destination = toPoint(stops[stops.length - 1]);
-    const middleStops = stops.slice(1, -1).map(toPoint);
-    const nh75Via = stops.length >= 2 ? [...MAP_CONFIG.nh75ViaStrings] : [];
+    const middleStops = stops
+      .slice(1, -1)
+      .filter((_, idx) => !skippedIndices?.has(idx + 1))
+      .map(toPoint);
+    const nh75Via = stops.length >= 2 ? ["Kunigal, Karnataka", "Hassan, Karnataka"] : [];
     const waypoints = [...nh75Via, ...middleStops].join("|");
     return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
       origin
@@ -97,10 +135,12 @@ function buildCompleteRouteUrl(
   }
 
   // Days 2-4 circuits start from Milan Farm Stay
-  const destination = toPoint(stops[stops.length - 1]);
-  const waypoints = stops.slice(0, -1).map(toPoint).join("|");
+  const activeStops = stops.filter((_, idx) => !skippedIndices?.has(idx));
+  const routeStops = activeStops.length > 0 ? activeStops : stops;
+  const destination = toPoint(routeStops[routeStops.length - 1]);
+  const waypoints = routeStops.slice(0, -1).map(toPoint).join("|");
   return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
-    stayCoord
+    stayPlace
   )}&destination=${encodeURIComponent(destination)}${
     waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""
   }&travelmode=driving`;
@@ -111,18 +151,30 @@ function CompactStopCard({
   index,
   stepNumber,
   isActive,
+  isVisited = false,
+  isSkipped = false,
+  canSkip = false,
+  disableSkip = false,
   expandSignal,
   schedule,
   onLocate,
+  onToggleVisited,
+  onToggleSkip,
   cardRef,
 }: {
   stop: TimelineStop;
   index: number;
   stepNumber: number;
   isActive: boolean;
+  isVisited?: boolean;
+  isSkipped?: boolean;
+  canSkip?: boolean;
+  disableSkip?: boolean;
   expandSignal: number;
   schedule?: CalculatedStopSchedule;
   onLocate: () => void;
+  onToggleVisited?: () => void;
+  onToggleSkip?: () => void;
   cardRef: (el: HTMLDivElement | null) => void;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -242,10 +294,14 @@ function CompactStopCard({
       data-stop-title={stop.title}
     >
       <article
-        className={`@container bg-warm-white rounded-2xl overflow-hidden transition-[box-shadow,border-color] duration-200 border ${
-          isActive
-            ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 shadow-[0_6px_20px_-6px_rgba(var(--app-accent-rgb),0.25)]"
-            : "border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
+        className={`@container bg-warm-white rounded-2xl overflow-hidden transition-[box-shadow,border-color,opacity] duration-200 border ${
+          isSkipped
+            ? "opacity-65 border-border/80 shadow-none"
+            : isActive
+              ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 shadow-[0_6px_20px_-6px_rgba(var(--app-accent-rgb),0.25)]"
+              : isVisited
+                ? "border-success-border/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+                : "border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
         }`}
       >
         {hasDetails ? (
@@ -265,11 +321,72 @@ function CompactStopCard({
         )}
 
         <div className="p-4 flex flex-col gap-3">
-          <h4 className="font-serif text-[17.5px] sm:text-[19px] leading-snug tracking-[-0.01em] font-bold text-dark">
-            {stop.title}
-          </h4>
+          <div className="flex items-start justify-between gap-2">
+            <h4
+              className={`font-serif text-[17.5px] sm:text-[19px] leading-snug tracking-[-0.01em] font-bold ${
+                isSkipped ? "line-through text-text-muted" : "text-dark"
+              }`}
+            >
+              {stop.title}
+            </h4>
 
-          {schedule ? (
+            <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+              {onToggleVisited && !isSkipped && (
+                <button
+                  type="button"
+                  onClick={onToggleVisited}
+                  aria-pressed={isVisited}
+                  title={isVisited ? "Mark as not visited" : "Mark as visited"}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
+                    isVisited
+                      ? "bg-success-soft text-success border-success-border"
+                      : "bg-soft-beige/80 text-text-secondary border-border hover:text-dark hover:border-border-strong"
+                  }`}
+                >
+                  {isVisited ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Circle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{isVisited ? "Visited" : "Visit"}</span>
+                </button>
+              )}
+
+              {canSkip && onToggleSkip && (
+                <button
+                  type="button"
+                  onClick={onToggleSkip}
+                  disabled={!isSkipped && disableSkip}
+                  aria-pressed={isSkipped}
+                  title={
+                    isSkipped
+                      ? "Include stop back in route"
+                      : disableSkip
+                        ? "Keep at least 1 stop in itinerary"
+                        : "Skip this stop"
+                  }
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-airbnb-coral ${
+                    isSkipped
+                      ? "bg-inverted text-inverted-fg border-transparent"
+                      : "bg-soft-beige/80 text-text-secondary border-border hover:text-warning hover:border-warning-border"
+                  }`}
+                >
+                  {isSkipped ? (
+                    <PlusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{isSkipped ? "Include" : "Skip"}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {isSkipped ? (
+            <div className="bg-soft-beige/60 border border-border rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11.5px] font-medium text-text-muted">
+              <span>Skipped — excluded from route &amp; ETAs</span>
+            </div>
+          ) : schedule ? (
             <div className="bg-soft-beige/60 border border-border rounded-xl px-3 py-2.5 flex flex-col gap-1.5">
               {/* Tier 1: Clock Window + Driving Leg */}
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
@@ -808,6 +925,9 @@ export default function ItineraryTimeline({
     DEFAULT_DEPARTURE_MINUTES
   );
   const [extraBufferMinutes, setExtraBufferMinutes] = useState(0);
+  const [skippedByDay, setSkippedByDay] = useState<Record<number, number[]>>({});
+  const [visitedByDay, setVisitedByDay] = useState<Record<number, number[]>>({});
+  const [hasHydratedCustom, setHasHydratedCustom] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [isFilterDocked, setIsFilterDocked] = useState(false);
   const [filterTriggerNode, setFilterTriggerNode] = useState<HTMLDivElement | null>(null);
@@ -915,6 +1035,139 @@ export default function ItineraryTimeline({
     setStartTimesByDay((prev) => ({ ...prev, [activeTab]: clamped }));
   };
 
+  // Hydrate per-day stop customizations (skipped, visited, start time, buffer) from localStorage
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const raw = safeLocalStorageGet(STORAGE_KEYS.itineraryCustomization);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as {
+            skippedByDay?: Record<string, number[]>;
+            visitedByDay?: Record<string, number[]>;
+            startTimesByDay?: Record<string, number>;
+            extraBufferMinutes?: number;
+          };
+          if (parsed.skippedByDay) {
+            const nextSkipped: Record<number, number[]> = {};
+            for (const [k, v] of Object.entries(parsed.skippedByDay)) {
+              if (Array.isArray(v)) nextSkipped[Number(k)] = v;
+            }
+            setSkippedByDay(nextSkipped);
+          }
+          if (parsed.visitedByDay) {
+            const nextVisited: Record<number, number[]> = {};
+            for (const [k, v] of Object.entries(parsed.visitedByDay)) {
+              if (Array.isArray(v)) nextVisited[Number(k)] = v;
+            }
+            setVisitedByDay(nextVisited);
+          }
+          if (parsed.startTimesByDay) {
+            setStartTimesByDay((prev) => {
+              const merged = { ...prev };
+              for (const [k, v] of Object.entries(parsed.startTimesByDay!)) {
+                if (typeof v === "number" && Number.isFinite(v)) merged[Number(k)] = v;
+              }
+              return merged;
+            });
+          }
+          if (typeof parsed.extraBufferMinutes === "number" && Number.isFinite(parsed.extraBufferMinutes)) {
+            setExtraBufferMinutes(parsed.extraBufferMinutes);
+          }
+        } catch {
+          // ignore malformed JSON
+        }
+      }
+      setHasHydratedCustom(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Persist customizations to localStorage after hydration
+  useEffect(() => {
+    if (!hasHydratedCustom) return;
+    safeLocalStorageSet(
+      STORAGE_KEYS.itineraryCustomization,
+      JSON.stringify({
+        skippedByDay,
+        visitedByDay,
+        startTimesByDay,
+        extraBufferMinutes,
+      })
+    );
+  }, [hasHydratedCustom, skippedByDay, visitedByDay, startTimesByDay, extraBufferMinutes]);
+
+  const skippedSet = useMemo(
+    () => new Set<number>(skippedByDay[activeTab] || []),
+    [skippedByDay, activeTab]
+  );
+  const visitedSet = useMemo(
+    () => new Set<number>(visitedByDay[activeTab] || []),
+    [visitedByDay, activeTab]
+  );
+
+  const isStopSkippable = (idx: number) => {
+    if (activeTab === 5) return false;
+    if (activeTab === 1 && (idx === 0 || idx === currentStops.length - 1)) return false;
+    return true;
+  };
+
+  const skippableTotalCount = useMemo(
+    () => currentStops.filter((_, idx) => isStopSkippable(idx)).length,
+    [currentStops.length, activeTab]
+  );
+  const activeSkippableCount = useMemo(
+    () => currentStops.filter((_, idx) => isStopSkippable(idx) && !skippedSet.has(idx)).length,
+    [currentStops.length, activeTab, skippedSet]
+  );
+
+  const handleToggleSkip = (idx: number) => {
+    if (!isStopSkippable(idx)) return;
+    setSkippedByDay((prev) => {
+      const current = new Set(prev[activeTab] || []);
+      if (current.has(idx)) {
+        current.delete(idx);
+      } else {
+        // Keep at least 1 active stop on Days 2-4
+        if (activeTab !== 1 && activeSkippableCount <= 1) return prev;
+        current.add(idx);
+      }
+      return { ...prev, [activeTab]: Array.from(current) };
+    });
+    setActiveMapIndex(null);
+  };
+
+  const handleToggleVisited = (idx: number) => {
+    setVisitedByDay((prev) => {
+      const current = new Set(prev[activeTab] || []);
+      if (current.has(idx)) {
+        current.delete(idx);
+      } else {
+        current.add(idx);
+      }
+      return { ...prev, [activeTab]: Array.from(current) };
+    });
+  };
+
+  const handleResetDay = () => {
+    setSkippedByDay((prev) => {
+      const next = { ...prev };
+      delete next[activeTab];
+      return next;
+    });
+    setVisitedByDay((prev) => {
+      const next = { ...prev };
+      delete next[activeTab];
+      return next;
+    });
+    setStartTimesByDay((prev) => ({
+      ...prev,
+      [activeTab]: DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60,
+    }));
+    setExtraBufferMinutes(0);
+    setCategoryFilter("all");
+    setActiveMapIndex(null);
+  };
+
   const startMinutes = startTimesByDay[activeTab] ?? DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60;
   const daySchedule = useMemo(
     () =>
@@ -922,13 +1175,22 @@ export default function ItineraryTimeline({
         activeTab,
         startMinutes,
         currentStops.length,
-        extraBufferMinutes
+        extraBufferMinutes,
+        0,
+        skippedSet,
+        currentStops
       ),
-    [activeTab, startMinutes, currentStops.length, extraBufferMinutes]
+    [activeTab, startMinutes, currentStops, extraBufferMinutes, skippedSet]
   );
 
   const showFilterBar = !daySchedule.isStandaloneMode || hasRestaurants;
   const defaultStartMinutes = DEFAULT_DEPARTURE_MINUTES[activeTab] ?? 7 * 60;
+  const isDayCustomized =
+    skippedSet.size > 0 ||
+    visitedSet.size > 0 ||
+    (!daySchedule.isStandaloneMode &&
+      (startMinutes !== defaultStartMinutes || extraBufferMinutes > 0)) ||
+    (hasRestaurants && effectiveFilter !== "all");
   const isFilterCustomized =
     (!daySchedule.isStandaloneMode &&
       (startMinutes !== defaultStartMinutes || extraBufferMinutes > 0)) ||
@@ -965,35 +1227,49 @@ export default function ItineraryTimeline({
     };
   }, [filterTriggerNode, showFilterBar]);
 
-  // Build unified stop list passed to MapView so marker indices match List View indices
+  const activeMapIndexByStopIndex = useMemo(() => {
+    const mapping = new Map<number, number>();
+    let mapIdx = 0;
+    currentStops.forEach((_, idx) => {
+      if (!skippedSet.has(idx)) {
+        mapping.set(idx, mapIdx++);
+      }
+    });
+    return mapping;
+  }, [currentStops, skippedSet]);
+
+  // Build unified stop list passed to MapView so marker indices match active List View indices
   const mapStops: MapStop[] = useMemo(() => {
     const sightseeingEntries: MapStop[] =
       effectiveFilter === "food"
         ? []
-        : currentStops.map((stop, idx) => {
-            const sched = daySchedule.isStandaloneMode ? undefined : daySchedule.stops[idx];
-            const etaWindow = sched
-              ? sched.driveMinutes === 0 && sched.visitMinutes === 0
-                ? `${t("departLabel")} ${formatClockTime(sched.departureMin)}`
-                : sched.visitMinutes === 0 && sched.bufferMinutes === 0
-                  ? `${t("arriveLabel")} ${formatClockTime(sched.arrivalMin)}`
-                  : `${formatClockTime(sched.arrivalMin)} – ${formatClockTime(sched.departureMin)}`
-              : undefined;
+        : currentStops
+            .map((stop, idx) => ({ stop, idx }))
+            .filter(({ idx }) => !skippedSet.has(idx))
+            .map(({ stop, idx }) => {
+              const sched = daySchedule.isStandaloneMode ? undefined : daySchedule.stops[idx];
+              const etaWindow = sched
+                ? sched.driveMinutes === 0 && sched.visitMinutes === 0
+                  ? `${t("departLabel")} ${formatClockTime(sched.departureMin)}`
+                  : sched.visitMinutes === 0 && sched.bufferMinutes === 0
+                    ? `${t("arriveLabel")} ${formatClockTime(sched.arrivalMin)}`
+                    : `${formatClockTime(sched.arrivalMin)} – ${formatClockTime(sched.departureMin)}`
+                : undefined;
 
-            return {
-              title: stop.title,
-              category: stop.category,
-              img: stop.img,
-              drivingTime: stop.drivingTime,
-              duration: stop.duration,
-              mapsUrl: stop.mapsUrl,
-              lat: stop.lat,
-              lng: stop.lng,
-              isFood: false,
-              stepNumber: idx + 1,
-              etaWindow,
-            };
-          });
+              return {
+                title: stop.title,
+                category: stop.category,
+                img: stop.img,
+                drivingTime: stop.drivingTime,
+                duration: stop.duration,
+                mapsUrl: stop.mapsUrl,
+                lat: stop.lat,
+                lng: stop.lng,
+                isFood: false,
+                stepNumber: idx + 1,
+                etaWindow,
+              };
+            });
 
     const foodEntries: MapStop[] =
       effectiveFilter === "sightseeing"
@@ -1009,11 +1285,11 @@ export default function ItineraryTimeline({
           }));
 
     return [...sightseeingEntries, ...foodEntries];
-  }, [currentStops, restaurants, effectiveFilter, daySchedule, t]);
+  }, [currentStops, restaurants, effectiveFilter, daySchedule, skippedSet, t]);
 
   const completeRouteUrl = useMemo(
-    () => buildCompleteRouteUrl(currentStops, activeTab, activeMapIndex),
-    [currentStops, activeTab, activeMapIndex]
+    () => buildCompleteRouteUrl(currentStops, activeTab, activeMapIndex, skippedSet),
+    [currentStops, activeTab, activeMapIndex, skippedSet]
   );
 
   const handleSetNowStartTime = () => {
@@ -1051,7 +1327,7 @@ export default function ItineraryTimeline({
     }, 100);
   };
 
-  const sightseeingCountInMap = effectiveFilter === "food" ? 0 : currentStops.length;
+  const sightseeingCountInMap = effectiveFilter === "food" ? 0 : activeMapIndexByStopIndex.size;
   const showSightseeingList = effectiveFilter !== "food";
   const showFoodList = hasRestaurants && effectiveFilter !== "sightseeing";
 
@@ -1141,15 +1417,15 @@ export default function ItineraryTimeline({
             </section>
           )}
 
-          {/* Unified Compact Summary & Filter Modal Trigger (docks Filters pill into sticky header on scroll) */}
-          {showFilterBar && (
-            <div ref={setFilterTriggerNode} className="mb-3">
+          {/* Unified Compact Summary, Reset & Filter Modal Trigger */}
+          {(showFilterBar || isDayCustomized) && (
+            <div ref={setFilterTriggerNode} className="mb-3 flex items-center gap-2">
               <button
                 type="button"
                 onClick={openTimePicker}
                 aria-haspopup="dialog"
                 aria-expanded={isTimePickerOpen}
-                className="w-full min-h-[54px] bg-warm-white border border-border hover:border-border-strong rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="flex-1 min-w-0 min-h-[54px] bg-warm-white border border-border hover:border-border-strong rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
                   {!daySchedule.isStandaloneMode && (
@@ -1193,6 +1469,12 @@ export default function ItineraryTimeline({
                     </span>
                   )}
 
+                  {skippedSet.size > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-soft-beige border border-border text-[10.5px] font-semibold text-text-secondary tabular-nums">
+                      {currentStops.length - skippedSet.size}/{currentStops.length} stops
+                    </span>
+                  )}
+
                   {hasRestaurants && effectiveFilter !== "all" && (
                     <span className="px-2.5 py-0.5 rounded-full bg-inverted text-inverted-fg text-[10.5px] font-semibold">
                       {effectiveFilter === "sightseeing" ? t("filterSightseeing") : t("filterFood")}
@@ -1200,7 +1482,7 @@ export default function ItineraryTimeline({
                   )}
                 </div>
 
-                {!dockedFilters && (
+                {!dockedFilters && showFilterBar && (
                   <m.span
                     layoutId="itinerary-filters-pill"
                     transition={
@@ -1218,6 +1500,19 @@ export default function ItineraryTimeline({
                   </m.span>
                 )}
               </button>
+
+              {isDayCustomized && (
+                <button
+                  type="button"
+                  onClick={handleResetDay}
+                  aria-label="Reset day itinerary customizations"
+                  title="Reset day to default"
+                  className="shrink-0 min-h-[54px] px-3.5 rounded-2xl bg-warm-white border border-border hover:border-airbnb-coral/60 hover:text-airbnb-coral text-text-secondary text-[11.5px] font-semibold inline-flex items-center gap-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">Reset</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -1226,21 +1521,36 @@ export default function ItineraryTimeline({
             {/* List View */}
             <div className="flex flex-col w-full">
               {showSightseeingList &&
-                currentStops.map((stop, idx) => (
-                  <CompactStopCard
-                    key={stop.title || idx}
-                    stop={stop}
-                    index={idx}
-                    stepNumber={idx + 1}
-                    isActive={activeMapIndex === idx}
-                    expandSignal={expandSignals[idx] || 0}
-                    schedule={daySchedule.isStandaloneMode ? undefined : daySchedule.stops[idx]}
-                    onLocate={() => handleLocateStop(idx)}
-                    cardRef={(el) => {
-                      stopCardRefs.current[idx] = el;
-                    }}
-                  />
-                ))}
+                currentStops.map((stop, idx) => {
+                  const mappedIdx = activeMapIndexByStopIndex.get(idx);
+                  const canSkip = isStopSkippable(idx);
+                  const disableSkip =
+                    activeTab !== 1 && skippableTotalCount > 0 && activeSkippableCount <= 1;
+
+                  return (
+                    <CompactStopCard
+                      key={stop.title || idx}
+                      stop={stop}
+                      index={idx}
+                      stepNumber={idx + 1}
+                      isActive={mappedIdx !== undefined && activeMapIndex === mappedIdx}
+                      isVisited={visitedSet.has(idx)}
+                      isSkipped={skippedSet.has(idx)}
+                      canSkip={canSkip}
+                      disableSkip={disableSkip}
+                      expandSignal={expandSignals[idx] || 0}
+                      schedule={daySchedule.isStandaloneMode ? undefined : daySchedule.stops[idx]}
+                      onLocate={() => {
+                        if (mappedIdx !== undefined) handleLocateStop(mappedIdx);
+                      }}
+                      onToggleVisited={() => handleToggleVisited(idx)}
+                      onToggleSkip={() => handleToggleSkip(idx)}
+                      cardRef={(el) => {
+                        stopCardRefs.current[idx] = el;
+                      }}
+                    />
+                  );
+                })}
 
               {showFoodList && (
                 <div
