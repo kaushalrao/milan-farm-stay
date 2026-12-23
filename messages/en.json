@@ -507,27 +507,41 @@
       "1": {
         "day": "Day 1",
         "title": "The Road Trip",
-        "text": "8 Stops • 265 km • 6 hrs Drive"
+        "text": "8 Stops • 265 km • 6 hrs Drive",
+        "stopsLabel": "📍 8 Stops",
+        "fallbackRoute": "265 km · 6 hrs",
+        "note": "🛣️ NH75 • 🌿 Scenic"
       },
       "2": {
         "day": "Day 2",
         "title": "Chikmagalur Adventure",
-        "text": "6 Stops • 90 km • 8 hrs • Start 7:00 AM"
+        "text": "6 Stops • 90 km • 8 hrs • Start 7:00 AM",
+        "stopsLabel": "6 Stops",
+        "fallbackRoute": "90 km · 8 hrs",
+        "note": "Start 7:00 AM"
       },
       "3": {
         "day": "Day 3",
         "title": "Mudigere Exploration",
-        "text": "3 Stops • 70 km • Relaxed Exploration"
+        "text": "3 Stops • 70 km • Relaxed Exploration",
+        "stopsLabel": "3 Stops",
+        "fallbackRoute": "70 km",
+        "note": "Relaxed Exploration"
       },
       "4": {
         "day": "Day 4",
         "title": "Kalasa & Kelagur Route",
-        "text": "5 Stops • 110 km • Leisure Morning"
+        "text": "5 Stops • 110 km • Leisure Morning",
+        "stopsLabel": "5 Stops",
+        "fallbackRoute": "110 km",
+        "note": "Leisure Morning"
       },
       "5": {
         "day": "Treks",
         "title": "Chikmagalur Treks",
-        "text": "3 Treks • Advance Booking Required"
+        "text": "3 Treks • Advance Booking Required",
+        "stopsLabel": "3 Treks",
+        "note": "Advance Booking Required"
       }
     }
   },
@@ -687,7 +701,11 @@
     "elevationButton": "Elevation",
     "showElevationLabel": "Show elevation profile",
     "hideElevationLabel": "Hide elevation profile",
-    "fallbackStopLabel": "Stop"
+    "fallbackStopLabel": "Stop",
+    "visibilityClear": "Clear Views",
+    "visibilityMisty": "Misty Hills",
+    "visibilityLow": "Low Visibility",
+    "liveDriveLabel": "Live drive estimate"
   },
   "Footer": {
     "title": "Milan Farm Stays",

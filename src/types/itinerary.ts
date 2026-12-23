@@ -42,5 +42,8 @@ export interface DaySummaryEntry {
   day: string;
   title: string;
   text: string;
+  stopsLabel?: string;
+  fallbackRoute?: string;
+  note?: string;
 }
 

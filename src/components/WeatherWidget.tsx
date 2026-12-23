@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Sunrise, Sunset, Wind, Droplets } from "lucide-react";
+import { Sunrise, Sunset, Wind, Droplets, Eye } from "lucide-react";
 import {
   fetchChikmagalurForecast,
   fetchChikmagalurAqi,
@@ -116,13 +116,13 @@ export default function WeatherWidget() {
                 transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
                 className="w-full max-w-full min-w-0 overflow-hidden bg-warm-white/95 backdrop-blur-md border border-border rounded-2xl p-3 sm:p-3.5 shadow-sm text-left"
               >
-                {/* Single-Row Header: Title + AQI + UV */}
-                <div className="flex items-center justify-between gap-2 mb-2.5 px-0.5">
+                {/* Header: Title + AQI + Visibility + UV */}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-0.5">
                   <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-text-secondary truncate">
                     <span className="sm:hidden">12-Hr Forecast</span>
                     <span className="hidden sm:inline">Next 12 Hours • Chikmagalur</span>
                   </span>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                     {aqi && (
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] sm:text-[10.5px] font-semibold tabular-nums ${
@@ -136,6 +136,31 @@ export default function WeatherWidget() {
                       >
                         <Wind className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span>{aqi.label} · {aqi.aqi}</span>
+                      </span>
+                    )}
+                    {forecast.currentVisibility && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] sm:text-[10.5px] font-semibold tabular-nums ${
+                          forecast.currentVisibility.level === "clear"
+                            ? "bg-success-soft text-success border-success-border"
+                            : forecast.currentVisibility.level === "misty"
+                              ? "bg-warning-soft text-warning border-warning-border"
+                              : "bg-danger-soft text-danger border-danger-border"
+                        }`}
+                        title={
+                          forecast.currentVisibility.visibilityKm !== null
+                            ? `Visibility ${forecast.currentVisibility.visibilityKm} km`
+                            : "Hillside visibility"
+                        }
+                      >
+                        <Eye className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>
+                          {forecast.currentVisibility.level === "clear"
+                            ? "Clear"
+                            : forecast.currentVisibility.level === "misty"
+                              ? "Misty"
+                              : "Low Vis"}
+                        </span>
                       </span>
                     )}
                     {forecast.uvIndexMax !== null && (

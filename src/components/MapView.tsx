@@ -23,6 +23,11 @@ import {
   getWeatherDetails,
   type ChikmagalurForecast,
 } from "@/utils/weather";
+import {
+  fetchOsrmRoute,
+  getCachedOsrmRoute,
+  toWaypointKey,
+} from "@/utils/routing";
 
 export interface MapStop {
   title?: string;
@@ -97,39 +102,9 @@ const USER_LOCATION_ICON = L.divIcon({
   html: `<div style="background-color: #0369A1; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 4px rgba(3,105,161,0.28), 0 2px 6px rgba(0,0,0,0.35);"></div>`,
 });
 
-// In-memory cache for OSRM road-following routes keyed by waypoint coordinate string
-const osrmRouteCache = new Map<string, [number, number][]>();
-
 const GOOGLE_BLUE_CASING = "#185ABC";
 const GOOGLE_BLUE_FILL = "#4285F4";
 const GOOGLE_BLUE_SOLID = "#1A73E8";
-
-function toWaypointKey(points: [number, number][]): string {
-  return points.map(([lat, lng]) => `${lat.toFixed(4)},${lng.toFixed(4)}`).join(";");
-}
-
-async function fetchOsrmRoute(
-  points: [number, number][],
-  signal: AbortSignal
-): Promise<[number, number][] | null> {
-  const key = toWaypointKey(points);
-  const cached = osrmRouteCache.get(key);
-  if (cached) return cached;
-
-  const coordsParam = points.map(([lat, lng]) => `${lng},${lat}`).join(";");
-  const url = `https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`;
-  const res = await fetch(url, { signal });
-  if (!res.ok) return null;
-  const data = await res.json();
-  const rawCoords = data?.routes?.[0]?.geometry?.coordinates;
-  if (!Array.isArray(rawCoords) || rawCoords.length <= 1) return null;
-
-  const latLngCoords = rawCoords.map(
-    ([lng, lat]: [number, number]) => [lat, lng] as [number, number]
-  );
-  osrmRouteCache.set(key, latLngCoords);
-  return latLngCoords;
-}
 
 function isFoodStop(stop: MapStop): boolean {
   if (typeof stop.isFood === "boolean") return stop.isFood;
@@ -550,7 +525,7 @@ export default function MapView({
 
     if (isTrekDay) {
       const trekWaypoints = stopPositions.map((pos) => [STAY_COORDS, pos] as [number, number][]);
-      const uncached = trekWaypoints.filter((pts) => !osrmRouteCache.has(toWaypointKey(pts)));
+      const uncached = trekWaypoints.filter((pts) => !getCachedOsrmRoute(pts));
       if (uncached.length === 0) {
         markFetchDone();
         return () => {
@@ -563,8 +538,8 @@ export default function MapView({
 
       Promise.all(
         uncached.map(async (pts) => {
-          const coords = await fetchOsrmRoute(pts, controller.signal).catch(() => null);
-          return coords ? ([toWaypointKey(pts), coords] as const) : null;
+          const result = await fetchOsrmRoute(pts, controller.signal).catch(() => null);
+          return result ? ([toWaypointKey(pts), result.coords] as const) : null;
         })
       )
         .then((results) => {
@@ -585,7 +560,7 @@ export default function MapView({
       };
     }
 
-    if (routePositions.length < 2 || osrmRouteCache.has(routeKey)) {
+    if (routePositions.length < 2 || getCachedOsrmRoute(routePositions)) {
       markFetchDone();
       return () => {
         controller.abort();
@@ -595,9 +570,9 @@ export default function MapView({
     }
 
     fetchOsrmRoute(routePositions, controller.signal)
-      .then((latLngCoords) => {
-        if (latLngCoords) {
-          setOsrmRoute({ key: routeKey, coords: latLngCoords });
+      .then((result) => {
+        if (result) {
+          setOsrmRoute({ key: routeKey, coords: result.coords });
         }
       })
       .catch(() => {
@@ -652,7 +627,7 @@ export default function MapView({
     );
   }
 
-  const cachedRoadCoords = osrmRouteCache.get(routeKey);
+  const cachedRoadCoords = getCachedOsrmRoute(routePositions)?.coords;
   const activeRoadCoords =
     cachedRoadCoords || (osrmRoute?.key === routeKey ? osrmRoute.coords : null);
   const hasOsrmRoute = !isTrekDay && Boolean(activeRoadCoords && activeRoadCoords.length > 1);
@@ -971,7 +946,7 @@ export default function MapView({
             stopPositions.map((pos, idx) => {
               const trekPts: [number, number][] = [STAY_COORDS, pos];
               const trekKey = toWaypointKey(trekPts);
-              const trekRoad = osrmRouteCache.get(trekKey) || osrmTrekRoutes[trekKey];
+              const trekRoad = getCachedOsrmRoute(trekPts)?.coords || osrmTrekRoutes[trekKey];
               const isDimmed = activeStopIndex != null && activeStopIndex !== idx;
               if (trekRoad && trekRoad.length > 1) {
                 return (

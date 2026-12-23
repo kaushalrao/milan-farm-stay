@@ -22,6 +22,23 @@ export interface HourlyForecastPoint {
   isDay: number;
 }
 
+export interface DailyForecastPoint {
+  dateIso: string;
+  weathercode: number;
+  tempMax: number;
+  tempMin: number;
+  precipProbMax: number;
+}
+
+export type VisibilityLevel = "clear" | "misty" | "low";
+
+export interface VisibilityStatus {
+  level: VisibilityLevel;
+  visibilityKm: number | null;
+  cloudCover: number | null;
+  humidity: number | null;
+}
+
 export interface ChikmagalurForecast {
   current: CurrentWeather;
   sunriseLabel: string;
@@ -30,6 +47,8 @@ export interface ChikmagalurForecast {
   sunsetMinutes: number;
   uvIndexMax: number | null;
   hourly: HourlyForecastPoint[];
+  daily: DailyForecastPoint[];
+  currentVisibility: VisibilityStatus | null;
 }
 
 export function getWeatherDetails(code: number, isDay: number): WeatherDetails {
@@ -132,11 +151,52 @@ interface RawOpenMeteoResponse {
     precipitation_probability?: number[];
     weather_code?: number[];
     is_day?: number[];
+    visibility?: number[];
+    cloud_cover?: number[];
+    relative_humidity_2m?: number[];
   };
   daily?: {
+    time?: string[];
     sunrise?: string[];
     sunset?: string[];
     uv_index_max?: number[];
+    weather_code?: number[];
+    temperature_2m_max?: number[];
+    temperature_2m_min?: number[];
+    precipitation_probability_max?: number[];
+  };
+}
+
+function deriveVisibilityStatus(
+  visibilityMeters?: number,
+  cloudCover?: number,
+  humidity?: number
+): VisibilityStatus | null {
+  const hasVis = typeof visibilityMeters === "number" && Number.isFinite(visibilityMeters);
+  const hasCloud = typeof cloudCover === "number" && Number.isFinite(cloudCover);
+  const hasHum = typeof humidity === "number" && Number.isFinite(humidity);
+
+  if (!hasVis && !hasCloud && !hasHum) return null;
+
+  const visM = hasVis ? visibilityMeters : null;
+  const cloud = hasCloud ? Math.round(cloudCover) : null;
+  const hum = hasHum ? Math.round(humidity) : null;
+
+  let level: VisibilityLevel = "clear";
+  if ((visM !== null && visM < 2000) || (hum !== null && hum >= 92 && cloud !== null && cloud >= 80)) {
+    level = "low";
+  } else if (
+    (visM !== null && visM < 8000) ||
+    (hum !== null && hum >= 82 && cloud !== null && cloud >= 65)
+  ) {
+    level = "misty";
+  }
+
+  return {
+    level,
+    visibilityKm: visM !== null ? Math.round((visM / 1000) * 10) / 10 : null,
+    cloudCover: cloud,
+    humidity: hum,
   };
 }
 
@@ -159,6 +219,9 @@ function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecas
   const precips = raw.hourly?.precipitation_probability ?? [];
   const codes = raw.hourly?.weather_code ?? [];
   const isDays = raw.hourly?.is_day ?? [];
+  const visibilities = raw.hourly?.visibility ?? [];
+  const cloudCovers = raw.hourly?.cloud_cover ?? [];
+  const humidities = raw.hourly?.relative_humidity_2m ?? [];
 
   const now = new Date();
   const currentHourKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
@@ -167,6 +230,12 @@ function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecas
 
   let startIndex = times.findIndex((t) => t >= currentHourKey);
   if (startIndex < 0) startIndex = 0;
+
+  const currentVisibility = deriveVisibilityStatus(
+    visibilities[startIndex],
+    cloudCovers[startIndex],
+    humidities[startIndex]
+  );
 
   const hourly: HourlyForecastPoint[] = [];
   for (let i = startIndex; i < times.length && hourly.length < 7; i += 2) {
@@ -183,6 +252,20 @@ function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecas
     });
   }
 
+  const dailyTimes = raw.daily?.time ?? [];
+  const dailyCodes = raw.daily?.weather_code ?? [];
+  const dailyMax = raw.daily?.temperature_2m_max ?? [];
+  const dailyMin = raw.daily?.temperature_2m_min ?? [];
+  const dailyPrecip = raw.daily?.precipitation_probability_max ?? [];
+
+  const daily: DailyForecastPoint[] = dailyTimes.map((dateIso, idx) => ({
+    dateIso,
+    weathercode: dailyCodes[idx] ?? current.weathercode,
+    tempMax: Math.round(dailyMax[idx] ?? current.temperature),
+    tempMin: Math.round(dailyMin[idx] ?? current.temperature - 5),
+    precipProbMax: Math.round(dailyPrecip[idx] ?? 0),
+  }));
+
   return {
     current,
     sunriseLabel: sunriseParsed.label,
@@ -191,6 +274,8 @@ function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecas
     sunsetMinutes: sunsetParsed.minutes,
     uvIndexMax,
     hourly,
+    daily,
+    currentVisibility,
   };
 }
 

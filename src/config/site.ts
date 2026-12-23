@@ -61,12 +61,12 @@ export const WEATHER_CONFIG = {
   apiUrl:
     "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true",
   forecastApiUrl:
-    "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=sunrise,sunset,uv_index_max&timezone=Asia%2FKolkata&forecast_days=2",
+    "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day,visibility,cloud_cover,relative_humidity_2m&daily=sunrise,sunset,uv_index_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=5",
   airQualityApiUrl:
     "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.3161&longitude=75.7720&current=us_aqi&timezone=Asia%2FKolkata",
   elevationApiUrl: "https://api.open-meteo.com/v1/elevation",
   cacheKey: "milan_weather_cache_v1",
-  forecastCacheKey: "milan_weather_forecast_v1",
+  forecastCacheKey: "milan_weather_forecast_v2",
   airQualityCacheKey: "milan_aqi_cache_v1",
   elevationCacheKey: "milan_elevation_cache_v1",
   cacheTtlMs: 15 * 60 * 1000,
