@@ -34,6 +34,7 @@ import {
 import SubpageHeader from "./ui/SubpageHeader";
 import QuantityStepper from "./ui/QuantityStepper";
 import Modal from "./ui/Modal";
+import Chef3DMascot from "./Chef3DMascot";
 
 const ALL_MENU_ITEMS = Object.values(MENU_DATA).flat();
 const FREE_DELIVERY_THRESHOLD = 600;
@@ -53,7 +54,7 @@ function formatDisplayDate(isoDate: string): string {
   }).format(parsed);
 }
 
-export default function FoodOrderForm() {
+export default function FoodOrderForm({ hasChefModel = false }: { hasChefModel?: boolean }) {
   const [date, setDate] = useState("");
   const [todayDate, setTodayDate] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -308,22 +309,28 @@ export default function FoodOrderForm() {
       />
 
       <div className="max-w-3xl mx-auto w-full relative">
-        {/* Hero Header */}
-        <header className="pt-7 sm:pt-10 pb-6 px-4 md:px-6 text-center relative">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-soft text-forest-text border border-forest-border text-xs font-semibold tracking-wide mb-3.5">
-            <Leaf className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>100% Vegetarian • Freshly Made</span>
+        {/* Hero Header with 3D Chef Mascot */}
+        <header className="pt-5 sm:pt-8 pb-5 px-4 md:px-6 relative">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-8 max-w-2xl mx-auto">
+            {hasChefModel && <Chef3DMascot />}
+
+            <div className="text-center sm:text-left">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-soft text-forest-text border border-forest-border text-[11px] sm:text-xs font-semibold tracking-wide mb-2.5 sm:mb-3">
+                <Leaf className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>100% Vegetarian • Freshly Made</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-forest-text tracking-tight mb-2">
+                {t("title")}
+              </h1>
+              <p className="text-text-secondary text-xs sm:text-sm md:text-base max-w-md mx-auto sm:mx-0 leading-relaxed">
+                Homemade meals prepared and delivered by{" "}
+                <span className="font-semibold text-forest-text underline decoration-forest-border decoration-2 underline-offset-4">
+                  Prasad Home Made Food
+                </span>
+                .
+              </p>
+            </div>
           </div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-forest-text tracking-tight mb-2.5">
-            {t("title")}
-          </h1>
-          <p className="text-text-secondary text-sm md:text-base max-w-lg mx-auto leading-relaxed">
-            Homemade meals prepared and delivered by{" "}
-            <span className="font-semibold text-forest-text underline decoration-forest-border decoration-2 underline-offset-4">
-              Prasad Home Made Food
-            </span>
-            .
-          </p>
         </header>
 
         {/* Scheduling & Guest Details Card */}
