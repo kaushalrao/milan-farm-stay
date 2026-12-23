@@ -14,7 +14,7 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Sunset, Map as MapIcon, Mountain, Satellite, Plus, Minus, MinusCircle, PlusCircle } from "lucide-react";
+import { Sunset, Map as MapIcon, Mountain, Satellite, Plus, Minus, MinusCircle, X } from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
@@ -1160,12 +1160,12 @@ export default function MapView({
       {/* Grounded Bottom Stop Carousel in Full-Screen Modal (Zero Overlap with Map Pins or Nav) */}
       {isModal && validStops.length > 0 && (
         <div
-          className="shrink-0 bg-warm-white/98 border-t border-border pt-0.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_-6px_rgba(0,0,0,0.06)]"
+          className="shrink-0 bg-warm-white/98 border-t border-border pt-0.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_-6px_rgba(0,0,0,0.06)]"
           aria-label="Itinerary stops carousel"
         >
           <div
             ref={carouselRef}
-            className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-pl-3.5 px-3.5 pt-2.5 pb-1.5 no-scrollbar"
+            className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-pl-3.5 px-3.5 pt-3 pb-1 no-scrollbar"
           >
             {validStops.map((stop, idx) => {
               const food = isFoodStop(stop);
@@ -1176,7 +1176,7 @@ export default function MapView({
                   ref={(el) => {
                     previewRefs.current[idx] = el;
                   }}
-                  className={`relative snap-start shrink-0 w-[min(86vw,320px)] sm:w-[336px] rounded-2xl border p-2.5 flex flex-col gap-2 transition-[border-color,box-shadow,background-color] duration-150 has-[button.preview-focus-btn:focus-visible]:outline-2 has-[button.preview-focus-btn:focus-visible]:outline-airbnb-coral ${
+                  className={`relative snap-start shrink-0 w-[min(80vw,288px)] sm:w-[308px] rounded-2xl border p-2 flex items-center gap-2.5 transition-[border-color,box-shadow,background-color] duration-150 has-[button.preview-focus-btn:focus-visible]:outline-2 has-[button.preview-focus-btn:focus-visible]:outline-airbnb-coral ${
                     stop.isSkipped
                       ? "border-dashed border-border-strong bg-soft-beige/40 opacity-85"
                       : isSelected
@@ -1184,116 +1184,104 @@ export default function MapView({
                         : "border-border bg-soft-beige/65 hover:border-border-strong"
                   }`}
                 >
-                  {/* Top Row: Thumbnail + Title + In-Flow Top-Right Skip Pill */}
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden bg-soft-beige">
-                      {stop.img && (
-                        <Image
-                          src={stop.img}
-                          alt={stop.title || ""}
-                          fill
-                          sizes="56px"
-                          className={`object-cover ${stop.isSkipped ? "opacity-50 grayscale" : ""}`}
-                        />
-                      )}
-                      <span
-                        className={`absolute top-1 left-1 w-5 h-5 rounded-full text-white text-[10px] font-bold tabular-nums flex items-center justify-center shadow-xs ring-2 ring-white/90 ${
-                          stop.isSkipped
-                            ? "bg-text-muted"
-                            : food
-                              ? "bg-success-solid"
-                              : isSelected
-                                ? "bg-accent-solid"
-                                : "bg-[#1E1D1A]"
-                        }`}
-                      >
-                        {stop.isSkipped ? (
-                          <Minus className="w-3 h-3" aria-hidden="true" />
-                        ) : food ? (
-                          <i className="ph-bold ph-fork-knife text-[10px]" aria-hidden="true"></i>
-                        ) : (
-                          stop.stepNumber ?? idx + 1
-                        )}
-                      </span>
-                    </div>
-
-                    <div className="flex-1 min-w-0 flex items-start justify-between gap-2">
+                  {stop.canSkip && onToggleSkip && stop.stopIndex !== undefined && (
+                    stop.isSkipped ? (
                       <button
                         type="button"
-                        disabled={stop.isSkipped}
-                        onClick={() => handlePreviewTap(idx)}
-                        className={`preview-focus-btn block flex-1 min-w-0 text-left font-serif text-[14px] font-bold leading-[1.3] line-clamp-2 focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl ${
-                          stop.isSkipped
-                            ? "line-through text-text-muted cursor-default"
-                            : "text-dark cursor-pointer"
-                        }`}
+                        onClick={() => onToggleSkip(stop.stopIndex!)}
+                        aria-pressed={true}
+                        aria-label={uiLabels.includeStopHint}
+                        title={uiLabels.includeStopHint}
+                        className="absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white flex items-center justify-center shadow-[0_1px_3px_rgba(30,29,26,0.18)] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral before:content-[''] before:absolute before:-inset-1.5"
                       >
-                        {stop.title}
+                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
-
-                      {!stop.isSkipped &&
-                        stop.canSkip &&
-                        onToggleSkip &&
-                        stop.stopIndex !== undefined && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleSkip(stop.stopIndex!)}
-                            disabled={stop.disableSkip}
-                            aria-pressed={false}
-                            title={stop.disableSkip ? uiLabels.keepOneStopHint : uiLabels.skipStopHint}
-                            className="relative z-10 shrink-0 inline-flex items-center justify-center gap-1 min-h-[28px] px-2.5 rounded-full bg-control border border-control-border text-[11px] font-semibold text-text-secondary whitespace-nowrap shadow-[0_1px_2px_rgba(30,29,26,0.08)] cursor-pointer hover:bg-warning-soft hover:text-warning hover:border-warning-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-airbnb-coral before:content-[''] before:absolute before:-inset-1.5"
-                          >
-                            <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>{uiLabels.skip}</span>
-                          </button>
-                        )}
-                    </div>
-                  </div>
-
-                  {/* Full-Width Metadata Line (prevents early truncation) */}
-                  <div className="text-[11px] font-medium text-text-secondary tabular-nums truncate flex items-center gap-1.5 min-w-0">
-                    {stop.isSkipped ? (
-                      <span className="truncate text-text-muted">{uiLabels.skipped}</span>
-                    ) : stop.etaWindow ? (
-                      <>
-                        <i className="ph-fill ph-clock-countdown text-[12px] text-forest-text shrink-0" aria-hidden="true"></i>
-                        <span className="truncate">
-                          {`${stop.etaWindow}${stop.drivingTime ? ` • ${stop.drivingTime}` : ""}`}
-                        </span>
-                      </>
                     ) : (
-                      <span className="truncate">
-                        {stop.drivingTime && stop.drivingTime !== "N/A"
-                          ? stop.drivingTime
-                          : stop.category || ""}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onToggleSkip(stop.stopIndex!)}
+                        disabled={stop.disableSkip}
+                        aria-pressed={false}
+                        aria-label={stop.disableSkip ? uiLabels.keepOneStopHint : uiLabels.skipStopHint}
+                        title={stop.disableSkip ? uiLabels.keepOneStopHint : uiLabels.skipStopHint}
+                        className="absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full bg-control border border-control-border text-text-secondary flex items-center justify-center shadow-[0_1px_3px_rgba(30,29,26,0.14)] cursor-pointer hover:bg-warning-soft hover:text-warning hover:border-warning-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-airbnb-coral before:content-[''] before:absolute before:-inset-1.5"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    )
+                  )}
+
+                  <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-soft-beige">
+                    {stop.img && (
+                      <Image
+                        src={stop.img}
+                        alt={stop.title || ""}
+                        fill
+                        sizes="64px"
+                        className={`object-cover ${stop.isSkipped ? "opacity-50 grayscale" : ""}`}
+                      />
                     )}
+                    <span
+                      className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full text-white text-[10px] font-bold tabular-nums flex items-center justify-center shadow-xs ring-2 ring-white/90 ${
+                        stop.isSkipped
+                          ? "bg-text-muted"
+                          : food
+                            ? "bg-success-solid"
+                            : isSelected
+                              ? "bg-accent-solid"
+                              : "bg-[#1E1D1A]"
+                      }`}
+                    >
+                      {stop.isSkipped ? (
+                        <Minus className="w-3 h-3" aria-hidden="true" />
+                      ) : food ? (
+                        <i className="ph-bold ph-fork-knife text-[10px]" aria-hidden="true"></i>
+                      ) : (
+                        stop.stepNumber ?? idx + 1
+                      )}
+                    </span>
                   </div>
 
-                  {/* Full-Width Action Bar (6-language safe, no wrapping/overflow) */}
-                  <div className="relative z-10 flex flex-wrap items-center gap-2">
-                    {stop.isSkipped ? (
-                      stop.canSkip &&
-                      onToggleSkip &&
-                      stop.stopIndex !== undefined && (
-                        <button
-                          type="button"
-                          onClick={() => onToggleSkip(stop.stopIndex!)}
-                          aria-pressed={true}
-                          title={uiLabels.includeStopHint}
-                          className="inline-flex items-center justify-center gap-1 min-h-[34px] px-3 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white text-[11px] font-semibold whitespace-nowrap shadow-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral"
-                        >
-                          <PlusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>{uiLabels.include}</span>
-                        </button>
-                      )
-                    ) : (
-                      <>
+                  <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    <button
+                      type="button"
+                      disabled={stop.isSkipped}
+                      onClick={() => handlePreviewTap(idx)}
+                      className={`preview-focus-btn block w-full text-left font-serif text-[13.5px] font-bold leading-snug truncate pr-2 focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl ${
+                        stop.isSkipped
+                          ? "line-through text-text-muted cursor-default"
+                          : "text-dark cursor-pointer"
+                      }`}
+                    >
+                      {stop.title}
+                    </button>
+
+                    <div className="text-[11px] font-medium text-text-secondary tabular-nums truncate flex items-center gap-1">
+                      {stop.isSkipped ? (
+                        <span className="truncate text-text-muted">{uiLabels.skipped}</span>
+                      ) : stop.etaWindow ? (
+                        <>
+                          <i className="ph-fill ph-clock-countdown text-[11px] text-forest-text shrink-0" aria-hidden="true"></i>
+                          <span className="truncate">
+                            {`${stop.etaWindow}${stop.drivingTime ? ` • ${stop.drivingTime}` : ""}`}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="truncate">
+                          {stop.drivingTime && stop.drivingTime !== "N/A"
+                            ? stop.drivingTime
+                            : stop.category || ""}
+                        </span>
+                      )}
+                    </div>
+
+                    {!stop.isSkipped && (onOpenDetails || stop.mapsUrl) && (
+                      <div className="relative z-10 flex items-center gap-1.5 mt-0.5">
                         {onOpenDetails && (
                           <button
                             type="button"
                             onClick={() => onOpenDetails(idx)}
-                            className="inline-flex items-center justify-center min-h-[34px] px-3 rounded-full bg-control text-[11px] font-semibold text-dark whitespace-nowrap border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.08)] cursor-pointer hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                            className="inline-flex items-center justify-center min-h-[28px] px-2.5 rounded-full bg-control text-[11px] font-semibold text-dark whitespace-nowrap border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.08)] cursor-pointer hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                           >
                             {uiLabels.details}
                           </button>
@@ -1303,13 +1291,13 @@ export default function MapView({
                             href={stop.mapsUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="map-cta-secondary inline-flex items-center justify-center gap-1 min-h-[34px] px-3 rounded-full bg-control border border-control-border text-dark! text-[11px] font-semibold whitespace-nowrap shadow-[0_1px_2px_rgba(30,29,26,0.08)] hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                            className="map-cta-secondary inline-flex items-center justify-center gap-1 min-h-[28px] px-2.5 rounded-full bg-control border border-control-border text-dark! text-[11px] font-semibold whitespace-nowrap shadow-[0_1px_2px_rgba(30,29,26,0.08)] hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                           >
                             <GoogleMapsIcon className="h-3 w-auto shrink-0" />
                             <span>{uiLabels.openInMaps}</span>
                           </a>
                         )}
-                      </>
+                      </div>
                     )}
                   </div>
                 </article>
