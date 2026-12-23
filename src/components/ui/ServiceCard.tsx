@@ -209,8 +209,8 @@ export default function ServiceCard({
         </div>
       )}
 
-      {/* Mobile Expandable Details */}
-      {canExpand && (
+      {/* Mobile Details: Expandable accordion OR always visible when expandable={false} */}
+      {canExpand ? (
         <div className="md:hidden">
           <AnimatePresence initial={false}>
             {isExpanded && (
@@ -258,7 +258,42 @@ export default function ServiceCard({
             )}
           </AnimatePresence>
         </div>
-      )}
+      ) : details.length > 0 ? (
+        <div className="md:hidden mt-3 relative z-10 w-full">
+          <div className={`${styles.mobilePanel} p-3 rounded-xl backdrop-blur-sm`}>
+            <ul className="space-y-2">
+              {details.map((item, idx) => {
+                const isLast = idx === details.length - 1;
+                return (
+                  <li
+                    key={item.label}
+                    className={`flex justify-between items-center gap-2 text-dark ${
+                      isLast ? "" : `border-b ${styles.detailRowBorder} pb-2`
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 text-xs font-medium min-w-0">
+                      <i
+                        className={`ph-fill ${item.icon} ${styles.subtitleIcon} text-base shrink-0`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <span
+                      className={`text-[10.5px] bg-warm-white px-2 py-0.5 rounded-md shadow-2xs border border-border shrink-0 ${
+                        item.valueHighlight
+                          ? "text-success font-semibold uppercase tracking-wide"
+                          : "text-text-secondary font-medium"
+                      }`}
+                    >
+                      {item.mobileBadge || item.value}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      ) : null}
 
       {/* Action Footer */}
       <div

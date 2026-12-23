@@ -10,7 +10,7 @@ export default function ShareButton() {
 
   return (
     <section className="pt-2 pb-4 md:pt-4 md:pb-6 px-4 md:px-6 relative z-10" id="share">
-      <div className="container mx-auto max-w-4xl relative">
+      <div className="container mx-auto max-w-5xl lg:max-w-7xl relative">
         <SectionHeading title={t("shareGuide")} as="h3" size="md" className="mb-4 md:mb-5" />
 
         <div className="bg-warm-white/95 backdrop-blur-md border border-success-border rounded-[1.5rem] p-5 md:p-6 shadow-md relative overflow-hidden flex flex-col md:flex-row items-center gap-4 md:gap-6">

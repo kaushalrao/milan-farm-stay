@@ -187,7 +187,7 @@ export default function TripCards() {
                     </div>
                   </div>
 
-                  <p className="text-[11.5px] font-medium text-text-secondary leading-snug truncate">
+                  <p className="text-[11.5px] font-medium text-text-secondary leading-snug line-clamp-2 min-h-[2.2em]">
                     {trip.highlights}
                   </p>
 
@@ -207,7 +207,7 @@ export default function TripCards() {
                       aria-expanded={isSelected}
                       aria-controls={isSelected ? "itinerary-view" : undefined}
                       aria-label={`${isSelected ? ui("viewingItinerary") : ui("viewItinerary")} — ${ui("day")} ${trip.id}: ${trip.destination}`}
-                      className={`w-full min-h-[36px] flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-3xl ${
+                      className={`w-full min-h-[40px] flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-3xl ${
                         isSelected
                           ? "bg-accent-solid text-white border border-accent-solid shadow-sm"
                           : "bg-control text-dark border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] group-hover:bg-accent-solid group-hover:text-white group-hover:border-accent-solid"
@@ -220,7 +220,7 @@ export default function TripCards() {
                         className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full shrink-0 flex items-center justify-center transition-all duration-200 ${
                           isSelected
                             ? "bg-white/20 text-white"
-                            : "bg-accent-solid text-white group-hover:bg-white group-hover:text-[#CC333C]"
+                            : "bg-accent-solid text-white group-hover:bg-white group-hover:text-accent"
                         }`}
                         aria-hidden="true"
                       >
@@ -252,7 +252,7 @@ export default function TripCards() {
       </div>
 
       {selectedDays && (
-        <div id="itinerary-view" className="mt-2 pt-8 border-t border-border scroll-mt-14 relative z-10 bg-cream">
+        <div id="itinerary-view" className="mt-2 pt-8 border-t border-border scroll-mt-20 relative z-10 bg-cream">
           <ItineraryTimeline day={selectedDays} onSelectDay={(dayId) => handleSelectDay(dayId, false)} />
         </div>
       )}

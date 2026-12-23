@@ -9,7 +9,7 @@ export default function TravelRentalsCard() {
   return (
     <div
       id="travel-rentals-card"
-      className="w-full max-w-4xl mx-auto scroll-mt-28"
+      className="w-full max-w-5xl lg:max-w-7xl mx-auto scroll-mt-28"
     >
       <Link
         href="/rentals"
@@ -45,7 +45,7 @@ export default function TravelRentalsCard() {
           </div>
 
           {/* Action Button */}
-          <div className="mt-3.5 md:mt-0 pt-3 md:pt-0 border-t border-success-border md:border-t-0 relative z-10 w-full md:w-auto shrink-0">
+          <div className="pt-3 md:pt-0 border-t border-success-border md:border-t-0 relative z-10 w-full md:w-auto shrink-0">
             <div className="flex items-center justify-center gap-2 w-full md:w-auto px-5 py-2.5 md:py-3 bg-inverted text-inverted-fg group-hover:opacity-90 active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm">
               <i className="ph-fill ph-steering-wheel text-base md:text-xl"></i>
               <span>{t("travelCardCta")}</span>

@@ -12,7 +12,7 @@ export default function Hero() {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   return (
-    <header className="pt-16 sm:pt-20 md:pt-24 pb-6 md:pb-12 px-4 lg:px-8 text-center lg:text-left relative">
+    <header className="pt-20 sm:pt-24 pb-6 md:pb-12 px-4 lg:px-8 text-center lg:text-left relative">
       <div className="container mx-auto max-w-4xl lg:max-w-7xl lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
         {/* Text Content (renders immediately at opacity: 1 for fast FCP/LCP) */}
         <div className="flex flex-col items-center lg:items-start">
@@ -52,7 +52,7 @@ export default function Hero() {
           </div>
 
           <h1
-            className="font-serif text-[40px] md:text-7xl lg:text-[76px] leading-[1.05] md:leading-[1.1] lg:leading-[1.05] text-dark font-semibold mb-4 md:mb-6 tracking-tight"
+            className="font-serif text-[40px] md:text-7xl lg:text-[76px] leading-[1.15] md:leading-[1.1] text-dark font-semibold mb-4 md:mb-6 tracking-tight"
             dangerouslySetInnerHTML={{ __html: t("title") }}
           />
           <p className="text-[17px] md:text-2xl lg:text-xl leading-snug text-text-muted max-w-2xl mx-auto lg:mx-0 mb-2 md:mb-4 px-2 lg:px-0 lg:max-w-xl">
@@ -89,8 +89,8 @@ export default function Hero() {
                   />
                 </div>
               </div>
-              <div className="flex flex-col gap-4">
-                <div className="w-full h-[320px] rounded-3xl overflow-hidden shadow-sm group relative">
+              <div className="flex flex-col justify-center gap-4">
+                <div className="w-full h-[380px] rounded-3xl overflow-hidden shadow-sm group relative">
                   <Image
                     src="/images/trip1.png"
                     alt="Road Trip"
