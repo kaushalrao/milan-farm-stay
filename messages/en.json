@@ -596,7 +596,12 @@
     "coffeeCardSubtitle": "Arabica & Robusta · From ₹150",
     "coffeeCardPacks": "250g · 500g · 1kg Packs",
     "travelCardSubtitle": "Bikes, Scooters, Cars & Cabs",
-    "travelCardLocations": "Mudigere, Sakleshpur & Chikmagalur"
+    "travelCardLocations": "Mudigere, Sakleshpur & Chikmagalur",
+    "natureSectionTitle": "Western Ghats Biodiversity",
+    "natureCardTitle": "Wildlife & Flora Around the Estate",
+    "natureCardSubtitle": "Birds, Butterflies, Flora & Wildlife",
+    "natureCardLocations": "Verified iNaturalist sightings · 15 km radius",
+    "natureCardCta": "Explore Nature Sightings"
   },
   "UI": {
     "currentStop": "Current Stop",
@@ -726,7 +731,13 @@
     "visibilityClear": "Clear Views",
     "visibilityMisty": "Misty Hills",
     "visibilityLow": "Low Visibility",
-    "liveDriveLabel": "Live drive estimate"
+    "liveDriveLabel": "Live drive estimate",
+    "skipStop": "Skip",
+    "includeStop": "Include",
+    "skippedBadge": "Skipped · Excluded from route",
+    "skipStopHint": "Skip this stop",
+    "keepOneStopHint": "Keep at least 1 stop in itinerary",
+    "includeStopHint": "Include stop back in route"
   },
   "Footer": {
     "title": "Milan Farm Stays",
@@ -737,7 +748,8 @@
     "designedForGuests": "Designed for guests.",
     "rentals": "Self-Drive & Taxi Rentals",
     "coffee": "Estate Coffee Powder",
-    "stays": "Our Airbnb Stays"
+    "stays": "Our Airbnb Stays",
+    "nature": "Estate Wildlife & Flora"
   },
   "ShareButton": {
     "shareGuide": "Share Guide",
@@ -930,7 +942,9 @@
     "homeShareText": "🌿 *Milan Farm Stay - Guest Guide & Itinerary*\nCurated road trips, local tips, food contacts, and farm stay experiences:\n\n{url}",
     "defaultShareText": "🌿 *Milan Farm Stay*\nCheck out this page:\n\n{url}",
     "pageStays": "Our Airbnb Stays & Villas",
-    "staysShareText": "🏡 *Milan Farm Stay - Airbnb Accommodations*\nExplore our 2 BHK plantation cottages and 4 BHK grand estate villa in Mudigere, Chikmagalur:\n\n{url}"
+    "staysShareText": "🏡 *Milan Farm Stay - Airbnb Accommodations*\nExplore our 2 BHK plantation cottages and 4 BHK grand estate villa in Mudigere, Chikmagalur:\n\n{url}",
+    "pageNature": "Western Ghats Biodiversity",
+    "natureShareText": "🌿 *Western Ghats Biodiversity - Milan Farm Stay*\nExplore verified birds, butterflies, flora, and wildlife spotted within 15 km of our estate:\n\n{url}"
   },
   "JioMart": {
     "title": "JioMart",
@@ -987,5 +1001,42 @@
     "whatsappUs": "Chat on WhatsApp",
     "chatDirectlyDesc": "Reach out to your host directly on WhatsApp for live booking inquiries, custom arrangements, or coffee estate walks.",
     "swipeToExplore": "Swipe to explore all stays"
+  },
+  "Biodiversity": {
+    "backToHome": "Back to Guide",
+    "radiusBadge": "Western Ghats · 15 km radius",
+    "pageTitle": "Western Ghats Biodiversity",
+    "pageSubtitle": "Discover research-grade birds, butterflies, native plants, and wildlife spotted within 15 km of Milan Farm Stays.",
+    "poweredBy": "Powered by iNaturalist Open Data",
+    "cachedNotice": "Showing saved sightings (24h cache)",
+    "refreshLabel": "Refresh",
+    "refreshFailedNotice": "Couldn't refresh live sightings right now — showing saved sightings.",
+    "filterAll": "All",
+    "filterBirds": "Birds",
+    "filterInsects": "Insects",
+    "filterFlora": "Flora",
+    "filterWildlife": "Wildlife",
+    "groupBirds": "Bird",
+    "groupInsects": "Insect",
+    "groupFlora": "Flora",
+    "groupWildlife": "Wildlife",
+    "observedOn": "Observed {date}",
+    "viewOnINaturalist": "View on iNaturalist",
+    "loadingLabel": "Loading nearby biodiversity sightings...",
+    "offlineTitle": "You're offline",
+    "offlineDesc": "No cached sightings are saved on this device yet. Reconnect to fetch recent Western Ghats species spotted around Mudigere.",
+    "emptyTitle": "No sightings found nearby",
+    "emptyDesc": "No recent research-grade photo observations were returned within 15 km right now. Try refreshing shortly.",
+    "errorTitle": "Couldn't load nature sightings",
+    "errorDesc": "We couldn't reach iNaturalist right now. Please check your connection and try again.",
+    "retryButton": "Try Again",
+    "noCategoryResults": "No sightings recorded in this category yet.",
+    "showAllButton": "Show All Species",
+    "speciesCount": "{count} species",
+    "searchPlaceholder": "Search species, scientific name, or location...",
+    "clearSearch": "Clear search",
+    "noSearchResults": "No species match your search.",
+    "photoCredit": "Photo credit",
+    "closeModal": "Close species details"
   }
 }

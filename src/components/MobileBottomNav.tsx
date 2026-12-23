@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { m } from "framer-motion";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import CookModal from "./CookModal";
 import { useSearch } from "@/context/SearchContext";
@@ -9,7 +10,9 @@ import { CONTACTS, EXTERNAL_LINKS } from "@/config/site";
 import { buildWhatsAppUrl } from "@/utils/browser";
 
 export default function MobileBottomNav() {
-  const [activeSection, setActiveSection] = useState<string>("plan");
+  const pathname = usePathname() || "/";
+  const router = useRouter();
+  const [activeSection, setActiveSection] = useState<string>(pathname === "/" ? "plan" : "");
   const t = useTranslations("Navbar");
   const tFab = useTranslations("MobileFABs");
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -40,6 +43,13 @@ export default function MobileBottomNav() {
 
   // Scroll Spy: Use IntersectionObserver instead of per-frame getBoundingClientRect calls
   useEffect(() => {
+    if (pathname !== "/") {
+      const clearTimer = window.setTimeout(() => {
+        setActiveSection("");
+      }, 0);
+      return () => window.clearTimeout(clearTimer);
+    }
+
     const sectionIds = ["plan", "contacts", "food", "taxi", "stay"];
     const observer = new IntersectionObserver(
       (entries) => {
@@ -81,7 +91,7 @@ export default function MobileBottomNav() {
         clearTimeout(manualScrollTimeoutRef.current);
       }
     };
-  }, []);
+  }, [pathname]);
 
   const scrollToSection = (id: string) => {
     if (id === "help") {
@@ -89,6 +99,12 @@ export default function MobileBottomNav() {
       return;
     }
     setIsHelpOpen(false);
+
+    if (pathname !== "/") {
+      router.push(`/#${id}`);
+      return;
+    }
+
     setActiveSection(id);
 
     // Lock scroll-spy while smooth scrolling

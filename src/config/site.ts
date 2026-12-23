@@ -78,6 +78,16 @@ export const STORAGE_KEYS = {
   instructions: "mfs_instructions",
   itineraryCustomization: "mfs_itinerary_custom_v1",
   recentSearches: "milan_recent_searches",
+  biodiversityCache: "milan_biodiversity_cache_v2",
+} as const;
+
+export const INATURALIST_CONFIG = {
+  observationsApiUrl: "https://api.inaturalist.org/v1/observations",
+  radiusKm: 15,
+  birdsRadiusKm: 25,
+  perPage: 24,
+  cacheTtlMs: 24 * 60 * 60 * 1000,
+  requestTimeoutMs: 10_000,
 } as const;
 
 /** Namespaces only needed on sub-routes, excluded from root layout HTML payload. */
@@ -87,5 +97,6 @@ export const SUB_ROUTE_MESSAGE_NAMESPACES = [
   "Rentals",
   "PageShare",
   "TripPlanner",
+  "Biodiversity",
 ] as const;
 

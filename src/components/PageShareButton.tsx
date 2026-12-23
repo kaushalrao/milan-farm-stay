@@ -16,6 +16,7 @@ import {
   Compass,
   Home,
   ExternalLink,
+  Leaf,
 } from "lucide-react";
 import { SITE_URL } from "@/config/site";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
@@ -91,6 +92,14 @@ export default function PageShareButton({
         icon: <Home className="w-4.5 h-4.5 text-airbnb-coral" />,
         iconBg: "bg-accent-soft",
         shareText: (url: string) => t("staysShareText", { url }),
+      };
+    }
+    if (pathname.includes("/nature")) {
+      return {
+        title: customTitle || t("pageNature"),
+        icon: <Leaf className="w-4.5 h-4.5 text-forest-text" />,
+        iconBg: "bg-forest-soft",
+        shareText: (url: string) => t("natureShareText", { url }),
       };
     }
     return {

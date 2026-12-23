@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -343,7 +343,7 @@ function CompactStopCard({
                   {stop.title}
                 </h4>
                 <p className="text-[11px] sm:text-[11.5px] font-medium text-text-muted mt-0.5 leading-snug">
-                  Skipped · Excluded from route
+                  {t("skippedBadge")}
                 </p>
               </div>
             </div>
@@ -353,11 +353,11 @@ function CompactStopCard({
                 type="button"
                 onClick={onToggleSkip}
                 aria-pressed={true}
-                title="Include stop back in route"
+                title={t("includeStopHint")}
                 className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[11px] sm:text-[11.5px] font-semibold bg-forest-solid hover:bg-forest-solid-hover text-white border border-transparent shadow-xs transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               >
                 <PlusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Include</span>
+                <span>{t("includeStop")}</span>
               </button>
             )}
           </div>
@@ -394,13 +394,13 @@ function CompactStopCard({
                       aria-pressed={false}
                       title={
                         disableSkip
-                          ? "Keep at least 1 stop in itinerary"
-                          : "Skip this stop"
+                          ? t("keepOneStopHint")
+                          : t("skipStopHint")
                       }
                       className="inline-flex items-center gap-1 min-h-[32px] px-3 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-control text-text-secondary border-control-border hover:bg-warning-soft hover:text-warning hover:border-warning-border focus-visible:outline-2 focus-visible:outline-airbnb-coral"
                     >
                       <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Skip</span>
+                      <span>{t("skipStop")}</span>
                     </button>
                   </div>
                 )}
@@ -1235,11 +1235,14 @@ export default function ItineraryTimeline({
     [skippedByDay, activeTab]
   );
 
-  const isStopSkippable = (idx: number) => {
-    if (activeTab === 5) return false;
-    if (activeTab === 1 && (idx === 0 || idx === currentStops.length - 1)) return false;
-    return true;
-  };
+  const isStopSkippable = useCallback(
+    (idx: number) => {
+      if (activeTab === 5) return false;
+      if (activeTab === 1 && (idx === 0 || idx === currentStops.length - 1)) return false;
+      return true;
+    },
+    [activeTab, currentStops.length]
+  );
 
   const skippableTotalCount = useMemo(
     () => currentStops.filter((_, idx) => isStopSkippable(idx)).length,
@@ -1263,7 +1266,7 @@ export default function ItineraryTimeline({
       }
       return { ...prev, [activeTab]: Array.from(current) };
     });
-    setActiveMapIndex(null);
+    setActiveMapIndex((prev) => (prev === idx ? null : prev));
   };
 
   const handleResetDay = () => {
@@ -1350,38 +1353,46 @@ export default function ItineraryTimeline({
     return mapping;
   }, [currentStops, skippedSet]);
 
-  // Build unified stop list passed to MapView so marker indices match active List View indices
+  // Build unified stop list passed to MapView so marker & carousel indices stay aligned with List View indices
   const mapStops: MapStop[] = useMemo(() => {
+    const disableSkip =
+      activeTab !== 1 && skippableTotalCount > 0 && activeSkippableCount <= 1;
+
     const sightseeingEntries: MapStop[] =
       effectiveFilter === "food"
         ? []
-        : currentStops
-            .map((stop, idx) => ({ stop, idx }))
-            .filter(({ idx }) => !skippedSet.has(idx))
-            .map(({ stop, idx }) => {
-              const sched = daySchedule.isStandaloneMode ? undefined : daySchedule.stops[idx];
-              const etaWindow = sched
-                ? sched.driveMinutes === 0 && sched.visitMinutes === 0
-                  ? `${t("departLabel")} ${formatClockTime(sched.departureMin)}`
-                  : sched.visitMinutes === 0 && sched.bufferMinutes === 0
-                    ? `${t("arriveLabel")} ${formatClockTime(sched.arrivalMin)}`
-                    : `${formatClockTime(sched.arrivalMin)} – ${formatClockTime(sched.departureMin)}`
-                : undefined;
+        : currentStops.map((stop, idx) => {
+            const isSkipped = skippedSet.has(idx);
+            const sched =
+              !isSkipped && !daySchedule.isStandaloneMode ? daySchedule.stops[idx] : undefined;
+            const etaWindow = sched
+              ? sched.driveMinutes === 0 && sched.visitMinutes === 0
+                ? `${t("departLabel")} ${formatClockTime(sched.departureMin)}`
+                : sched.visitMinutes === 0 && sched.bufferMinutes === 0
+                  ? `${t("arriveLabel")} ${formatClockTime(sched.arrivalMin)}`
+                  : `${formatClockTime(sched.arrivalMin)} – ${formatClockTime(sched.departureMin)}`
+              : undefined;
 
-              return {
-                title: stop.title,
-                category: stop.category,
-                img: stop.img,
-                drivingTime: stop.drivingTime,
-                duration: stop.duration,
-                mapsUrl: stop.mapsUrl,
-                lat: stop.lat,
-                lng: stop.lng,
-                isFood: false,
-                stepNumber: (activeMapIndexByStopIndex.get(idx) ?? idx) + 1,
-                etaWindow,
-              };
-            });
+            return {
+              title: stop.title,
+              category: stop.category,
+              img: stop.img,
+              drivingTime: stop.drivingTime,
+              duration: stop.duration,
+              mapsUrl: stop.mapsUrl,
+              lat: stop.lat,
+              lng: stop.lng,
+              isFood: false,
+              stepNumber: isSkipped
+                ? undefined
+                : (activeMapIndexByStopIndex.get(idx) ?? idx) + 1,
+              etaWindow,
+              stopIndex: idx,
+              isSkipped,
+              canSkip: isStopSkippable(idx),
+              disableSkip,
+            };
+          });
 
     const foodEntries: MapStop[] =
       effectiveFilter === "sightseeing"
@@ -1397,7 +1408,19 @@ export default function ItineraryTimeline({
           }));
 
     return [...sightseeingEntries, ...foodEntries];
-  }, [currentStops, restaurants, effectiveFilter, daySchedule, skippedSet, t]);
+  }, [
+    currentStops,
+    restaurants,
+    effectiveFilter,
+    daySchedule,
+    skippedSet,
+    activeTab,
+    skippableTotalCount,
+    activeSkippableCount,
+    activeMapIndexByStopIndex,
+    isStopSkippable,
+    t,
+  ]);
 
   const activeRouteWaypoints = useMemo<[number, number][]>(() => {
     if (activeTab === 5) return [];
@@ -1486,7 +1509,7 @@ export default function ItineraryTimeline({
     }, 100);
   };
 
-  const sightseeingCountInMap = effectiveFilter === "food" ? 0 : activeMapIndexByStopIndex.size;
+  const sightseeingCountInMap = effectiveFilter === "food" ? 0 : currentStops.length;
   const showSightseeingList = effectiveFilter !== "food";
   const showFoodList = hasRestaurants && effectiveFilter !== "sightseeing";
 
@@ -1511,6 +1534,12 @@ export default function ItineraryTimeline({
     locationUnavailable: t("locationUnavailable"),
     focusStay: t("focusStay"),
     fullRoute: t("fullRoute"),
+    skip: t("skipStop"),
+    include: t("includeStop"),
+    skipped: t("skippedBadge"),
+    skipStopHint: t("skipStopHint"),
+    keepOneStopHint: t("keepOneStopHint"),
+    includeStopHint: t("includeStopHint"),
   };
 
   return (
@@ -1726,7 +1755,7 @@ export default function ItineraryTimeline({
                       stop={stop}
                       index={idx}
                       stepNumber={mappedIdx !== undefined ? mappedIdx + 1 : idx + 1}
-                      isActive={mappedIdx !== undefined && activeMapIndex === mappedIdx}
+                      isActive={!skippedSet.has(idx) && activeMapIndex === idx}
                       isSkipped={skippedSet.has(idx)}
                       canSkip={canSkip}
                       disableSkip={disableSkip}
@@ -1734,7 +1763,7 @@ export default function ItineraryTimeline({
                       schedule={daySchedule.isStandaloneMode ? undefined : daySchedule.stops[idx]}
                       liveLeg={liveLeg}
                       onLocate={() => {
-                        if (mappedIdx !== undefined) handleLocateStop(mappedIdx);
+                        if (!skippedSet.has(idx)) handleLocateStop(idx);
                       }}
                       onToggleSkip={() => handleToggleSkip(idx)}
                       cardRef={(el) => {
@@ -1783,6 +1812,7 @@ export default function ItineraryTimeline({
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}
                 onOpenDetails={handleOpenDetailsFromMap}
+                onToggleSkip={handleToggleSkip}
                 onResetView={() => setActiveMapIndex(null)}
                 onExpandFullScreen={() => {
                   setFocusTrigger(0);
@@ -2262,6 +2292,7 @@ export default function ItineraryTimeline({
                 focusTrigger={focusTrigger}
                 onSelectStop={handleSelectStopFromMap}
                 onOpenDetails={handleOpenDetailsFromMap}
+                onToggleSkip={handleToggleSkip}
                 onResetView={() => setActiveMapIndex(null)}
                 labels={mapLabels}
               />

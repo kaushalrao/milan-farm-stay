@@ -45,6 +45,12 @@ export default function Footer() {
             >
               <i className="ph ph-moped text-xl text-[#58C48B]" aria-hidden="true" /> {t("rentals")}
             </Link>
+            <Link
+              href="/nature"
+              className="flex items-center gap-3 text-white/80 hover:text-white transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#58C48B]"
+            >
+              <i className="ph ph-leaf text-xl text-[#58C48B]" aria-hidden="true" /> {t("nature")}
+            </Link>
             <a
               href={EXTERNAL_LINKS.stayMapsFooter}
               target="_blank"

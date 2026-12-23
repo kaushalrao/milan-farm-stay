@@ -14,7 +14,7 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Sunset, Map as MapIcon, Mountain, Satellite, Plus, Minus } from "lucide-react";
+import { Sunset, Map as MapIcon, Mountain, Satellite, Plus, Minus, MinusCircle, PlusCircle } from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import { EXTERNAL_LINKS, MAP_CONFIG } from "@/config/site";
@@ -41,6 +41,10 @@ export interface MapStop {
   isFood?: boolean;
   stepNumber?: number;
   etaWindow?: string;
+  stopIndex?: number;
+  isSkipped?: boolean;
+  canSkip?: boolean;
+  disableSkip?: boolean;
 }
 
 export type MapLayerId = "street" | "terrain" | "satellite";
@@ -60,6 +64,12 @@ interface MapViewLabels {
   locationUnavailable?: string;
   focusStay?: string;
   fullRoute?: string;
+  skip?: string;
+  include?: string;
+  skipped?: string;
+  skipStopHint?: string;
+  keepOneStopHint?: string;
+  includeStopHint?: string;
 }
 
 interface MapViewProps {
@@ -72,6 +82,7 @@ interface MapViewProps {
   focusTrigger?: number;
   onSelectStop?: (index: number) => void;
   onOpenDetails?: (index: number) => void;
+  onToggleSkip?: (stopIndex: number) => void;
   onExpandFullScreen?: () => void;
   onResetView?: () => void;
   labels?: MapViewLabels;
@@ -233,7 +244,7 @@ function MapController({
       const points: [number, number][] = stops
         .filter(
           (s): s is MapStop & { lat: number; lng: number } =>
-            isValidCoord(s.lat) && isValidCoord(s.lng)
+            !s.isSkipped && isValidCoord(s.lat) && isValidCoord(s.lng)
         )
         .map((s) => [s.lat, s.lng]);
       for (const pt of routePositions) {
@@ -392,6 +403,7 @@ export default function MapView({
   focusTrigger = 0,
   onSelectStop,
   onOpenDetails,
+  onToggleSkip,
   onExpandFullScreen,
   onResetView,
   labels,
@@ -424,6 +436,7 @@ export default function MapView({
   const previewRefs = useRef<(HTMLElement | null)[]>([]);
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const prevRouteKeyRef = useRef<string | null>(null);
+  const prevActiveStopIndexRef = useRef<number | null>(activeStopIndex);
 
   const isModal = mode === "modal";
 
@@ -442,6 +455,12 @@ export default function MapView({
     locationUnavailable: labels?.locationUnavailable || "Enable location access",
     focusStay: labels?.focusStay || "Stay",
     fullRoute: labels?.fullRoute || "Full Route",
+    skip: labels?.skip || "Skip",
+    include: labels?.include || "Include",
+    skipped: labels?.skipped || "Skipped · Excluded from route",
+    skipStopHint: labels?.skipStopHint || "Skip this stop",
+    keepOneStopHint: labels?.keepOneStopHint || "Keep at least 1 stop in itinerary",
+    includeStopHint: labels?.includeStopHint || "Include stop back in route",
   };
 
   useEffect(() => {
@@ -466,7 +485,10 @@ export default function MapView({
   );
 
   const stopPositions = useMemo(
-    () => validStops.filter((s) => !isFoodStop(s)).map((s) => [s.lat, s.lng] as [number, number]),
+    () =>
+      validStops
+        .filter((s) => !isFoodStop(s) && !s.isSkipped)
+        .map((s) => [s.lat, s.lng] as [number, number]),
     [validStops]
   );
 
@@ -588,9 +610,13 @@ export default function MapView({
   }, [isTrekDay, stopPositions, routePositions, routeKey]);
 
   useEffect(() => {
+    const prevActive = prevActiveStopIndexRef.current;
+    prevActiveStopIndexRef.current = activeStopIndex;
     if (!mounted || !isModal) return;
     if (activeStopIndex == null) {
-      carouselRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+      if (prevActive != null) {
+        carouselRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+      }
       return;
     }
     const rafId = requestAnimationFrame(() => {
@@ -605,7 +631,7 @@ export default function MapView({
       });
     });
     return () => cancelAnimationFrame(rafId);
-  }, [mounted, isModal, activeStopIndex, focusTrigger, validStops]);
+  }, [mounted, isModal, activeStopIndex, focusTrigger]);
 
   const handleLocationFound = React.useCallback((loc: UserLocationState) => {
     setIsLocating(false);
@@ -1010,109 +1036,124 @@ export default function MapView({
           )}
 
           {/* Stop Markers */}
-          {validStops.map((stop, idx) => (
-            <Marker
-              key={`${stop.title || "stop"}-${idx}`}
-              position={[stop.lat, stop.lng]}
-              icon={createIcon(stop, idx, activeStopIndex === idx)}
-              ref={(el) => {
-                markerRefs.current[idx] = el;
-              }}
-              eventHandlers={{
-                click: () => handleMarkerClick(idx),
-              }}
-            >
-              {!isModal && (
-                <Tooltip direction="top" offset={[0, -16]}>
-                  <span className="font-bold text-[11px]">
-                    {!isFoodStop(stop) ? `#${stop.stepNumber ?? idx + 1} • ` : ""}
-                    {stop.title}
-                    {stop.drivingTime && stop.drivingTime !== "N/A"
-                      ? ` (${stop.drivingTime})`
-                      : ""}
-                  </span>
-                </Tooltip>
-              )}
+          {validStops.map((stop, idx) => {
+            if (stop.isSkipped) return null;
+            return (
+              <Marker
+                key={`${stop.title || "stop"}-${idx}`}
+                position={[stop.lat, stop.lng]}
+                icon={createIcon(stop, idx, activeStopIndex === idx)}
+                ref={(el) => {
+                  markerRefs.current[idx] = el;
+                }}
+                eventHandlers={{
+                  click: () => handleMarkerClick(idx),
+                }}
+              >
+                {!isModal && (
+                  <Tooltip direction="top" offset={[0, -16]}>
+                    <span className="font-bold text-[11px]">
+                      {!isFoodStop(stop) ? `#${stop.stepNumber ?? idx + 1} • ` : ""}
+                      {stop.title}
+                      {stop.drivingTime && stop.drivingTime !== "N/A"
+                        ? ` (${stop.drivingTime})`
+                        : ""}
+                    </span>
+                  </Tooltip>
+                )}
 
-              {/* In modal mode, the grounded bottom carousel displays rich details cleanly without covering the map */}
-              {!isModal && (
-                <Popup className="custom-popup" closeButton={false} minWidth={232} maxWidth={232}>
-                  <div className="flex flex-col w-[232px]">
-                    {stop.img && (
-                      <div className="w-full h-[92px] relative overflow-hidden rounded-t-[15px]">
-                        <img
-                          src={stop.img}
-                          alt={stop.title || ""}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover"
-                        />
-                        <div
-                          className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/35 to-transparent"
-                          aria-hidden="true"
-                        />
-                        {stop.category && (
-                          <span className="absolute top-2 left-2 bg-warm-white/95 border border-border backdrop-blur-md px-2 py-0.5 rounded-full flex items-center text-[9px] font-bold uppercase tracking-[0.05em] text-dark shadow-sm">
-                            {stop.category}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <div className="p-3">
-                      <h3 className="font-serif font-bold text-dark text-[14.5px] leading-snug mb-1.5 line-clamp-2">
-                        {!isFoodStop(stop) && (
-                          <span className="text-text-muted tabular-nums mr-1.5">
-                            #{stop.stepNumber ?? idx + 1}
-                          </span>
-                        )}
-                        {stop.title}
-                      </h3>
-                      <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-text-secondary font-medium mb-3">
-                        {stop.etaWindow && (
-                          <span className="flex items-center gap-1 font-semibold text-dark tabular-nums">
-                            <i className="ph-fill ph-clock-countdown text-forest-text" aria-hidden="true"></i>{" "}
-                            {stop.etaWindow}
-                          </span>
-                        )}
-                        {stop.drivingTime && stop.drivingTime !== "N/A" && (
-                          <span className="flex items-center gap-1">
-                            <i className="ph-bold ph-car text-text-muted" aria-hidden="true"></i> {stop.drivingTime}
-                          </span>
-                        )}
-                        {stop.duration && stop.duration !== "N/A" && (
-                          <span className="flex items-center gap-1">
-                            <i className="ph-bold ph-clock text-text-muted" aria-hidden="true"></i> {stop.duration}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        {onOpenDetails && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenDetails(idx)}
-                            className="flex-1 flex items-center justify-center bg-control border border-control-border text-dark min-h-[32px] rounded-full text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] transition-colors hover:bg-control-hover hover:border-dark/40 cursor-pointer"
-                          >
-                            {uiLabels.details}
-                          </button>
-                        )}
-                        {stop.mapsUrl && (
-                          <a
-                            href={stop.mapsUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="map-cta-secondary flex-1 flex items-center justify-center gap-1.5 bg-control border border-control-border text-dark! min-h-[32px] rounded-full text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] transition-colors hover:bg-control-hover hover:border-dark/40"
-                          >
-                            <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
-                            <span>{uiLabels.openInMaps}</span>
-                          </a>
-                        )}
+                {/* In modal mode, the grounded bottom carousel displays rich details cleanly without covering the map */}
+                {!isModal && (
+                  <Popup className="custom-popup" closeButton={false} minWidth={232} maxWidth={232}>
+                    <div className="flex flex-col w-[232px]">
+                      {stop.img && (
+                        <div className="w-full h-[92px] relative overflow-hidden rounded-t-[15px]">
+                          <img
+                            src={stop.img}
+                            alt={stop.title || ""}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                          />
+                          <div
+                            className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/35 to-transparent"
+                            aria-hidden="true"
+                          />
+                          {stop.category && (
+                            <span className="absolute top-2 left-2 bg-warm-white/95 border border-border backdrop-blur-md px-2 py-0.5 rounded-full flex items-center text-[9px] font-bold uppercase tracking-[0.05em] text-dark shadow-sm">
+                              {stop.category}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <div className="p-3">
+                        <h3 className="font-serif font-bold text-dark text-[14.5px] leading-snug mb-1.5 line-clamp-2">
+                          {!isFoodStop(stop) && (
+                            <span className="text-text-muted tabular-nums mr-1.5">
+                              #{stop.stepNumber ?? idx + 1}
+                            </span>
+                          )}
+                          {stop.title}
+                        </h3>
+                        <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-text-secondary font-medium mb-3">
+                          {stop.etaWindow && (
+                            <span className="flex items-center gap-1 font-semibold text-dark tabular-nums">
+                              <i className="ph-fill ph-clock-countdown text-forest-text" aria-hidden="true"></i>{" "}
+                              {stop.etaWindow}
+                            </span>
+                          )}
+                          {stop.drivingTime && stop.drivingTime !== "N/A" && (
+                            <span className="flex items-center gap-1">
+                              <i className="ph-bold ph-car text-text-muted" aria-hidden="true"></i> {stop.drivingTime}
+                            </span>
+                          )}
+                          {stop.duration && stop.duration !== "N/A" && (
+                            <span className="flex items-center gap-1">
+                              <i className="ph-bold ph-clock text-text-muted" aria-hidden="true"></i> {stop.duration}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {onOpenDetails && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenDetails(idx)}
+                              className="flex-1 flex items-center justify-center bg-control border border-control-border text-dark min-h-[32px] px-2.5 rounded-full text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] transition-colors hover:bg-control-hover hover:border-dark/40 cursor-pointer"
+                            >
+                              {uiLabels.details}
+                            </button>
+                          )}
+                          {stop.mapsUrl && (
+                            <a
+                              href={stop.mapsUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="map-cta-secondary flex-1 flex items-center justify-center gap-1.5 bg-control border border-control-border text-dark! min-h-[32px] px-2.5 rounded-full text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] transition-colors hover:bg-control-hover hover:border-dark/40"
+                            >
+                              <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
+                              <span>{uiLabels.openInMaps}</span>
+                            </a>
+                          )}
+                          {stop.canSkip && onToggleSkip && stop.stopIndex !== undefined && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleSkip(stop.stopIndex!)}
+                              disabled={stop.disableSkip}
+                              title={stop.disableSkip ? uiLabels.keepOneStopHint : uiLabels.skipStopHint}
+                              className="inline-flex items-center justify-center gap-1 bg-control border border-control-border text-text-secondary min-h-[32px] px-2.5 rounded-full text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] transition-colors hover:bg-warning-soft hover:text-warning hover:border-warning-border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                            >
+                              <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{uiLabels.skip}</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Popup>
-              )}
-            </Marker>
-          ))}
+                  </Popup>
+                )}
+              </Marker>
+            );
+          })}
         </MapContainer>
       </div>
 
@@ -1128,7 +1169,7 @@ export default function MapView({
           >
             {validStops.map((stop, idx) => {
               const food = isFoodStop(stop);
-              const isSelected = activeStopIndex === idx;
+              const isSelected = !stop.isSkipped && activeStopIndex === idx;
               return (
                 <article
                   key={`modal-preview-${stop.title || idx}`}
@@ -1136,9 +1177,11 @@ export default function MapView({
                     previewRefs.current[idx] = el;
                   }}
                   className={`relative snap-start shrink-0 w-[276px] sm:w-[300px] rounded-2xl border p-2.5 flex items-center gap-3 transition-[border-color,box-shadow,background-color] duration-150 has-[button.preview-focus-btn:focus-visible]:outline-2 has-[button.preview-focus-btn:focus-visible]:outline-airbnb-coral ${
-                    isSelected
-                      ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 bg-warm-white shadow-[0_4px_14px_-4px_rgba(var(--app-accent-rgb),0.22)]"
-                      : "border-border bg-soft-beige/65 hover:border-border-strong"
+                    stop.isSkipped
+                      ? "border-dashed border-border-strong bg-soft-beige/40 opacity-85"
+                      : isSelected
+                        ? "border-airbnb-coral ring-2 ring-airbnb-coral/25 bg-warm-white shadow-[0_4px_14px_-4px_rgba(var(--app-accent-rgb),0.22)]"
+                        : "border-border bg-soft-beige/65 hover:border-border-strong"
                   }`}
                 >
                   <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-soft-beige">
@@ -1148,19 +1191,23 @@ export default function MapView({
                         alt={stop.title || ""}
                         fill
                         sizes="64px"
-                        className="object-cover"
+                        className={`object-cover ${stop.isSkipped ? "opacity-50 grayscale" : ""}`}
                       />
                     )}
                     <span
                       className={`absolute top-1.5 left-1.5 w-5 h-5 rounded-full text-white text-[10px] font-bold tabular-nums flex items-center justify-center shadow-xs ring-2 ring-white/90 ${
-                        food
-                          ? "bg-success-solid"
-                          : isSelected
-                            ? "bg-accent-solid"
-                            : "bg-[#1E1D1A]"
+                        stop.isSkipped
+                          ? "bg-text-muted"
+                          : food
+                            ? "bg-success-solid"
+                            : isSelected
+                              ? "bg-accent-solid"
+                              : "bg-[#1E1D1A]"
                       }`}
                     >
-                      {food ? (
+                      {stop.isSkipped ? (
+                        <Minus className="w-3 h-3" aria-hidden="true" />
+                      ) : food ? (
                         <i className="ph-bold ph-fork-knife text-[10px]" aria-hidden="true"></i>
                       ) : (
                         stop.stepNumber ?? idx + 1
@@ -1171,13 +1218,20 @@ export default function MapView({
                   <div className="flex-1 min-w-0 flex flex-col gap-1">
                     <button
                       type="button"
+                      disabled={stop.isSkipped}
                       onClick={() => handlePreviewTap(idx)}
-                      className="preview-focus-btn block w-full text-left font-serif text-[14px] font-bold text-dark leading-snug truncate cursor-pointer focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl"
+                      className={`preview-focus-btn block w-full text-left font-serif text-[14px] font-bold leading-snug truncate focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl ${
+                        stop.isSkipped
+                          ? "line-through text-text-muted cursor-default"
+                          : "text-dark cursor-pointer"
+                      }`}
                     >
                       {stop.title}
                     </button>
                     <div className="text-[11px] font-medium text-text-secondary tabular-nums truncate flex items-center gap-1">
-                      {stop.etaWindow ? (
+                      {stop.isSkipped ? (
+                        <span className="truncate text-text-muted">{uiLabels.skipped}</span>
+                      ) : stop.etaWindow ? (
                         <>
                           <i className="ph-fill ph-clock-countdown text-[11px] text-forest-text shrink-0" aria-hidden="true"></i>
                           <span className="truncate">
@@ -1193,25 +1247,57 @@ export default function MapView({
                       )}
                     </div>
                     <div className="relative z-10 flex items-center gap-1.5 mt-0.5">
-                      {onOpenDetails && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenDetails(idx)}
-                          className="min-h-[30px] px-3 rounded-full bg-control text-[11px] font-semibold text-dark border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.08)] cursor-pointer hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
-                        >
-                          {uiLabels.details}
-                        </button>
-                      )}
-                      {stop.mapsUrl && (
-                        <a
-                          href={stop.mapsUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="map-cta-secondary inline-flex items-center justify-center gap-1.5 min-h-[30px] px-3 rounded-full bg-control border border-control-border text-dark! text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
-                        >
-                          <GoogleMapsIcon className="h-3 w-auto shrink-0" />
-                          <span>{uiLabels.openInMaps}</span>
-                        </a>
+                      {stop.isSkipped ? (
+                        stop.canSkip &&
+                        onToggleSkip &&
+                        stop.stopIndex !== undefined && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleSkip(stop.stopIndex!)}
+                            aria-pressed={true}
+                            title={uiLabels.includeStopHint}
+                            className="inline-flex items-center justify-center gap-1 min-h-[30px] px-3 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                          >
+                            <PlusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>{uiLabels.include}</span>
+                          </button>
+                        )
+                      ) : (
+                        <>
+                          {onOpenDetails && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenDetails(idx)}
+                              className="min-h-[30px] px-2.5 rounded-full bg-control text-[11px] font-semibold text-dark border border-control-border shadow-[0_1px_2px_rgba(30,29,26,0.08)] cursor-pointer hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                            >
+                              {uiLabels.details}
+                            </button>
+                          )}
+                          {stop.mapsUrl && (
+                            <a
+                              href={stop.mapsUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="map-cta-secondary inline-flex items-center justify-center gap-1 min-h-[30px] px-2.5 rounded-full bg-control border border-control-border text-dark! text-[11px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] hover:bg-control-hover hover:border-dark/40 transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                            >
+                              <GoogleMapsIcon className="h-3 w-auto shrink-0" />
+                              <span>{uiLabels.openInMaps}</span>
+                            </a>
+                          )}
+                          {stop.canSkip && onToggleSkip && stop.stopIndex !== undefined && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleSkip(stop.stopIndex!)}
+                              disabled={stop.disableSkip}
+                              aria-pressed={false}
+                              title={stop.disableSkip ? uiLabels.keepOneStopHint : uiLabels.skipStopHint}
+                              className="inline-flex items-center justify-center gap-1 min-h-[30px] px-2.5 rounded-full bg-control border border-control-border text-[11px] font-semibold text-text-secondary shadow-[0_1px_2px_rgba(30,29,26,0.08)] cursor-pointer hover:bg-warning-soft hover:text-warning hover:border-warning-border transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                            >
+                              <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{uiLabels.skip}</span>
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>

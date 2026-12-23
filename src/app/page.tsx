@@ -10,6 +10,7 @@ import ShareButton from "@/components/ShareButton";
 import Footer from "@/components/Footer";
 import TravelRentalsCard from "@/components/TravelRentalsCard";
 import CoffeeShowcaseCard from "@/components/CoffeeShowcaseCard";
+import NatureShowcaseCard from "@/components/nature/NatureShowcaseCard";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { CONTACTS } from "@/config/site";
@@ -77,6 +78,14 @@ export default function Home() {
         </section>
 
         <StaySection />
+
+        <section className="pt-2 pb-5 md:pt-4 md:pb-6 scroll-mt-24" id="nature">
+          <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
+            <SectionHeading title={t("natureSectionTitle")} className="mb-4 md:mb-5" />
+
+            <NatureShowcaseCard />
+          </div>
+        </section>
 
         <ShareButton />
       </main>
