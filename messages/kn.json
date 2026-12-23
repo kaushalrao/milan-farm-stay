@@ -677,7 +677,17 @@
     "focusStay": "ಸ್ಟೇ",
     "filtersButton": "ಫಿಲ್ಟರ್‌ಗಳು",
     "tripOptionsTitle": "ಫಿಲ್ಟರ್‌ಗಳು ಮತ್ತು ವೇಳಾಪಟ್ಟಿ",
-    "filterStopsLabel": "ನಿಲ್ದಾಣಗಳನ್ನು ತೋರಿಸಿ"
+    "filterStopsLabel": "ನಿಲ್ದಾಣಗಳನ್ನು ತೋರಿಸಿ",
+    "elevationProfileTitle": "ಎತ್ತರದ ಪ್ರೊಫೈಲ್",
+    "elevationLoading": "ಎತ್ತರದ ಪ್ರೊಫೈಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+    "elevationUnavailable": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಎತ್ತರದ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ",
+    "elevationRetry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "elevationPeakBadge": "ಶಿಖರ",
+    "elevationAriaLabel": "{min} ಮೀಟರ್‌ನಿಂದ {max} ಮೀಟರ್‌ವರೆಗಿನ ಎತ್ತರದ ಪ್ರೊಫೈಲ್",
+    "elevationButton": "ಎತ್ತರ",
+    "showElevationLabel": "ಎತ್ತರದ ಪ್ರೊಫೈಲ್ ತೋರಿಸಿ",
+    "hideElevationLabel": "ಎತ್ತರದ ಪ್ರೊಫೈಲ್ ಮರೆಮಾಡಿ",
+    "fallbackStopLabel": "ನಿಲ್ದಾಣ"
   },
   "Footer": {
     "title": "ಮಿಲನ್ ಫಾರ್ಮ್ ಸ್ಟೇಸ್",

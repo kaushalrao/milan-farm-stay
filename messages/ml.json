@@ -677,7 +677,17 @@
     "focusStay": "സ്റ്റേ",
     "filtersButton": "ഫിൽട്ടറുകൾ",
     "tripOptionsTitle": "ഫിൽട്ടറുകളും ഷെഡ്യൂളും",
-    "filterStopsLabel": "സ്റ്റോപ്പുകൾ കാണിക്കുക"
+    "filterStopsLabel": "സ്റ്റോപ്പുകൾ കാണിക്കുക",
+    "elevationProfileTitle": "ഉയരത്തിന്റെ പ്രൊഫൈൽ",
+    "elevationLoading": "ഉയരത്തിന്റെ പ്രൊഫൈൽ ലോഡ് ചെയ്യുന്നു...",
+    "elevationUnavailable": "ഓഫ്‌ലൈനിൽ ഉയരത്തിന്റെ വിവരങ്ങൾ ലഭ്യമല്ല",
+    "elevationRetry": "വീണ്ടും ശ്രമിക്കുക",
+    "elevationPeakBadge": "കൊടുമുടി",
+    "elevationAriaLabel": "{min} മീറ്റർ മുതൽ {max} മീറ്റർ വരെയുള്ള ഉയരത്തിന്റെ പ്രൊഫൈൽ",
+    "elevationButton": "ഉയരം",
+    "showElevationLabel": "ഉയരത്തിന്റെ പ്രൊഫൈൽ കാണിക്കുക",
+    "hideElevationLabel": "ഉയരത്തിന്റെ പ്രൊഫൈൽ മറയ്ക്കുക",
+    "fallbackStopLabel": "സ്റ്റോപ്പ്"
   },
   "Footer": {
     "title": "മിലൻ ഫാം സ്റ്റേസ്",

@@ -6,7 +6,8 @@
     "food": "भोजन",
     "taxi": "टैक्सी",
     "rentals": "रेंटल",
-    "stays": "आवास"
+    "stays": "आवास",
+    "coffee": "कॉफ़ी"
   },
   "Hero": {
     "title": "पहाड़ों में आपके<br />घर में आपका स्वागत है",
@@ -676,7 +677,17 @@
     "focusStay": "स्टे",
     "filtersButton": "फ़िल्टर",
     "tripOptionsTitle": "फ़िल्टर और शेड्यूल",
-    "filterStopsLabel": "स्टॉप दिखाएं"
+    "filterStopsLabel": "स्टॉप दिखाएं",
+    "elevationProfileTitle": "ऊंचाई प्रोफ़ाइल",
+    "elevationLoading": "ऊंचाई प्रोफ़ाइल लोड हो रही है...",
+    "elevationUnavailable": "ऑफ़लाइन ऊंचाई डेटा उपलब्ध नहीं है",
+    "elevationRetry": "पुनः प्रयास करें",
+    "elevationPeakBadge": "शिखर",
+    "elevationAriaLabel": "{min} मीटर से {max} मीटर तक की ऊंचाई प्रोफ़ाइल",
+    "elevationButton": "ऊंचाई",
+    "showElevationLabel": "ऊंचाई प्रोफ़ाइल दिखाएं",
+    "hideElevationLabel": "ऊंचाई प्रोफ़ाइल छिपाएं",
+    "fallbackStopLabel": "स्टॉप"
   },
   "Footer": {
     "title": "मिलन फार्म स्टे",
@@ -686,7 +697,8 @@
     "callUs": "हमें कॉल करें",
     "designedForGuests": "अतिथियों के लिए विशेष रूप से डिज़ाइन किया गया।",
     "rentals": "सेल्फ-ड्राइव और टैक्सी रेंटल",
-    "stays": "हमारे एयरबीएनबी आवास"
+    "stays": "हमारे एयरबीएनबी आवास",
+    "coffee": "एस्टेट कॉफ़ी पाउडर"
   },
   "ShareButton": {
     "shareGuide": "गाइड शेयर करें",
@@ -700,7 +712,8 @@
     "whatsappHost": "होस्ट को व्हाट्सएप करें",
     "contactCook": "कुक से संपर्क करें",
     "contactDelivery": "डिलीवरी से संपर्क करें",
-    "milanFarmStays": "मिलन फार्म स्टे"
+    "milanFarmStays": "मिलन फार्म स्टे",
+    "orderCoffee": "कॉफ़ी पाउडर ऑर्डर करें"
   },
   "FoodOrderForm": {
     "title": "फार्म टू टेबल",
@@ -795,7 +808,10 @@
     "actionTaxi": "स्थानीय टैक्सी बुक करें",
     "actionTaxiDesc": "दर्शनीय स्थलों और दिन की यात्राओं के लिए स्थानीय कैब परिवहन की व्यवस्था करें।",
     "suggestCharmadi": "चारमाडी घाट",
-    "suggestDirections": "फार्म के लिए दिशा-निर्देश"
+    "suggestDirections": "फार्म के लिए दिशा-निर्देश",
+    "actionOrderCoffee": "एस्टेट कॉफ़ी पाउडर ऑर्डर करें",
+    "actionOrderCoffeeDesc": "मिलन प्लांटेशन से ताज़ा पिसा हुआ अरेबिका + चिकोरी फ़िल्टर कॉफ़ी पाउडर ऑर्डर करें।",
+    "suggestCoffee": "एस्टेट कॉफ़ी पाउडर"
   },
   "CoffeeOrderForm": {
     "selectCoffeeType": "कॉफ़ी का प्रकार चुनें",

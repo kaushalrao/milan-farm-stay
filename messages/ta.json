@@ -677,7 +677,17 @@
     "focusStay": "தங்குமிடம்",
     "filtersButton": "வடிகட்டிகள்",
     "tripOptionsTitle": "வடிகட்டிகள் & அட்டவணை",
-    "filterStopsLabel": "நிறுத்தங்களைக் காட்டு"
+    "filterStopsLabel": "நிறுத்தங்களைக் காட்டு",
+    "elevationProfileTitle": "உயர விவரம்",
+    "elevationLoading": "உயர விவரம் ஏற்றப்படுகிறது...",
+    "elevationUnavailable": "ஆஃப்லைனில் உயரத் தகவல் கிடைக்கவில்லை",
+    "elevationRetry": "மீண்டும் முயற்சிக்கவும்",
+    "elevationPeakBadge": "சிகரம்",
+    "elevationAriaLabel": "{min} மீட்டர் முதல் {max} மீட்டர் வரையிலான உயர விவரம்",
+    "elevationButton": "உயரம்",
+    "showElevationLabel": "உயர விவரத்தைக் காட்டு",
+    "hideElevationLabel": "உயர விவரத்தை மறை",
+    "fallbackStopLabel": "நிறுத்தம்"
   },
   "Footer": {
     "title": "மிலன் ஃபார்ம் ஸ்டேஸ்",

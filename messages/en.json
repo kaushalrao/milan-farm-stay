@@ -677,7 +677,17 @@
     "focusStay": "Stay",
     "filtersButton": "Filters",
     "tripOptionsTitle": "Filters & Schedule",
-    "filterStopsLabel": "Show Stops"
+    "filterStopsLabel": "Show Stops",
+    "elevationProfileTitle": "Elevation Profile",
+    "elevationLoading": "Loading elevation profile...",
+    "elevationUnavailable": "Elevation data unavailable offline",
+    "elevationRetry": "Retry",
+    "elevationPeakBadge": "Peak",
+    "elevationAriaLabel": "Elevation profile ranging from {min} meters to {max} meters",
+    "elevationButton": "Elevation",
+    "showElevationLabel": "Show elevation profile",
+    "hideElevationLabel": "Hide elevation profile",
+    "fallbackStopLabel": "Stop"
   },
   "Footer": {
     "title": "Milan Farm Stays",

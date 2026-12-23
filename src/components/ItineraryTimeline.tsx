@@ -11,7 +11,7 @@ import AppLogoLoader from "./ui/AppLogoLoader";
 import ElevationProfile from "./ElevationProfile";
 import type { MapStop } from "./MapView";
 import type { TimelineStop, RestaurantStop, DaySummaryEntry } from "@/types/itinerary";
-import { EXTERNAL_LINKS, MAP_CONFIG, STORAGE_KEYS } from "@/config/site";
+import { EXTERNAL_LINKS, STORAGE_KEYS } from "@/config/site";
 import {
   slugify,
   copyToClipboard,
@@ -653,16 +653,16 @@ function DaySummaryCard({
                 type="button"
                 onClick={() => setShowElevation((prev) => !prev)}
                 aria-expanded={showElevation}
-                aria-label={showElevation ? "Hide elevation profile" : "Show elevation profile"}
+                aria-label={showElevation ? t("hideElevationLabel") : t("showElevationLabel")}
                 className={`inline-flex items-center gap-1 px-2.5 min-h-[32px] rounded-full text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                   showElevation
                     ? "bg-inverted text-inverted-fg border-transparent"
                     : "bg-soft-beige text-dark hover:bg-muted border-border"
                 }`}
-                title="Route Elevation Profile"
+                title={t("elevationProfileTitle")}
               >
                 <i className="ph-bold ph-mountains text-[13px]" aria-hidden="true"></i>
-                <span className="hidden sm:inline">Elevation</span>
+                <span className="hidden sm:inline">{t("elevationButton")}</span>
               </button>
             )}
 
@@ -683,7 +683,20 @@ function DaySummaryCard({
         </div>
 
         {hasElevationProfile && elevationPoints && (
-          <ElevationProfile points={elevationPoints} isOpen={showElevation} />
+          <AnimatePresence initial={false}>
+            {showElevation && (
+              <m.div
+                key="elevation-profile-drawer"
+                initial={shouldReduceMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0.01 : 0.22, ease: "easeOut" }}
+                className="overflow-hidden"
+              >
+                <ElevationProfile points={elevationPoints} isOpen={showElevation} />
+              </m.div>
+            )}
+          </AnimatePresence>
         )}
       </div>
 
