@@ -54,7 +54,9 @@ export default function TripCards() {
 
     if (scrollToView) {
       setTimeout(() => {
-        document.getElementById("itinerary-view")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("itinerary-view")?.scrollIntoView({
+          behavior: shouldReduceMotion ? "auto" : "smooth",
+        });
       }, 100);
     }
   };
@@ -253,7 +255,7 @@ export default function TripCards() {
 
       {selectedDays && (
         <div id="itinerary-view" className="mt-2 pt-8 border-t border-border scroll-mt-20 relative z-10 bg-cream">
-          <ItineraryTimeline day={selectedDays} onSelectDay={(dayId) => handleSelectDay(dayId, false)} />
+          <ItineraryTimeline day={selectedDays} onSelectDay={(dayId) => handleSelectDay(dayId, true)} />
         </div>
       )}
     </section>

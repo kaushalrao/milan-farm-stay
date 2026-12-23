@@ -333,6 +333,16 @@ export default function BiodiversityDirectory() {
     },
   ];
 
+  const handleSelectFilter = (filter: BiodiversityFilter) => {
+    setActiveFilter(filter);
+    if (typeof window !== "undefined") {
+      window.scrollTo({
+        top: 0,
+        behavior: shouldReduceMotion ? "auto" : "smooth",
+      });
+    }
+  };
+
   return (
     <>
       <SubpageHeader
@@ -454,7 +464,7 @@ export default function BiodiversityDirectory() {
                       key={opt.id}
                       type="button"
                       whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                      onClick={() => setActiveFilter(opt.id)}
+                      onClick={() => handleSelectFilter(opt.id)}
                       aria-pressed={isActive}
                       className={`min-h-[40px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
                         isActive
