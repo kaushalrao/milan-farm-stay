@@ -13,6 +13,27 @@
     "title": "पहाड़ों में आपके<br />घर में आपका स्वागत है",
     "subtitle": "बैंगलोर से और चिकमगलूर के आसपास की सही यात्रा के लिए हमारे दिन-प्रतिदिन के यात्रा कार्यक्रम का अन्वेषण करें।"
   },
+  "WeatherWidget": {
+    "goldenHour": "गोल्डन आवर",
+    "morningLabel": "सुबह",
+    "eveningLabel": "शाम",
+    "tonightsSky": "आज रात का आकाश",
+    "offlineLabel": "ऑफ़लाइन आकाश",
+    "offlineSummary": "गोल्डन आवर व चंद्रमा",
+    "stargazingGreat": "बेहतरीन तारों भरा आकाश",
+    "stargazingFair": "साफ़ आकाश",
+    "stargazingBright": "तेज़ चाँदनी / बादल",
+    "moonrise": "चंद्रोदय",
+    "moonset": "चंद्रास्त",
+    "phase_newMoon": "अमावस्या",
+    "phase_waxingCrescent": "शुक्ल द्वितीया",
+    "phase_firstQuarter": "शुक्ल अष्टमी",
+    "phase_waxingGibbous": "शुक्ल पक्ष",
+    "phase_fullMoon": "पूर्णिमा",
+    "phase_waningGibbous": "कृष्ण पक्ष",
+    "phase_lastQuarter": "कृष्ण अष्टमी",
+    "phase_waningCrescent": "कृष्ण चतुर्दशी"
+  },
   "Data": {
     "faqs": [
       {

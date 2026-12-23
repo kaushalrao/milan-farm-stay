@@ -5,7 +5,7 @@ import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { Car, Clock, Eye, MapPin, MinusCircle, PlusCircle, RotateCcw } from "lucide-react";
+import { Binoculars, Car, Clock, CloudFog, EyeOff, MapPin, MinusCircle, PlusCircle, RotateCcw } from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import ElevationProfile from "./ElevationProfile";
@@ -824,7 +824,13 @@ function DaySummaryCard({
                   : visibilityText
               }
             >
-              <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              {visibility.level === "clear" ? (
+                <Binoculars className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              ) : visibility.level === "misty" ? (
+                <CloudFog className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <EyeOff className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              )}
               <span>{visibilityText}</span>
             </span>
           )}

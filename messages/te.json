@@ -13,6 +13,27 @@
     "title": "కొండలలోని మీ<br />ఇంటికి స్వాగతం",
     "subtitle": "బెంగళూరు నుండి మరియు చిక్కమగళూరు చుట్టుపక్కల పరిపూర్ణ ప్రయాణం కోసం మా రోజువారీ ప్రయాణ ప్రణాళికను అన్వేషించండి."
   },
+  "WeatherWidget": {
+    "goldenHour": "గోల్డెన్ అవర్",
+    "morningLabel": "ఉదయం",
+    "eveningLabel": "సాయంత్రం",
+    "tonightsSky": "ఈ రాత్రి ఆకాశం",
+    "offlineLabel": "ఆఫ్‌లైన్ ఆకాశం",
+    "offlineSummary": "గోల్డెన్ అవర్ & చంద్రుడు",
+    "stargazingGreat": "నక్షత్ర వీక్షణకు ఉత్తమం",
+    "stargazingFair": "స్పష్టమైన ఆకాశం",
+    "stargazingBright": "ప్రకాశం / మేఘాలు",
+    "moonrise": "చంద్రోదయం",
+    "moonset": "చంద్రాస్తమయం",
+    "phase_newMoon": "అమావాస్య",
+    "phase_waxingCrescent": "శుక్ల విదియ",
+    "phase_firstQuarter": "శుక్ల అష్టమి",
+    "phase_waxingGibbous": "శుక్ల పక్షం",
+    "phase_fullMoon": "పౌర్ణమి",
+    "phase_waningGibbous": "కృష్ణ పక్షం",
+    "phase_lastQuarter": "కృష్ణ అష్టమి",
+    "phase_waningCrescent": "కృష్ణ చతుర్దశి"
+  },
   "Data": {
     "faqs": [
       {

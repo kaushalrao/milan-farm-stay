@@ -13,6 +13,27 @@
     "title": "மலைகளில் உள்ள உங்கள்<br />இல்லத்திற்கு வரவேற்கிறோம்",
     "subtitle": "பெங்களூரில் இருந்தும் சிக்மகளூரைச் சுற்றியும் சரியான பயணத்திற்கான எங்கள் தினசரி பயணத் திட்டத்தை ஆராயுங்கள்."
   },
+  "WeatherWidget": {
+    "goldenHour": "கோல்டன் ஹவர்",
+    "morningLabel": "காலை",
+    "eveningLabel": "மாலை",
+    "tonightsSky": "இன்றைய இரவு வானம்",
+    "offlineLabel": "ஆஃப்லைன் வானம்",
+    "offlineSummary": "கோல்டன் ஹவர் & நிலவு",
+    "stargazingGreat": "நட்சத்திரம் பார்க்க சிறந்தது",
+    "stargazingFair": "தெளிவான வானம்",
+    "stargazingBright": "பிரகாசம் / மேகமூட்டம்",
+    "moonrise": "சந்திர உதயம்",
+    "moonset": "சந்திர அஸ்தமனம்",
+    "phase_newMoon": "அமாவாசை",
+    "phase_waxingCrescent": "வளர்பிறை",
+    "phase_firstQuarter": "முதல் கால்",
+    "phase_waxingGibbous": "வளர் நிலவு",
+    "phase_fullMoon": "பௌர்ணமி",
+    "phase_waningGibbous": "தேய் நிலவு",
+    "phase_lastQuarter": "கடைசி கால்",
+    "phase_waningCrescent": "தேய்பிறை"
+  },
   "Data": {
     "faqs": [
       {

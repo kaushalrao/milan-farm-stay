@@ -13,6 +13,27 @@
     "title": "Welcome to your<br />home in the hills",
     "subtitle": "Explore our curated day-by-day itinerary for the perfect journey from Bangalore and around Chikmagalur."
   },
+  "WeatherWidget": {
+    "goldenHour": "Golden Hour",
+    "morningLabel": "AM",
+    "eveningLabel": "PM",
+    "tonightsSky": "Tonight's Sky",
+    "offlineLabel": "Offline Sky",
+    "offlineSummary": "Golden Hour & Moon",
+    "stargazingGreat": "Great Stargazing",
+    "stargazingFair": "Fair Sky",
+    "stargazingBright": "Bright / Cloudy",
+    "moonrise": "Moonrise",
+    "moonset": "Moonset",
+    "phase_newMoon": "New Moon",
+    "phase_waxingCrescent": "Waxing Crescent",
+    "phase_firstQuarter": "First Quarter",
+    "phase_waxingGibbous": "Waxing Gibbous",
+    "phase_fullMoon": "Full Moon",
+    "phase_waningGibbous": "Waning Gibbous",
+    "phase_lastQuarter": "Last Quarter",
+    "phase_waningCrescent": "Waning Crescent"
+  },
   "Data": {
     "faqs": [
       {

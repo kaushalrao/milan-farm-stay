@@ -13,6 +13,27 @@
     "title": "മലകളിലെ നിങ്ങളുടെ<br />വീട്ടിലേക്ക് സ്വാഗതം",
     "subtitle": "ബാംഗ്ലൂരിൽ നിന്നും ചിക്മഗളൂരിന് ചുറ്റുമുള്ള മികച്ച യാത്രയ്ക്കായി ഞങ്ങളുടെ ദൈനംദിന യാത്രാവിവരണം പര്യവേക്ഷണം ചെയ്യുക."
   },
+  "WeatherWidget": {
+    "goldenHour": "ഗോൾഡൻ അവർ",
+    "morningLabel": "രാവിലെ",
+    "eveningLabel": "വൈകിട്ട്",
+    "tonightsSky": "ഇന്നത്തെ രാത്രി ആകാശം",
+    "offlineLabel": "ഓഫ്‌ലൈൻ ആകാശം",
+    "offlineSummary": "ഗോൾഡൻ അവറും ചന്ദ്രനും",
+    "stargazingGreat": "നക്ഷത്ര നിരീക്ഷണത്തിന് മികച്ചത്",
+    "stargazingFair": "തെളിഞ്ഞ ആകാശം",
+    "stargazingBright": "പ്രകാശം / മേഘാവൃതം",
+    "moonrise": "ചന്ദ്രോദയം",
+    "moonset": "ചന്ദ്രാസ്തമയം",
+    "phase_newMoon": "അമാവാസി",
+    "phase_waxingCrescent": "വളരുന്ന ചന്ദ്രക്കല",
+    "phase_firstQuarter": "ആദ്യ പാദം",
+    "phase_waxingGibbous": "ശുക്ലപക്ഷം",
+    "phase_fullMoon": "പൗർണമി",
+    "phase_waningGibbous": "കൃഷ്ണപക്ഷം",
+    "phase_lastQuarter": "അവസാന പാദം",
+    "phase_waningCrescent": "തേയുന്ന ചന്ദ്രക്കല"
+  },
   "Data": {
     "faqs": [
       {

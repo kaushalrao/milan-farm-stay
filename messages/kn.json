@@ -13,6 +13,27 @@
     "title": "ಬೆಟ್ಟಗಳ ನಡುವಿನ ನಿಮ್ಮ<br />ಮನೆಗೆ ಸ್ವಾಗತ",
     "subtitle": "ಬೆಂಗಳೂರಿನಿಂದ ಮತ್ತು ಚಿಕ್ಕಮಗಳೂರಿನ ಸುತ್ತಮುತ್ತಲಿನ ಪರಿಪೂರ್ಣ ಪ್ರಯಾಣಕ್ಕಾಗಿ ನಮ್ಮ ದಿನನಿತ್ಯದ ಪ್ರವಾಸ ವಿವರವನ್ನು ಅನ್ವೇಷಿಸಿ."
   },
+  "WeatherWidget": {
+    "goldenHour": "ಗೋಲ್ಡನ್ ಅವರ್",
+    "morningLabel": "ಬೆಳಿಗ್ಗೆ",
+    "eveningLabel": "ಸಂಜೆ",
+    "tonightsSky": "ಇಂದಿನ ರಾತ್ರಿ ಆಕಾಶ",
+    "offlineLabel": "ಆಫ್‌ಲೈನ್ ಆಕಾಶ",
+    "offlineSummary": "ಗೋಲ್ಡನ್ ಅವರ್ ಮತ್ತು ಚಂದ್ರ",
+    "stargazingGreat": "ನಕ್ಷತ್ರ ವೀಕ್ಷಣೆಗೆ ಉತ್ತಮ",
+    "stargazingFair": "ಸಾಧಾರಣ ಆಕಾಶ",
+    "stargazingBright": "ಪ್ರಕಾಶಮಾನ / ಮೋಡ",
+    "moonrise": "ಚಂದ್ರೋದಯ",
+    "moonset": "ಚಂದ್ರಾಸ್ತ",
+    "phase_newMoon": "ಅಮಾವಾಸ್ಯೆ",
+    "phase_waxingCrescent": "ಶುಕ್ಲ ಬಿದಿಗೆ",
+    "phase_firstQuarter": "ಶುಕ್ಲ ಅಷ್ಟಮಿ",
+    "phase_waxingGibbous": "ಶುಕ್ಲ ಪಕ್ಷ",
+    "phase_fullMoon": "ಹುಣ್ಣಿಮೆ",
+    "phase_waningGibbous": "ಕೃಷ್ಣ ಪಕ್ಷ",
+    "phase_lastQuarter": "ಕೃಷ್ಣ ಅಷ್ಟಮಿ",
+    "phase_waningCrescent": "ಕೃಷ್ಣ ಚತುರ್ದಶಿ"
+  },
   "Data": {
     "faqs": [
       {

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Sunrise, Sunset, Wind, Droplets, Eye } from "lucide-react";
+import { Sunrise, Sunset, Wind, Droplets, Binoculars, CloudFog, EyeOff, Sun, MoonStar } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   fetchChikmagalurForecast,
   fetchChikmagalurAqi,
@@ -10,6 +11,7 @@ import {
   type ChikmagalurForecast,
   type AirQualityStatus,
 } from "@/utils/weather";
+import { getEstateMoonStatus, getEstateSunWindows } from "@/utils/astronomy";
 
 export default function WeatherWidget() {
   const [forecast, setForecast] = useState<ChikmagalurForecast | null>(null);
@@ -32,9 +34,86 @@ export default function WeatherWidget() {
     return () => controller.abort();
   }, []);
 
+  const t = useTranslations("WeatherWidget");
   const details = forecast
     ? getWeatherDetails(forecast.current.weathercode, forecast.current.is_day)
     : null;
+
+  const sunWindows = useMemo(() => getEstateSunWindows(), []);
+  const moonStatus = useMemo(
+    () => getEstateMoonStatus(new Date(), forecast?.currentVisibility?.cloudCover),
+    [forecast?.currentVisibility?.cloudCover]
+  );
+
+  const stargazingLabel =
+    moonStatus.stargazing === "great"
+      ? t("stargazingGreat")
+      : moonStatus.stargazing === "fair"
+        ? t("stargazingFair")
+        : t("stargazingBright");
+  const moonPhaseLabel = t(`phase_${moonStatus.phaseKey}`);
+
+  const astronomySection = (
+    <div className="flex flex-col gap-2.5">
+      {/* Golden Hour Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-6 h-6 rounded-full bg-warning-soft text-warning flex items-center justify-center shrink-0">
+            <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+          </span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+            {t("goldenHour")}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-dark tabular-nums">
+          <span className="bg-soft-beige/85 border border-border/70 px-2 py-0.5 rounded-full whitespace-nowrap">
+            <span className="text-text-muted font-medium mr-1">{t("morningLabel")}</span>
+            {sunWindows.morningGoldenWindow}
+          </span>
+          <span className="bg-soft-beige/85 border border-border/70 px-2 py-0.5 rounded-full whitespace-nowrap">
+            <span className="text-text-muted font-medium mr-1">{t("eveningLabel")}</span>
+            {sunWindows.eveningGoldenWindow}
+          </span>
+        </div>
+      </div>
+
+      <div className="h-[1px] bg-border/60" aria-hidden="true" />
+
+      {/* Tonight's Sky / Moon & Stargazing Row */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-6 h-6 rounded-full bg-forest-soft text-forest-text flex items-center justify-center shrink-0">
+            <MoonStar className="w-3.5 h-3.5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-bold text-dark tabular-nums leading-tight truncate">
+              {moonPhaseLabel} · {moonStatus.illuminationPct}%
+            </div>
+            {(moonStatus.moonriseLabel || moonStatus.moonsetLabel) && (
+              <div className="text-[10.5px] font-medium text-text-muted tabular-nums leading-tight mt-0.5 truncate">
+                {moonStatus.moonriseLabel ? `↑ ${moonStatus.moonriseLabel}` : ""}
+                {moonStatus.moonriseLabel && moonStatus.moonsetLabel ? "  ·  " : ""}
+                {moonStatus.moonsetLabel ? `↓ ${moonStatus.moonsetLabel}` : ""}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <span
+          className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border leading-none shrink-0 ${
+            moonStatus.stargazing === "great"
+              ? "bg-success-soft text-success border-success-border"
+              : moonStatus.stargazing === "fair"
+                ? "bg-soft-beige text-dark border-border"
+                : "bg-warning-soft text-warning border-warning-border"
+          }`}
+        >
+          {stargazingLabel}
+        </span>
+      </div>
+    </div>
+  );
 
   const isRainy = (code: number) => code >= 50;
 
@@ -153,7 +232,13 @@ export default function WeatherWidget() {
                             : "Hillside visibility"
                         }
                       >
-                        <Eye className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        {forecast.currentVisibility.level === "clear" ? (
+                          <Binoculars className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        ) : forecast.currentVisibility.level === "misty" ? (
+                          <CloudFog className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <EyeOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        )}
                         <span>
                           {forecast.currentVisibility.level === "clear"
                             ? "Clear"
@@ -183,7 +268,7 @@ export default function WeatherWidget() {
                         key={slot.timeIso}
                         className={`shrink-0 w-[56px] sm:w-auto snap-start flex flex-col items-center justify-between rounded-xl px-1.5 py-2 border text-center tabular-nums transition-colors ${
                           isNow
-                            ? "bg-soft-beige border-airbnb-coral/40 shadow-2xs"
+                            ? "bg-accent-soft/45 border-airbnb-coral/40 shadow-2xs"
                             : "bg-soft-beige/45 border-border/70"
                         }`}
                       >
@@ -217,6 +302,11 @@ export default function WeatherWidget() {
                     );
                   })}
                 </div>
+
+                {/* Offline-Capable Golden Hour & Tonight's Sky */}
+                <div className="mt-2.5 pt-2.5 border-t border-border/70">
+                  {astronomySection}
+                </div>
               </m.div>
             )}
           </AnimatePresence>
@@ -227,7 +317,62 @@ export default function WeatherWidget() {
             <span>{details.tips}</span>
           </div>
         </div>
-      ) : null}
+      ) : (
+        <div className="flex flex-col items-center lg:items-start gap-2.5 w-full max-w-full sm:max-w-[480px] lg:max-w-[520px] min-w-0">
+          {/* Offline-First Golden Hour & Moon Pill */}
+          <button
+            type="button"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            aria-expanded={isExpanded}
+            aria-label={`${t("offlineLabel")} — ${t("offlineSummary")}`}
+            className="group max-w-full inline-flex items-center gap-2.5 sm:gap-3 bg-warm-white/95 backdrop-blur-md pl-2.5 pr-2.5 py-2 sm:pl-3 sm:pr-3 rounded-full shadow-sm border border-border hover:border-border-strong hover:shadow-md transition-all cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+          >
+            <span className="w-9 h-9 rounded-full bg-forest-soft border border-forest-border flex items-center justify-center shrink-0 text-forest-text">
+              <MoonStar className="w-4 h-4" aria-hidden="true" />
+            </span>
+
+            <div className="flex flex-col text-left min-w-0">
+              <span className="text-[12.5px] sm:text-[13.5px] font-bold text-dark leading-none truncate">
+                {t("offlineLabel")} · {moonStatus.illuminationPct}%
+              </span>
+              <span className="text-[10px] sm:text-[10.5px] text-text-muted mt-1 font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1">
+                  <Sunrise className="w-3 h-3 text-warning shrink-0" aria-hidden="true" />
+                  <span>{sunWindows.sunriseLabel}</span>
+                </span>
+                <span aria-hidden="true" className="text-border-strong">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Sunset className="w-3 h-3 text-airbnb-coral shrink-0" aria-hidden="true" />
+                  <span>{sunWindows.sunsetLabel}</span>
+                </span>
+              </span>
+            </div>
+
+            <span className="ml-0.5 inline-flex items-center justify-center w-7 h-7 rounded-full bg-soft-beige group-hover:bg-muted border border-border text-text-muted group-hover:text-dark transition-colors shrink-0">
+              <i
+                className={`ph-bold ph-caret-down text-[11px] transition-transform duration-200 ${
+                  isExpanded ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              ></i>
+            </span>
+          </button>
+
+          <AnimatePresence initial={false}>
+            {isExpanded && (
+              <m.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
+                className="w-full max-w-full min-w-0 overflow-hidden bg-warm-white/95 backdrop-blur-md border border-border rounded-2xl p-3 sm:p-3.5 shadow-sm text-left"
+              >
+                {astronomySection}
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }
