@@ -105,7 +105,7 @@
           "Views",
           "Coffee"
         ],
-        "img": "/images/trip3.png"
+        "img": "/images/devaramane.jpg"
       },
       {
         "id": "4",
@@ -309,7 +309,7 @@
         "title": "Datta Peeta (Baba Budangiri)",
         "category": "Heritage",
         "desc": "Historic pilgrimage site with incredible mountain viewpoints.",
-        "img": "/images/trip3.png",
+        "img": "/images/bababudangiri.jpg",
         "tips": "Respect the religious significance of the site.",
         "duration": "Visit 1 hr",
         "drivingTime": "Drive 30 mins",
@@ -401,7 +401,7 @@
         "title": "Devaramane View Point",
         "category": "Nature",
         "desc": "Misty hills and incredible sunrise viewpoint.",
-        "img": "/images/hero.png",
+        "img": "/images/devaramane.jpg",
         "tips": "The winds can be very strong. Carry a windcheater.",
         "duration": "Visit 1.5 hrs",
         "drivingTime": "Drive 35 mins",
@@ -414,7 +414,7 @@
         "title": "Bettada Bhairaveshwara Temple",
         "category": "Heritage",
         "desc": "Hilltop temple with a scenic drive through the forests.",
-        "img": "/images/trip3.png",
+        "img": "/images/bettada_bhairaveshwara.jpg",
         "tips": "The drive itself is beautiful. Stop safely for photos.",
         "duration": "Visit 1 hr",
         "drivingTime": "Drive 10 mins",
@@ -426,7 +426,7 @@
         "title": "Majagadahalli Waterfalls",
         "category": "Hidden Gem",
         "desc": "Hidden waterfall requiring a short nature walk.",
-        "img": "/images/trip2.png",
+        "img": "/images/majagadahalli.jpg",
         "tips": "Wear shoes with good grip. The path can be slippery.",
         "duration": "Visit 2 hrs",
         "drivingTime": "Drive 35 mins",
