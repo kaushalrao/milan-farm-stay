@@ -2,7 +2,20 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Sunrise, Sunset, Wind, Droplets, Binoculars, CloudFog, EyeOff, Sun, MoonStar } from "lucide-react";
+import {
+  Sunrise,
+  Sunset,
+  Wind,
+  Droplets,
+  Binoculars,
+  CloudFog,
+  EyeOff,
+  Sun,
+  MoonStar,
+  Info,
+  Lightbulb,
+  Sparkles,
+} from "lucide-react";
 
 function MoonriseIcon({ className }: { className?: string }) {
   return (
@@ -47,6 +60,7 @@ import { useTranslations } from "next-intl";
 import {
   fetchChikmagalurForecast,
   fetchChikmagalurAqi,
+  getEstateConciergeTips,
   getWeatherDetails,
   type ChikmagalurForecast,
   type AirQualityStatus,
@@ -58,6 +72,8 @@ export default function WeatherWidget() {
   const [aqi, setAqi] = useState<AirQualityStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [tipIndex, setTipIndex] = useState(0);
+  const [isTipPaused, setIsTipPaused] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -92,6 +108,29 @@ export default function WeatherWidget() {
         ? t("stargazingFair")
         : t("stargazingBright");
   const moonPhaseLabel = t(`phase_${moonStatus.phaseKey}`);
+  const conciergeTips = useMemo(
+    () =>
+      forecast
+        ? getEstateConciergeTips({
+            forecast,
+            aqi,
+            stargazing: moonStatus.stargazing,
+          })
+        : [],
+    [forecast, aqi, moonStatus.stargazing]
+  );
+
+  useEffect(() => {
+    if (conciergeTips.length <= 1 || isTipPaused || shouldReduceMotion) return;
+    const timer = window.setInterval(() => {
+      setTipIndex((prev) => (prev + 1) % conciergeTips.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [conciergeTips.length, isTipPaused, shouldReduceMotion]);
+
+  const activeTipIndex =
+    conciergeTips.length > 0 ? tipIndex % conciergeTips.length : 0;
+  const activeTip = conciergeTips[activeTipIndex] ?? null;
 
   const astronomySection = (
     <div className="flex flex-col gap-3 min-w-0">
@@ -388,11 +427,74 @@ export default function WeatherWidget() {
             )}
           </AnimatePresence>
 
-          {/* Packing Tip Pill */}
-          <div className="max-w-full text-[11px] sm:text-xs font-medium text-text-secondary bg-soft-beige/90 px-3.5 py-2 sm:px-4 rounded-2xl sm:rounded-full border border-border flex items-start sm:items-center gap-2 shadow-xs text-left leading-snug">
-            <i className="ph-fill ph-backpack text-airbnb-coral text-[13px] sm:text-[14px] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true"></i>
-            <span>{details.tips}</span>
-          </div>
+          {/* Rotating Flashcard Tip Pill */}
+          {activeTip && (
+            <button
+              type="button"
+              onClick={() => {
+                if (conciergeTips.length > 1) {
+                  setTipIndex((prev) => (prev + 1) % conciergeTips.length);
+                }
+              }}
+              onMouseEnter={() => setIsTipPaused(true)}
+              onMouseLeave={() => setIsTipPaused(false)}
+              onFocus={() => setIsTipPaused(true)}
+              onBlur={() => setIsTipPaused(false)}
+              aria-live="polite"
+              aria-label={t(`tip_${activeTip.key}`, activeTip.values)}
+              className="w-full max-w-full text-[11px] sm:text-xs font-medium text-text-secondary bg-soft-beige/90 hover:bg-soft-beige px-3.5 py-2 sm:px-4 rounded-2xl sm:rounded-full border border-border hover:border-border-strong flex items-center justify-between gap-2.5 shadow-xs text-left leading-snug transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+            >
+              <span className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+                {activeTip.kind === "stars" ? (
+                  <Sparkles
+                    className="w-3.5 h-3.5 text-forest-text shrink-0 mt-0.5 sm:mt-0"
+                    aria-hidden="true"
+                  />
+                ) : activeTip.kind === "info" ? (
+                  <Info
+                    className="w-3.5 h-3.5 text-airbnb-coral shrink-0 mt-0.5 sm:mt-0"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Lightbulb
+                    className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5 sm:mt-0"
+                    aria-hidden="true"
+                  />
+                )}
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.span
+                    key={activeTip.key}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
+                    className="block min-w-0"
+                  >
+                    {t(`tip_${activeTip.key}`, activeTip.values)}
+                  </m.span>
+                </AnimatePresence>
+              </span>
+
+              {conciergeTips.length > 1 && (
+                <span
+                  className="inline-flex items-center gap-1 shrink-0 pl-1"
+                  aria-hidden="true"
+                >
+                  {conciergeTips.map((tip, idx) => (
+                    <span
+                      key={tip.key}
+                      className={`h-1.5 rounded-full transition-all duration-200 ${
+                        idx === activeTipIndex
+                          ? "w-3 bg-airbnb-coral"
+                          : "w-1.5 bg-border-strong"
+                      }`}
+                    />
+                  ))}
+                </span>
+              )}
+            </button>
+          )}
         </div>
       ) : (
         <div className="flex flex-col items-center lg:items-start gap-2.5 w-full max-w-full sm:max-w-[480px] lg:max-w-[520px] min-w-0">

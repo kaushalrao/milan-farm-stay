@@ -6,6 +6,7 @@ This workspace is **Milan Farm Stays**, a mobile-first guest concierge & hospita
 
 For non-trivial tasks in this project, delegate to or coordinate with the specialist subagents registered by this plugin:
 
+- **`mfs-research`** (Codebase & Domain Researcher): Read-only codebase exploration, tracing cross-file call sites, inspecting weather/astronomy/routing utilities, auditing `next-intl` namespace splitting, and surfacing edge cases before implementation.
 - **`mfs-ba`** (Business Analyst & Hospitality Product Lead): Requirements, guest journey flows, acceptance criteria, pricing/menu/stay/rental/itinerary data accuracy (`src/data/*`, `src/config/site.ts`), and WhatsApp-first conversion logic.
 - **`mfs-ux`** (UX & Hospitality Design Specialist): Mobile-first PWA ergonomics, Warm Limestone Paper design tokens (`src/app/globals.css`), light/dark WCAG AA contrast, Framer Motion micro-interactions, and 6-language text-expansion resilience.
 - **`mfs-dev`** (Senior Next.js & PWA Developer): Next.js 16 App Router, React 19, TypeScript, Tailwind v4, `next-intl` namespace splitting (`pickMessages`/`omitMessages`), Serwist service worker (`src/app/sw.ts`), Leaflet maps, Open-Meteo weather/elevation widgets, and `localStorage` persistence.

@@ -1,4 +1,5 @@
 import { WEATHER_CONFIG } from "@/config/site";
+import type { StargazingQuality } from "@/utils/astronomy";
 
 export interface CurrentWeather {
   temperature: number;
@@ -106,6 +107,133 @@ export function getWeatherDetails(code: number, isDay: number): WeatherDetails {
     icon: "ph-cloud-lightning",
     tips: "Thunderstorms ahead. Carry rain gear and try to avoid open areas.",
   };
+}
+
+export type ConciergeTipKey =
+  | "storm"
+  | "heavyRain"
+  | "rain"
+  | "snow"
+  | "drizzle"
+  | "aqiHighRain"
+  | "aqiHigh"
+  | "fogLowVis"
+  | "rainSoon"
+  | "mistyDay"
+  | "mistyNight"
+  | "nightChillyStargazing"
+  | "nightChilly"
+  | "nightMildStargazing"
+  | "nightMild"
+  | "highUv"
+  | "aqiModerate"
+  | "dayCool"
+  | "dayWarm"
+  | "daySunny"
+  | "dayPleasant";
+
+export type ConciergeTipKind = "info" | "tip" | "stars";
+
+export interface EstateConciergeTip {
+  key: ConciergeTipKey;
+  kind: ConciergeTipKind;
+  values?: { aqi?: number; uv?: number; temp?: number };
+}
+
+/**
+ * Builds up to 3 prioritized, non-contradictory estate concierge tips
+ * for flashcard rotation based on live weather, AQI, visibility, UV,
+ * time of day, and stargazing conditions.
+ */
+export function getEstateConciergeTips({
+  forecast,
+  aqi,
+  stargazing,
+}: {
+  forecast: ChikmagalurForecast;
+  aqi: AirQualityStatus | null;
+  stargazing: StargazingQuality;
+}): EstateConciergeTip[] {
+  const { weathercode, is_day: isDay, temperature } = forecast.current;
+  const temp = Math.round(temperature);
+  const maxUpcomingPrecip = Math.max(
+    0,
+    ...forecast.hourly.slice(1, 4).map((h) => h.precipProb)
+  );
+  const tips: EstateConciergeTip[] = [];
+
+  // 1. Active wet/severe weather or visibility/upcoming rain
+  if (weathercode >= 50) {
+    if (weathercode > 82) tips.push({ key: "storm", kind: "info" });
+    else if (weathercode >= 80) tips.push({ key: "heavyRain", kind: "info" });
+    else if (weathercode >= 68 && weathercode <= 77) tips.push({ key: "snow", kind: "info" });
+    else if (weathercode >= 58) tips.push({ key: "rain", kind: "info" });
+    else tips.push({ key: "drizzle", kind: "tip" });
+  } else if (
+    (weathercode > 3 && weathercode <= 48) ||
+    forecast.currentVisibility?.level === "low"
+  ) {
+    tips.push({ key: "fogLowVis", kind: "info" });
+  } else if (maxUpcomingPrecip >= 40) {
+    tips.push({ key: "rainSoon", kind: "tip" });
+  } else if (forecast.currentVisibility?.level === "misty") {
+    tips.push({ key: isDay === 1 ? "mistyDay" : "mistyNight", kind: "tip" });
+  }
+
+  // 2. Air Quality advisory
+  if (aqi && aqi.aqi > 100) {
+    tips.push({ key: "aqiHigh", kind: "info", values: { aqi: aqi.aqi } });
+  } else if (aqi && aqi.aqi > 50) {
+    tips.push({ key: "aqiModerate", kind: "info", values: { aqi: aqi.aqi } });
+  }
+
+  // 3. High UV daytime advisory (skip during active rain/storms)
+  if (isDay === 1 && weathercode < 50 && forecast.uvIndexMax !== null && forecast.uvIndexMax >= 7) {
+    tips.push({
+      key: "highUv",
+      kind: "tip",
+      values: { uv: Math.round(forecast.uvIndexMax) },
+    });
+  }
+
+  // 4. Nighttime / Stargazing or Daytime comfort
+  if (isDay === 0) {
+    if (temp <= 17) {
+      tips.push(
+        stargazing === "great"
+          ? { key: "nightChillyStargazing", kind: "stars", values: { temp } }
+          : { key: "nightChilly", kind: "tip", values: { temp } }
+      );
+    } else {
+      tips.push({
+        key: stargazing === "great" ? "nightMildStargazing" : "nightMild",
+        kind: stargazing === "great" ? "stars" : "tip",
+      });
+    }
+  } else if (tips.length < 3 && weathercode <= 3 && maxUpcomingPrecip < 40) {
+    if (temp <= 19) tips.push({ key: "dayCool", kind: "tip", values: { temp } });
+    else if (temp >= 28) tips.push({ key: "dayWarm", kind: "tip" });
+    else if (weathercode === 0) tips.push({ key: "daySunny", kind: "stars" });
+    else tips.push({ key: "dayPleasant", kind: "stars" });
+  }
+
+  if (tips.length === 0) {
+    tips.push({ key: "dayPleasant", kind: "stars" });
+  }
+
+  return tips.slice(0, 3);
+}
+
+/**
+ * Selects the highest-priority estate concierge tip based on live weather,
+ * air quality, visibility, UV, time of day, and stargazing conditions.
+ */
+export function getEstateConciergeTip(params: {
+  forecast: ChikmagalurForecast;
+  aqi: AirQualityStatus | null;
+  stargazing: StargazingQuality;
+}): EstateConciergeTip {
+  return getEstateConciergeTips(params)[0];
 }
 
 function parseIsoClock(isoString?: string): { label: string; minutes: number } {
