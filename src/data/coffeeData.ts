@@ -121,3 +121,7 @@ export function getPackPriceRange(pack: CoffeePack): { min: number; max: number 
     max: Math.max(...values),
   };
 }
+
+export function getStartingPrice(coffeeType: CoffeeTypeId): number {
+  return Math.min(...COFFEE_PACKS.map((pack) => pack.prices[coffeeType]));
+}

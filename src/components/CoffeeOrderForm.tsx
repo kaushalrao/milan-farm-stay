@@ -19,6 +19,7 @@ import {
   PowderTypeId,
   getPackPrice,
   getPackPriceRange,
+  getStartingPrice,
 } from "@/data/coffeeData";
 
 export default function CoffeeOrderForm() {
@@ -168,16 +169,10 @@ export default function CoffeeOrderForm() {
     const isArabica = option.id === "arabica";
     return {
       id: option.id,
-      badge: isArabica ? t("arabicaBadge") : t("robustaBadge"),
       title: isArabica ? t("arabicaTitle") : t("robustaTitle"),
       ratio: isArabica ? t("arabicaRatio") : t("robustaRatio"),
       desc: isArabica ? t("arabicaDesc") : t("robustaDesc"),
-      priceSummary: COFFEE_PACKS.map((p) => `${p.weightLabel} ₹${p.prices[option.id]}`).join(" · "),
-      notes: isArabica ? [t("note1"), t("note2"), t("note4")] : option.tastingNotes,
-      badgeClass: isArabica
-        ? "bg-coffee-soft text-coffee border-coffee-border"
-        : "bg-soft-beige text-dark border-border-strong",
-      priceClass: "text-coffee",
+      startingPrice: getStartingPrice(option.id),
     };
   });
 
@@ -185,16 +180,9 @@ export default function CoffeeOrderForm() {
     const isFilter = option.id === "filter";
     return {
       id: option.id,
-      badge: isFilter ? "Traditional Drip" : "Fine Grind",
-      badgeClass: isFilter
-        ? "bg-coffee-soft text-coffee border-coffee-border"
-        : "bg-soft-beige text-dark border-border-strong",
       title: isFilter ? t("filterPowderTitle") : t("nicePowderTitle"),
       subtitle: isFilter ? t("filterPowderSubtitle") : t("nicePowderSubtitle"),
       desc: isFilter ? t("filterPowderDesc") : t("nicePowderDesc"),
-      idealFor: isFilter
-        ? "Brass/Steel Filter, French Press"
-        : "Stovetop Boil, Instant Decoction, Moka Pot",
     };
   });
 
@@ -356,59 +344,36 @@ export default function CoffeeOrderForm() {
                   onClick={() => setSelectedCoffeeType(card.id)}
                   role="radio"
                   aria-checked={isSelected}
-                  className={`relative rounded-2xl p-4 sm:p-5 text-left cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                  className={`relative rounded-2xl p-4 sm:p-5 text-left cursor-pointer transition-all duration-200 border flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                     isSelected
                       ? "bg-warm-white border-2 border-coffee shadow-md ring-2 ring-coffee/15"
                       : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  <div className="w-full">
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span
-                        className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${card.badgeClass}`}
-                      >
-                        {card.badge}
-                      </span>
-                      <div
-                        aria-hidden="true"
-                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all shrink-0 ${
-                          isSelected
-                            ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                            : "border-2 border-border-strong"
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                      </div>
+                  <div className="flex items-start justify-between gap-3 w-full">
+                    <div>
+                      <h4 className="text-lg sm:text-xl font-serif font-bold text-dark leading-snug">
+                        {card.title}
+                      </h4>
+                      <p className="text-xs font-semibold text-coffee mt-0.5 tabular-nums">
+                        {card.ratio} · {t("fromPrice", { price: card.startingPrice })}
+                      </p>
                     </div>
-
-                    <h4 className="text-lg sm:text-xl font-serif font-bold text-dark mb-1">
-                      {card.title}
-                    </h4>
                     <div
-                      className={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold mb-2 border ${card.badgeClass}`}
+                      aria-hidden="true"
+                      className={`w-5 h-5 rounded-full flex items-center justify-center transition-all shrink-0 mt-0.5 ${
+                        isSelected
+                          ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                          : "border-2 border-border-strong"
+                      }`}
                     >
-                      {card.ratio}
+                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                     </div>
-                    <p className={`text-[11px] font-bold mb-2 tabular-nums ${card.priceClass}`}>
-                      {card.priceSummary}
-                    </p>
-
-                    <p className="text-xs text-text-secondary leading-relaxed mb-3">
-                      {card.desc}
-                    </p>
                   </div>
 
-                  {/* Tasting Notes */}
-                  <div className="flex flex-wrap gap-1.5 pt-2.5 border-t border-border w-full">
-                    {card.notes.map((note) => (
-                      <span
-                        key={note}
-                        className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-soft-beige text-coffee border border-coffee-border/70"
-                      >
-                        {note}
-                      </span>
-                    ))}
-                  </div>
+                  <p className="text-xs text-text-secondary leading-relaxed">
+                    {card.desc}
+                  </p>
                 </button>
               );
             })}
@@ -457,53 +422,36 @@ export default function CoffeeOrderForm() {
                   onClick={() => setSelectedPowderType(card.id)}
                   role="radio"
                   aria-checked={isSelected}
-                  className={`relative rounded-2xl p-4 sm:p-5 text-left cursor-pointer transition-all duration-200 border flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                  className={`relative rounded-2xl p-4 sm:p-5 text-left cursor-pointer transition-all duration-200 border flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                     isSelected
                       ? "bg-warm-white border-2 border-coffee shadow-md ring-2 ring-coffee/15"
                       : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  <div className="w-full">
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${card.badgeClass}`}
-                      >
-                        {card.id === "filter" ? (
-                          <Coffee className="w-3 h-3" aria-hidden="true" />
-                        ) : (
-                          <Sparkles className="w-3 h-3" aria-hidden="true" />
-                        )}
-                        <span>{card.badge}</span>
-                      </span>
-                      <div
-                        aria-hidden="true"
-                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all shrink-0 ${
-                          isSelected
-                            ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                            : "border-2 border-border-strong"
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                      </div>
+                  <div className="flex items-start justify-between gap-3 w-full">
+                    <div>
+                      <h4 className="text-base sm:text-lg font-serif font-bold text-dark leading-snug">
+                        {card.title}
+                      </h4>
+                      <p className="text-xs font-semibold text-coffee mt-0.5">
+                        {card.subtitle}
+                      </p>
                     </div>
-
-                    <h4 className="text-base sm:text-lg font-serif font-bold text-dark mb-0.5">
-                      {card.title}
-                    </h4>
-                    <p className="text-[11px] font-semibold text-coffee mb-2">
-                      {card.subtitle}
-                    </p>
-
-                    <p className="text-xs text-text-secondary leading-relaxed">
-                      {card.desc}
-                    </p>
+                    <div
+                      aria-hidden="true"
+                      className={`w-5 h-5 rounded-full flex items-center justify-center transition-all shrink-0 mt-0.5 ${
+                        isSelected
+                          ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
+                          : "border-2 border-border-strong"
+                      }`}
+                    >
+                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </div>
                   </div>
 
-                  <div className="mt-3.5 pt-2.5 border-t border-border w-full">
-                    <span className="text-[11px] text-text-muted">
-                      Ideal for: <strong className="text-dark font-semibold">{card.idealFor}</strong>
-                    </span>
-                  </div>
+                  <p className="text-xs text-text-secondary leading-relaxed">
+                    {card.desc}
+                  </p>
                 </button>
               );
             })}
@@ -565,14 +513,14 @@ export default function CoffeeOrderForm() {
               return (
                 <div
                   key={pack.id}
-                  className={`rounded-2xl p-4 sm:p-5 transition-all duration-200 border ${
+                  className={`rounded-2xl p-4 sm:p-5 transition-all duration-200 border flex items-center justify-between gap-4 ${
                     isSelected
                       ? "bg-warm-white border-2 border-coffee shadow-md ring-1 ring-coffee/15"
                       : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3 mb-1.5">
-                    <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <h4 className="text-xl sm:text-2xl font-serif font-bold text-dark">
                         {pack.weightLabel}
                       </h4>
@@ -581,49 +529,25 @@ export default function CoffeeOrderForm() {
                           ? `₹${unitPrice}`
                           : `₹${priceRange.min}–₹${priceRange.max}`}
                       </span>
-                    </div>
-
-                    {pack.badge && (
-                      <span
-                        className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shrink-0 ${
-                          pack.isPopular
-                            ? "bg-coffee-solid text-coffee-solid-fg shadow-xs"
-                            : pack.id === "1kg"
-                            ? "bg-success-soft text-success border border-success-border"
-                            : "bg-soft-beige text-text-secondary border border-border"
-                        }`}
-                      >
-                        {pack.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    {desc}
-                  </p>
-
-                  {/* Stepper Controls */}
-                  <div className="mt-4 pt-3.5 border-t border-border flex items-center justify-between gap-3">
-                    <div className="text-xs font-medium text-text-muted">
-                      {qty > 0 ? (
-                        <span className="text-coffee font-bold bg-coffee-soft px-2.5 py-1 rounded-md border border-coffee-border tabular-nums">
-                          {unitPrice !== null
-                            ? `Subtotal: ₹${unitPrice * qty}`
-                            : `Subtotal: ₹${priceRange.min * qty}–₹${priceRange.max * qty}`}
+                      {pack.isPopular && pack.badge && (
+                        <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coffee-solid text-coffee-solid-fg shadow-xs shrink-0">
+                          {pack.badge}
                         </span>
-                      ) : (
-                        <span className="text-text-muted">Tap + to add</span>
                       )}
                     </div>
 
-                    <QuantityStepper
-                      value={qty}
-                      onIncrement={() => handleIncrement(pack.id)}
-                      onDecrement={() => handleDecrement(pack.id)}
-                      itemLabel={pack.weightLabel}
-                      tone="coffee"
-                    />
+                    <p className="text-xs sm:text-sm text-text-secondary mt-1 line-clamp-1">
+                      {desc}
+                    </p>
                   </div>
+
+                  <QuantityStepper
+                    value={qty}
+                    onIncrement={() => handleIncrement(pack.id)}
+                    onDecrement={() => handleDecrement(pack.id)}
+                    itemLabel={pack.weightLabel}
+                    tone="coffee"
+                  />
                 </div>
               );
             })}

@@ -939,7 +939,8 @@
     "coffeeTypeLabel": "Coffee Blend",
     "powderTypeLabel": "Powder / Grind",
     "bothRequiredNotice": "Please select both Coffee Type and Powder Type",
-    "packagingDisclaimer": "* Packaging shown is for illustration only. Actual packaging may vary."
+    "packagingDisclaimer": "* Packaging shown is for illustration only. Actual packaging may vary.",
+    "fromPrice": "From ₹{price}"
   },
   "PageShare": {
     "share": "Share",
