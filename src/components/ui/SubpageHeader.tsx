@@ -86,7 +86,7 @@ export default function SubpageHeader({
                 {title}
               </h1>
               {subtitle && (
-                <p className="text-[11px] text-text-muted font-medium leading-none truncate hidden sm:block">
+                <p className="text-[11px] text-text-muted font-medium leading-tight truncate">
                   {subtitle}
                 </p>
               )}

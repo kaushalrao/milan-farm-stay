@@ -20,10 +20,15 @@ import {
   CheckCircle2,
   Minus,
   Plus,
+  Pencil,
+  Trash2,
+  Star,
+  ChefHat,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { MENU_DATA, CATEGORIES, VENDOR_PHONE_NUMBER } from "@/data/foodMenu";
-import { STORAGE_KEYS } from "@/config/site";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import { MENU_DATA, CATEGORIES, VENDOR_PHONE_NUMBER, type MenuItem } from "@/data/foodMenu";
+import { CONTACTS, STORAGE_KEYS } from "@/config/site";
 import {
   getLocalDateString,
   openWhatsApp,
@@ -36,16 +41,39 @@ import QuantityStepper from "./ui/QuantityStepper";
 import Modal from "./ui/Modal";
 
 const ALL_MENU_ITEMS = Object.values(MENU_DATA).flat();
+const MENU_ITEM_MAP: Record<string, MenuItem> = Object.fromEntries(
+  ALL_MENU_ITEMS.map((item) => [item.name, item])
+);
 const FREE_DELIVERY_THRESHOLD = 600;
 const DELIVERY_FEE_AMOUNT = 100;
+const REVIEW_KEYS = ["review1", "review2", "review3"] as const;
 
-function formatDisplayDate(isoDate: string): string {
+const CONFETTI_PIECES = Array.from({ length: 24 }, (_, idx) => {
+  const colors = ["#157347", "#E05A47", "#D97706", "#2563EB", "#244234", "#F59E0B"];
+  const leftPct = 6 + ((idx * 3.85) % 88);
+  const driftX = ((idx % 2 === 0 ? 1 : -1) * (24 + ((idx * 17) % 64)));
+  const riseY = -(190 + ((idx * 29) % 180));
+  const rotate = (idx % 2 === 0 ? 1 : -1) * (160 + ((idx * 37) % 220));
+  const delay = (idx % 6) * 0.035;
+  return {
+    id: idx,
+    color: colors[idx % colors.length],
+    leftPct,
+    driftX,
+    riseY,
+    rotate,
+    delay,
+    isCircle: idx % 3 === 0,
+  };
+});
+
+function formatDisplayDate(isoDate: string, locale: string): string {
   if (!isoDate) return "";
   const [year, month, day] = isoDate.split("-").map(Number);
   if (!year || !month || !day) return isoDate;
   const parsed = new Date(year, month - 1, day);
   if (Number.isNaN(parsed.getTime())) return isoDate;
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(locale || "en-IN", {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -60,16 +88,8 @@ export default function FoodOrderForm() {
   const nameInputRef = useRef<HTMLInputElement>(null);
   const mealSectionRef = useRef<HTMLDivElement>(null);
   const menuSectionRef = useRef<HTMLDivElement>(null);
+  const hasHydratedRef = useRef(false);
 
-  // Set default date to local today after mount to avoid UTC shift & SSR hydration mismatch
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const localToday = getLocalDateString();
-      setTodayDate(localToday);
-      setDate(localToday);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
   const [meal, setMeal] = useState<"Lunch" | "Dinner" | "">("Dinner");
   const [cart, setCart] = useState<{ [itemName: string]: number }>({});
   const [activeCategory, setActiveCategory] = useState<string>(CATEGORIES[0]);
@@ -79,38 +99,84 @@ export default function FoodOrderForm() {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [highlightField, setHighlightField] = useState<"name" | "date" | "meal" | "menu" | null>(null);
   const [nameTouched, setNameTouched] = useState(false);
+  const [isDetailsExpanded, setIsDetailsExpanded] = useState(true);
+  const [confettiBurstId, setConfettiBurstId] = useState<number | null>(null);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [isReviewPaused, setIsReviewPaused] = useState(false);
+  const prevSubTotalRef = useRef<number | null>(null);
+  const shouldReduceMotion = useReducedMotion();
   const t = useTranslations("FoodOrderForm");
+  const locale = useLocale();
 
   // Initialize with empty state to prevent hydration mismatch
   const [customerName, setCustomerName] = useState("");
   const [specialInstructions, setSpecialInstructions] = useState("");
 
-  // Load from local storage on mount
+  // Load from local storage on mount and set default date to local today to avoid UTC shift
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      const localToday = getLocalDateString();
+      setTodayDate(localToday);
+      setDate(localToday);
+
       const savedName = safeLocalStorageGet(STORAGE_KEYS.customerName);
       const savedMeal = safeLocalStorageGet(STORAGE_KEYS.meal);
       const savedInstructions = safeLocalStorageGet(STORAGE_KEYS.instructions);
+      const savedCartRaw = safeLocalStorageGet(STORAGE_KEYS.foodCart);
 
       if (savedName) setCustomerName(savedName);
+      const resolvedMeal = savedMeal === "Lunch" || savedMeal === "Dinner" ? savedMeal : "Dinner";
       if (savedMeal === "Lunch" || savedMeal === "Dinner") setMeal(savedMeal);
       if (savedInstructions) setSpecialInstructions(savedInstructions);
+
+      if (savedCartRaw) {
+        try {
+          const parsed = JSON.parse(savedCartRaw) as unknown;
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            const validatedCart: { [itemName: string]: number } = {};
+            for (const [itemName, qty] of Object.entries(parsed)) {
+              const menuItem = MENU_ITEM_MAP[itemName];
+              if (menuItem && typeof qty === "number" && Number.isInteger(qty) && qty > 0) {
+                const minOrder = menuItem.minOrder ?? 1;
+                validatedCart[itemName] = Math.max(qty, minOrder);
+              }
+            }
+            setCart(validatedCart);
+          }
+        } catch {
+          // Ignore malformed saved cart JSON
+        }
+      }
+
+      if ((savedName ?? "").trim().length > 0 && localToday && resolvedMeal) {
+        setIsDetailsExpanded(false);
+      }
+
+      hasHydratedRef.current = true;
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
 
   // Save to local storage when values change
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     safeLocalStorageSet(STORAGE_KEYS.customerName, customerName);
   }, [customerName]);
 
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     safeLocalStorageSet(STORAGE_KEYS.meal, meal);
   }, [meal]);
 
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     safeLocalStorageSet(STORAGE_KEYS.instructions, specialInstructions);
   }, [specialInstructions]);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    safeLocalStorageSet(STORAGE_KEYS.foodCart, JSON.stringify(cart));
+  }, [cart]);
 
   // Refs for scrollspy
   const sectionRefs = useRef<{ [key: string]: HTMLElement | null }>({});
@@ -119,6 +185,11 @@ export default function FoodOrderForm() {
     const handleScroll = () => {
       // Don't scrollspy if searching, as layout jumps
       if (searchQuery) return;
+
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        setActiveCategory(CATEGORIES[CATEGORIES.length - 1]);
+        return;
+      }
 
       let currentActive = CATEGORIES[0];
       let minDistance = Infinity;
@@ -154,13 +225,10 @@ export default function FoodOrderForm() {
   };
 
   const handleIncrement = (itemName: string) => {
+    const minOrder = MENU_ITEM_MAP[itemName]?.minOrder ?? 1;
     setCart((prev) => {
       const current = prev[itemName] || 0;
-      let next = current + 1;
-
-      if (itemName === "South Indian Meals" && current === 0) {
-        next = 3;
-      }
+      const next = current === 0 ? minOrder : current + 1;
 
       return {
         ...prev,
@@ -171,13 +239,10 @@ export default function FoodOrderForm() {
   };
 
   const handleDecrement = (itemName: string) => {
+    const minOrder = MENU_ITEM_MAP[itemName]?.minOrder ?? 1;
     setCart((prev) => {
       const current = prev[itemName] || 0;
-      let next = current - 1;
-
-      if (itemName === "South Indian Meals" && current <= 3) {
-        next = 0;
-      }
+      const next = current <= minOrder ? 0 : current - 1;
 
       if (next <= 0) {
         const newCart = { ...prev };
@@ -195,6 +260,11 @@ export default function FoodOrderForm() {
     });
   };
 
+  const handleClearCart = () => {
+    setCart({});
+    setIsCartOpen(false);
+  };
+
   const triggerCartAnimation = () => {
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 300);
@@ -202,7 +272,7 @@ export default function FoodOrderForm() {
 
   const getItemQuantity = (itemName: string) => cart[itemName] || 0;
 
-  const getPrice = (name: string) => ALL_MENU_ITEMS.find((item) => item.name === name)?.price || 0;
+  const getPrice = (name: string) => MENU_ITEM_MAP[name]?.price || 0;
 
   const cartEntries = Object.entries(cart);
   const totalItemsCount = cartEntries.reduce((sum, [, qty]) => sum + qty, 0);
@@ -211,6 +281,28 @@ export default function FoodOrderForm() {
   const amountForFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - subTotal);
   const freeDeliveryProgress = Math.min(100, Math.round((subTotal / FREE_DELIVERY_THRESHOLD) * 100));
   const totalAmount = subTotal + deliveryFee;
+
+  useEffect(() => {
+    if (!hasHydratedRef.current) {
+      prevSubTotalRef.current = subTotal;
+      return;
+    }
+    const prev = prevSubTotalRef.current ?? 0;
+    prevSubTotalRef.current = subTotal;
+
+    if (prev < FREE_DELIVERY_THRESHOLD && subTotal >= FREE_DELIVERY_THRESHOLD && !shouldReduceMotion) {
+      const startTimer = window.setTimeout(() => {
+        setConfettiBurstId(Date.now());
+      }, 0);
+      const endTimer = window.setTimeout(() => {
+        setConfettiBurstId(null);
+      }, 1600);
+      return () => {
+        window.clearTimeout(startTimer);
+        window.clearTimeout(endTimer);
+      };
+    }
+  }, [subTotal, shouldReduceMotion]);
   const isOrderValid = customerName.trim() !== "" && date !== "" && meal !== "" && cartEntries.length > 0;
   const showNameError = nameTouched && customerName.trim() === "";
 
@@ -229,20 +321,29 @@ export default function FoodOrderForm() {
 
   const handleCheckoutClick = () => {
     if (!customerName.trim()) {
+      setIsDetailsExpanded(true);
       setNameTouched(true);
-      nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      window.setTimeout(() => nameInputRef.current?.focus(), 250);
+      window.setTimeout(() => {
+        nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.setTimeout(() => nameInputRef.current?.focus(), 250);
+      }, 50);
       triggerFieldHighlight("name");
       return;
     }
     if (!date) {
-      dateInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      window.setTimeout(() => dateInputRef.current?.focus(), 250);
+      setIsDetailsExpanded(true);
+      window.setTimeout(() => {
+        dateInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.setTimeout(() => dateInputRef.current?.focus(), 250);
+      }, 50);
       triggerFieldHighlight("date");
       return;
     }
     if (!meal) {
-      mealSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setIsDetailsExpanded(true);
+      window.setTimeout(() => {
+        mealSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 50);
       triggerFieldHighlight("meal");
       return;
     }
@@ -281,6 +382,16 @@ export default function FoodOrderForm() {
     openWhatsApp(VENDOR_PHONE_NUMBER, message);
   };
 
+  useEffect(() => {
+    if (isReviewPaused || shouldReduceMotion) return;
+    const timer = window.setInterval(() => {
+      setReviewIndex((prev) => (prev + 1) % REVIEW_KEYS.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [isReviewPaused, shouldReduceMotion]);
+
+  const activeReviewKey = REVIEW_KEYS[reviewIndex];
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const hasMatchingItems = ALL_MENU_ITEMS.some(
     (item) =>
@@ -294,6 +405,7 @@ export default function FoodOrderForm() {
         useHistoryBack
         backHref="/"
         title={t("title")}
+        subtitle={t("vegetarian")}
         maxWidthClass="max-w-3xl"
         accentHoverClass="hover:text-forest-text"
         focusOutlineClass="focus-visible:outline-forest-text"
@@ -308,174 +420,277 @@ export default function FoodOrderForm() {
       />
 
       <div className="max-w-3xl mx-auto w-full relative">
-        {/* Hero Header */}
-        <header className="pt-7 sm:pt-10 pb-6 px-4 md:px-6 text-center relative">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-soft text-forest-text border border-forest-border text-xs font-semibold tracking-wide mb-3.5">
-            <Leaf className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>100% Vegetarian • Freshly Made</span>
+        {/* Independent Food Vendor Hero Card */}
+        <div className="px-4 md:px-6 pt-5 sm:pt-6">
+          <div className="bg-warm-white rounded-3xl border border-border p-4 sm:p-5 shadow-xs mb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="w-10 h-10 rounded-2xl bg-forest-soft border border-forest-border flex items-center justify-center shrink-0"
+                  aria-hidden="true"
+                >
+                  <ChefHat className="w-5 h-5 text-forest-text" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-serif text-lg sm:text-xl font-bold text-dark leading-tight">
+                    {CONTACTS.prasadFood.name}
+                  </h2>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    {t("independentKitchen")}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="bg-forest-soft text-forest-text border border-forest-border text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                  {t("vegBadge")}
+                </span>
+                <span
+                  aria-label="5 out of 5 stars"
+                  className="inline-flex items-center gap-1 bg-warning-soft text-warning border border-warning-border text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums"
+                >
+                  <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="w-2.5 h-2.5 fill-warning text-warning shrink-0" />
+                    ))}
+                  </span>
+                  <span>5.0</span>
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setReviewIndex((prev) => (prev + 1) % REVIEW_KEYS.length)}
+              onMouseEnter={() => setIsReviewPaused(true)}
+              onMouseLeave={() => setIsReviewPaused(false)}
+              onFocus={() => setIsReviewPaused(true)}
+              onBlur={() => setIsReviewPaused(false)}
+              className="mt-3.5 w-full text-left bg-soft-beige/90 hover:bg-soft-beige px-3.5 py-2.5 rounded-2xl border border-border hover:border-border-strong flex items-center justify-between gap-2.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-forest-text focus-visible:outline-offset-2"
+            >
+              <span className="flex items-center gap-2 min-w-0 flex-1">
+                <Star
+                  className="w-3.5 h-3.5 fill-warning text-warning shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="grid min-w-0 flex-1 items-center">
+                  {REVIEW_KEYS.map((key) => (
+                    <span
+                      key={key}
+                      aria-hidden="true"
+                      className="col-start-1 row-start-1 invisible pointer-events-none select-none block min-w-0 text-xs text-text-secondary leading-snug"
+                    >
+                      {t(key)}
+                    </span>
+                  ))}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <m.span
+                      key={activeReviewKey}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                      transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
+                      className="col-start-1 row-start-1 block min-w-0 text-xs text-text-secondary leading-snug"
+                    >
+                      {t(activeReviewKey)}
+                    </m.span>
+                  </AnimatePresence>
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 shrink-0 pl-1" aria-hidden="true">
+                {REVIEW_KEYS.map((key, idx) => (
+                  <span
+                    key={key}
+                    className={`h-1.5 rounded-full transition-all duration-200 ${
+                      idx === reviewIndex ? "w-3 bg-forest-solid" : "w-1.5 bg-border-strong"
+                    }`}
+                  />
+                ))}
+              </span>
+            </button>
           </div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-forest-text tracking-tight mb-2.5">
-            {t("title")}
-          </h1>
-          <p className="text-text-secondary text-sm md:text-base max-w-lg mx-auto leading-relaxed">
-            Homemade meals prepared and delivered by{" "}
-            <span className="font-semibold text-forest-text underline decoration-forest-border decoration-2 underline-offset-4">
-              Prasad Home Made Food
-            </span>
-            .
-          </p>
-        </header>
+        </div>
 
         {/* Scheduling & Guest Details Card */}
-        <section aria-label="Order details" className="px-4 md:px-6 mb-7">
-          <div className="bg-warm-white rounded-3xl p-4 sm:p-6 shadow-xs border border-border flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-2 pb-1 border-b border-border/70">
-              <div className="flex items-center gap-2 form-hint font-semibold text-text-secondary">
-                <Info className="w-3.5 h-3.5 text-forest-text shrink-0" aria-hidden="true" />
-                <span>{t("mandatoryNote")}</span>
-              </div>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-forest-text bg-forest-soft px-2.5 py-0.5 rounded-full border border-forest-border/60">
-                <Clock className="w-3 h-3" aria-hidden="true" />
-                4h advance
-              </span>
-            </div>
-
-            {/* Guest Name Field */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="food-customer-name"
-                className="form-label flex items-center gap-1"
-              >
-                {t("yourNamePlaceholder")} <span className="text-accent" aria-hidden="true">*</span>
-              </label>
-              <div
-                className={`w-full flex items-center bg-soft-beige/70 form-control border transition-all ${
-                  highlightField === "name" || showNameError
-                    ? "border-danger bg-danger-soft/20 ring-2 ring-danger/20"
-                    : "border-border focus-within:bg-warm-white focus-within:border-forest-text focus-within:ring-2 focus-within:ring-forest-text/15"
-                }`}
-              >
-                <User className="w-4 h-4 text-forest-text mr-2.5 sm:mr-3 shrink-0" aria-hidden="true" />
-                <input
-                  ref={nameInputRef}
-                  id="food-customer-name"
-                  name="customerName"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  enterKeyHint="done"
-                  placeholder={t("yourNamePlaceholder")}
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  onBlur={() => setNameTouched(true)}
-                  aria-invalid={showNameError ? "true" : undefined}
-                  aria-describedby={showNameError ? "food-name-error" : undefined}
-                  className="form-input w-full"
-                />
-              </div>
-              {showNameError && (
-                <p id="food-name-error" role="alert" className="text-xs font-semibold text-danger pl-1">
-                  {t("enterYourName")}
+        <section aria-label={t("orderDetailsLabel")} className="px-4 md:px-6 mb-5 sm:mb-6">
+          {!isDetailsExpanded && customerName.trim().length > 0 && date && meal ? (
+            <div className="bg-warm-white rounded-2xl px-4 py-3 shadow-xs border border-border flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-forest-soft border border-forest-border/60 flex items-center justify-center shrink-0">
+                  {meal === "Lunch" ? (
+                    <Sun className="w-4 h-4 text-warning" aria-hidden="true" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-info" aria-hidden="true" />
+                  )}
+                </div>
+                <p className="text-xs sm:text-sm font-semibold text-text-main truncate">
+                  {meal === "Lunch" ? t("lunch") : t("dinner")} · {formatDisplayDate(date, locale)} ·{" "}
+                  {customerName.trim()}
                 </p>
-              )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDetailsExpanded(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-soft-beige hover:bg-muted text-forest-text font-bold text-xs border border-control-border transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                {t("editDetails")}
+              </button>
             </div>
+          ) : (
+            <div className="bg-warm-white rounded-3xl p-4 sm:p-6 shadow-xs border border-border flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2 pb-1 border-b border-border/70">
+                <div className="flex items-center gap-2 form-hint font-semibold text-text-secondary">
+                  <Info className="w-3.5 h-3.5 text-forest-text shrink-0" aria-hidden="true" />
+                  <span>{t("mandatoryNote")}</span>
+                </div>
+                {customerName.trim().length > 0 && date && meal && (
+                  <button
+                    type="button"
+                    onClick={() => setIsDetailsExpanded(false)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-forest-soft text-forest-text font-bold text-xs border border-forest-border/60 hover:bg-forest-solid hover:text-white transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+                  >
+                    {t("doneEditing")}
+                  </button>
+                )}
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-              {/* Date Field */}
+              {/* Guest Name Field */}
               <div className="flex flex-col gap-1.5">
                 <label
-                  htmlFor="food-order-date"
+                  htmlFor="food-customer-name"
                   className="form-label flex items-center gap-1"
                 >
-                  {t("dateLabel")} <span className="text-accent" aria-hidden="true">*</span>
+                  {t("yourNamePlaceholder")} <span className="text-accent" aria-hidden="true">*</span>
                 </label>
                 <div
-                  className={`w-full flex items-center justify-between bg-soft-beige/70 form-control border transition-all ${
-                    highlightField === "date"
-                      ? "border-danger ring-2 ring-danger/20"
-                      : "border-border focus-within:bg-warm-white focus-within:border-forest-text focus-within:ring-2 focus-within:ring-forest-text/15 hover:border-border-strong"
+                  className={`w-full flex items-center bg-soft-beige/70 form-control border transition-all ${
+                    highlightField === "name" || showNameError
+                      ? "border-danger bg-danger-soft/20 ring-2 ring-danger/20"
+                      : "border-control-border focus-within:bg-warm-white focus-within:border-forest-text focus-within:ring-2 focus-within:ring-forest-text/15"
                   }`}
                 >
-                  <Calendar className="w-4 h-4 text-forest-text mr-2.5 sm:mr-3 shrink-0 pointer-events-none" aria-hidden="true" />
+                  <User className="w-4 h-4 text-forest-text mr-2.5 sm:mr-3 shrink-0" aria-hidden="true" />
                   <input
-                    ref={dateInputRef}
-                    id="food-order-date"
-                    name="orderDate"
-                    type="date"
+                    ref={nameInputRef}
+                    id="food-customer-name"
+                    name="customerName"
+                    type="text"
                     required
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    min={todayDate || undefined}
-                    onClick={(e) => {
-                      try {
-                        if ("showPicker" in HTMLInputElement.prototype) {
-                          e.currentTarget.showPicker();
-                        }
-                      } catch {
-                        // Fallback to native browser date input click
-                      }
-                    }}
-                    className="form-input w-full cursor-pointer"
+                    autoComplete="name"
+                    enterKeyHint="done"
+                    placeholder={t("yourNamePlaceholder")}
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    onBlur={() => setNameTouched(true)}
+                    aria-invalid={showNameError ? "true" : undefined}
+                    aria-describedby={showNameError ? "food-name-error" : undefined}
+                    className="form-input w-full"
                   />
                 </div>
+                {showNameError && (
+                  <p id="food-name-error" role="alert" className="text-xs font-semibold text-danger pl-1">
+                    {t("enterYourName")}
+                  </p>
+                )}
               </div>
 
-              {/* Meal Type Segmented Toggle */}
-              <div ref={mealSectionRef} className="flex flex-col gap-1.5">
-                <span
-                  id="food-meal-label"
-                  className="form-label flex items-center gap-1"
-                >
-                  Meal <span className="text-accent" aria-hidden="true">*</span>
-                </span>
-                <div
-                  role="radiogroup"
-                  aria-labelledby="food-meal-label"
-                  className={`w-full bg-soft-beige/70 rounded-2xl p-1 flex relative border min-h-[42px] sm:min-h-[48px] ${
-                    highlightField === "meal"
-                      ? "border-danger ring-2 ring-danger/20"
-                      : "border-border"
-                  }`}
-                >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                {/* Date Field */}
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="food-order-date"
+                    className="form-label flex items-center gap-1"
+                  >
+                    {t("dateLabel")} <span className="text-accent" aria-hidden="true">*</span>
+                  </label>
                   <div
-                    aria-hidden="true"
-                    className="absolute inset-y-1 left-1 w-[calc(50%-4px)] bg-warm-white rounded-xl shadow-xs border border-border/60 transition-transform duration-300 ease-out"
-                    style={{ transform: meal === "Dinner" ? "translateX(100%)" : "translateX(0)" }}
-                  />
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={meal === "Lunch"}
-                    onClick={() => setMeal("Lunch")}
-                    className={`flex-1 relative z-10 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
-                      meal === "Lunch" ? "text-forest-text" : "text-text-muted hover:text-text-main"
+                    className={`w-full flex items-center justify-between bg-soft-beige/70 form-control border transition-all ${
+                      highlightField === "date"
+                        ? "border-danger ring-2 ring-danger/20"
+                        : "border-control-border focus-within:bg-warm-white focus-within:border-forest-text focus-within:ring-2 focus-within:ring-forest-text/15 hover:border-border-strong"
                     }`}
                   >
-                    <Sun className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${meal === "Lunch" ? "text-warning" : ""}`} aria-hidden="true" />
-                    {t("lunch")}
-                  </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={meal === "Dinner"}
-                    onClick={() => setMeal("Dinner")}
-                    className={`flex-1 relative z-10 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
-                      meal === "Dinner" ? "text-forest-text" : "text-text-muted hover:text-text-main"
+                    <Calendar className="w-4 h-4 text-forest-text mr-2.5 sm:mr-3 shrink-0 pointer-events-none" aria-hidden="true" />
+                    <input
+                      ref={dateInputRef}
+                      id="food-order-date"
+                      name="orderDate"
+                      type="date"
+                      required
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                      min={todayDate || undefined}
+                      onClick={(e) => {
+                        try {
+                          if ("showPicker" in HTMLInputElement.prototype) {
+                            e.currentTarget.showPicker();
+                          }
+                        } catch {
+                          // Fallback to native browser date input click
+                        }
+                      }}
+                      className="form-input w-full cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {/* Meal Type Segmented Toggle */}
+                <div ref={mealSectionRef} className="flex flex-col gap-1.5">
+                  <span
+                    id="food-meal-label"
+                    className="form-label flex items-center gap-1"
+                  >
+                    {t("mealLabel")} <span className="text-accent" aria-hidden="true">*</span>
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="food-meal-label"
+                    className={`w-full bg-soft-beige/70 rounded-2xl p-1 flex relative border min-h-[42px] sm:min-h-[48px] ${
+                      highlightField === "meal"
+                        ? "border-danger ring-2 ring-danger/20"
+                        : "border-control-border"
                     }`}
                   >
-                    <Moon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${meal === "Dinner" ? "text-info" : ""}`} aria-hidden="true" />
-                    {t("dinner")}
-                  </button>
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-1 left-1 w-[calc(50%-4px)] bg-warm-white rounded-xl shadow-xs border border-border/60 transition-transform duration-300 ease-out"
+                      style={{ transform: meal === "Dinner" ? "translateX(100%)" : "translateX(0)" }}
+                    />
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={meal === "Lunch"}
+                      onClick={() => setMeal("Lunch")}
+                      className={`flex-1 relative z-10 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
+                        meal === "Lunch" ? "text-forest-text" : "text-text-muted hover:text-text-main"
+                      }`}
+                    >
+                      <Sun className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${meal === "Lunch" ? "text-warning" : ""}`} aria-hidden="true" />
+                      {t("lunch")}
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={meal === "Dinner"}
+                      onClick={() => setMeal("Dinner")}
+                      className={`flex-1 relative z-10 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
+                        meal === "Dinner" ? "text-forest-text" : "text-text-muted hover:text-text-main"
+                      }`}
+                    >
+                      <Moon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${meal === "Dinner" ? "text-info" : ""}`} aria-hidden="true" />
+                      {t("dinner")}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Advance Notice Callout */}
-            <div className="flex items-start gap-2.5 text-[11px] sm:text-[13px] font-medium text-text-secondary bg-forest-soft/50 border border-forest-border/60 rounded-2xl px-3 sm:px-3.5 py-2 sm:py-2.5">
-              <Clock className="w-4 h-4 shrink-0 mt-0.5 text-forest-text" aria-hidden="true" />
-              <p className="leading-snug">{t("advanceNotice")}</p>
+              {/* Compact Advance Notice */}
+              <div className="flex items-center gap-2 text-xs font-medium text-text-secondary bg-forest-soft/50 border border-forest-border/60 rounded-xl px-3 py-2">
+                <Clock className="w-3.5 h-3.5 shrink-0 text-forest-text" aria-hidden="true" />
+                <p className="leading-snug">{t("advanceNotice")}</p>
+              </div>
             </div>
-          </div>
+          )}
         </section>
 
         {/* Sticky Search & Category Navigation (top-14 aligns flush below h-14 SubpageHeader) */}
@@ -497,7 +712,7 @@ export default function FoodOrderForm() {
                 placeholder={t("searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-10 shadow-2xs border border-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-sm [&::-webkit-search-cancel-button]:hidden"
+                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-10 shadow-2xs border border-control-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-sm [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
@@ -521,7 +736,7 @@ export default function FoodOrderForm() {
                   type="button"
                   aria-current={isSelected ? "true" : undefined}
                   onClick={() => scrollToCategory(category)}
-                  className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-[13px] font-bold transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
+                  className={`shrink-0 whitespace-nowrap min-h-[40px] px-4 py-2 rounded-full text-[13px] font-bold transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
                     isSelected
                       ? "bg-forest-solid text-white shadow-sm"
                       : "bg-soft-beige text-text-secondary border border-border/70 hover:text-forest-text hover:bg-forest-soft hover:border-forest-border"
@@ -538,7 +753,7 @@ export default function FoodOrderForm() {
         {/* Menu Items */}
         <div
           ref={menuSectionRef}
-          className={`px-4 md:px-6 pt-6 space-y-9 pb-32 transition-colors ${
+          className={`px-4 md:px-6 pt-6 space-y-9 pb-36 transition-colors ${
             highlightField === "menu" ? "ring-2 ring-danger/30 rounded-3xl" : ""
           }`}
         >
@@ -564,11 +779,11 @@ export default function FoodOrderForm() {
                     {category}
                   </h2>
                   <span className="text-xs font-semibold text-text-muted">
-                    {filteredItems.length} {filteredItems.length === 1 ? "dish" : "dishes"}
+                    {t("dishCount", { count: filteredItems.length })}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {filteredItems.map((item) => {
                     const qty = getItemQuantity(item.name);
                     const isActive = qty > 0;
@@ -577,7 +792,7 @@ export default function FoodOrderForm() {
                       <article
                         key={item.name}
                         id={`food-${slugify(item.name)}`}
-                        className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-5 p-4 sm:p-5 rounded-3xl transition-all duration-200 scroll-mt-40 border ${
+                        className={`group flex flex-col justify-between gap-3.5 p-4 sm:p-5 rounded-3xl transition-all duration-200 scroll-mt-40 border ${
                           isActive
                             ? "bg-warm-white border-forest-text/50 shadow-md ring-1 ring-forest-text/20"
                             : "bg-warm-white border-border hover:border-border-strong hover:shadow-sm"
@@ -588,11 +803,11 @@ export default function FoodOrderForm() {
                           <div className="flex items-start gap-2.5 mb-1">
                             {/* Vegetarian mark */}
                             <span
-                              title="Vegetarian"
-                              aria-hidden="true"
+                              title={t("vegetarian")}
                               className="mt-1.5 w-4 h-4 rounded-[4px] border-[1.5px] border-success bg-success-soft flex items-center justify-center shrink-0"
                             >
-                              <span className="w-2 h-2 rounded-full bg-success" />
+                              <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
+                              <span className="sr-only">{t("vegetarian")}</span>
                             </span>
                             <h3 className="font-bold text-text-main text-base sm:text-lg leading-snug">
                               {item.name}
@@ -604,39 +819,21 @@ export default function FoodOrderForm() {
                               {item.description}
                             </p>
                           )}
-
-                          {/* Desktop price & tags */}
-                          <div className="hidden sm:flex flex-wrap items-center gap-2.5 mt-3 pl-6">
-                            <span className="font-extrabold text-forest-text text-lg tabular-nums">
-                              ₹{item.price}
-                            </span>
-                            <span className="w-1 h-1 rounded-full bg-border-strong" aria-hidden="true" />
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary bg-soft-beige px-2.5 py-1 rounded-full">
-                              <Users className="w-3.5 h-3.5 text-text-muted" aria-hidden="true" />
-                              Serves {item.serves}
-                            </span>
-                            {item.minOrder && (
-                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-warning bg-warning-soft border border-warning-border px-2.5 py-1 rounded-full">
-                                <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                Min order: {item.minOrder}
-                              </span>
-                            )}
-                          </div>
                         </div>
 
-                        {/* Mobile bottom bar (price/tags left, stepper right) + Desktop right stepper */}
-                        <div className="flex items-center justify-between gap-3 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-border/60 pl-6 sm:pl-0 shrink-0">
-                          <div className="flex sm:hidden flex-wrap items-center gap-2">
+                        {/* Unified metadata row + stepper */}
+                        <div className="flex items-center justify-between gap-2.5 pt-2.5 border-t border-border/60 pl-6">
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                             <span className="font-extrabold text-forest-text text-lg tabular-nums">
                               ₹{item.price}
                             </span>
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-secondary bg-soft-beige px-2 py-0.5 rounded-full">
                               <Users className="w-3 h-3 text-text-muted" aria-hidden="true" />
-                              {item.serves}
+                              {t("serves", { count: item.serves })}
                             </span>
                             {item.minOrder && (
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-warning bg-warning-soft border border-warning-border px-2 py-0.5 rounded-full">
-                                Min {item.minOrder}
+                                {t("minOrder", { count: item.minOrder })}
                               </span>
                             )}
                           </div>
@@ -663,10 +860,10 @@ export default function FoodOrderForm() {
                 <Search className="w-6 h-6" aria-hidden="true" />
               </div>
               <p className="font-bold text-text-main text-base sm:text-lg mb-1">
-                No dishes found for &ldquo;{searchQuery}&rdquo;
+                {t("noDishesFound", { query: searchQuery })}
               </p>
               <p className="text-sm text-text-secondary mb-4">
-                Try searching for Paneer, Manchurian, Rice, or Chapathi.
+                {t("searchHint")}
               </p>
               <button
                 type="button"
@@ -682,13 +879,40 @@ export default function FoodOrderForm() {
       </div>
 
       {/* Floating Checkout Footer */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 px-3 sm:px-4 pb-4 sm:pb-5 pt-3 pointer-events-none">
+      <div className="fixed bottom-0 left-0 right-0 z-40 px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
         <div className="max-w-3xl mx-auto pointer-events-auto">
           <div
             className={`bg-warm-white/95 backdrop-blur-xl border border-border-strong p-3.5 sm:p-4 rounded-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col ${
-              isCartOpen && cartEntries.length > 0 ? "gap-3.5 max-h-[75vh]" : "gap-0"
+              isCartOpen && cartEntries.length > 0 ? "gap-3.5 max-h-[75vh]" : "gap-2.5"
             }`}
           >
+            {/* Slim 1-line free-delivery nudge strip when cart has items */}
+            {cartEntries.length > 0 && (
+              <div
+                className={`flex items-center justify-between gap-2 text-xs font-semibold px-2.5 py-1.5 rounded-xl border ${
+                  deliveryFee > 0
+                    ? "bg-soft-beige/80 border-border text-text-secondary"
+                    : "bg-success-soft/60 border-success/30 text-success"
+                }`}
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {deliveryFee === 0 && (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="truncate">
+                    {deliveryFee > 0
+                      ? t("freeDeliveryNudge", { amount: amountForFreeDelivery })
+                      : t("freeDeliveryUnlocked")}
+                  </span>
+                </div>
+                {deliveryFee > 0 && (
+                  <span className="tabular-nums text-[11px] font-bold text-forest-text shrink-0">
+                    ₹{subTotal} / ₹{FREE_DELIVERY_THRESHOLD}
+                  </span>
+                )}
+              </div>
+            )}
+
             {/* Expandable Cart Drawer */}
             <div
               id="food-cart-drawer"
@@ -706,39 +930,34 @@ export default function FoodOrderForm() {
                       {totalItemsCount}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsCartOpen(false)}
-                    aria-label="Collapse order details"
-                    className="text-text-secondary hover:text-text-main p-1.5 bg-soft-beige rounded-full hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
-                  >
-                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleClearCart}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-danger hover:bg-danger-soft/50 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      {t("clearCart")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsCartOpen(false)}
+                      aria-label="Collapse order details"
+                      className="text-text-secondary hover:text-text-main p-1.5 bg-soft-beige rounded-full hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+                    >
+                      <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Free Delivery Progress Bar */}
-                <div className="mb-3.5 px-3 py-2.5 rounded-2xl bg-soft-beige/70 border border-border/80">
-                  {deliveryFee > 0 ? (
-                    <>
-                      <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1.5">
-                        <span>Add ₹{amountForFreeDelivery} more for free delivery</span>
-                        <span className="tabular-nums text-forest-text">
-                          ₹{subTotal} / ₹{FREE_DELIVERY_THRESHOLD}
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-forest-solid transition-all duration-300"
-                          style={{ width: `${freeDeliveryProgress}%` }}
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <div className="flex items-center gap-2 text-xs font-bold text-success">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Free delivery unlocked (orders ₹{FREE_DELIVERY_THRESHOLD}+)</span>
-                    </div>
-                  )}
+                <div className="mb-3.5 px-3 py-2 rounded-2xl bg-soft-beige/70 border border-border/80">
+                  <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-forest-solid transition-all duration-300"
+                      style={{ width: `${freeDeliveryProgress}%` }}
+                    />
+                  </div>
                 </div>
 
                 {/* Cart Line Items with inline quick stepper */}
@@ -747,7 +966,9 @@ export default function FoodOrderForm() {
                     <div key={name} className="flex items-center justify-between gap-3 text-sm py-1 px-1">
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-text-main truncate">{name}</p>
-                        <p className="text-xs text-text-muted tabular-nums">₹{getPrice(name)} each</p>
+                        <p className="text-xs text-text-muted tabular-nums">
+                          {t("eachPrice", { price: getPrice(name) })}
+                        </p>
                       </div>
                       <div className="flex items-center gap-2.5 shrink-0">
                         <div className="flex items-center rounded-xl bg-soft-beige border border-border p-0.5">
@@ -779,7 +1000,7 @@ export default function FoodOrderForm() {
                   ))}
                   {deliveryFee > 0 && (
                     <div className="flex justify-between items-center text-xs sm:text-sm pt-2 border-t border-border/80 px-1">
-                      <span className="font-medium text-text-secondary">Delivery Fee</span>
+                      <span className="font-medium text-text-secondary">{t("deliveryFee")}</span>
                       <span className="text-text-main font-bold tabular-nums">₹{deliveryFee}</span>
                     </div>
                   )}
@@ -800,7 +1021,7 @@ export default function FoodOrderForm() {
                     placeholder={t("specialInstructionsPlaceholder")}
                     value={specialInstructions}
                     onChange={(e) => setSpecialInstructions(e.target.value)}
-                    className="w-full bg-soft-beige/80 rounded-2xl p-3 text-sm border border-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
+                    className="w-full bg-soft-beige/80 rounded-2xl p-3 text-sm border border-control-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
                   />
                 </div>
               </div>
@@ -833,7 +1054,9 @@ export default function FoodOrderForm() {
                       ₹{totalAmount}
                     </span>
                     {deliveryFee === 0 && (
-                      <span className="text-[11px] font-bold text-success hidden sm:inline">Free delivery</span>
+                      <span className="text-[11px] font-bold text-success hidden sm:inline">
+                        {t("freeDeliveryLabel")}
+                      </span>
                     )}
                   </div>
                 </button>
@@ -849,7 +1072,7 @@ export default function FoodOrderForm() {
               <button
                 type="button"
                 onClick={handleCheckoutClick}
-                className={`flex items-center justify-center gap-2 py-3 px-4 sm:px-5 rounded-2xl font-bold text-[13px] sm:text-sm whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp ${
+                className={`flex items-center justify-center gap-2 py-3 px-4 sm:px-5 rounded-2xl font-bold text-[13px] sm:text-sm max-w-[58%] sm:max-w-none text-center leading-tight shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp ${
                   isOrderValid
                     ? `bg-whatsapp hover:bg-whatsapp-hover text-white shadow-lg shadow-whatsapp/25 hover:-translate-y-0.5 ${
                         isAnimating ? "scale-105" : "scale-100"
@@ -875,7 +1098,7 @@ export default function FoodOrderForm() {
       >
         <div className="flex items-center justify-between gap-3 mb-4">
           <h2 id="food-confirm-title" className="text-xl font-black text-forest-text">
-            Confirm Your Order
+            {t("confirmOrderTitle")}
           </h2>
           <button
             type="button"
@@ -890,24 +1113,24 @@ export default function FoodOrderForm() {
         <div className="space-y-4 mb-6">
           <div className="bg-soft-beige/65 rounded-2xl p-4 text-sm border border-border">
             <div className="grid grid-cols-2 gap-y-2 gap-x-4 mb-4 text-[13px]">
-              <div className="text-text-muted font-medium">Name</div>
+              <div className="text-text-muted font-medium">{t("nameLabel")}</div>
               <div className="font-bold text-text-main text-right truncate">{customerName.trim()}</div>
               <div className="text-text-muted font-medium">{t("dateLabel")}</div>
-              <div className="font-bold text-text-main text-right">{formatDisplayDate(date)}</div>
-              <div className="text-text-muted font-medium">Meal</div>
+              <div className="font-bold text-text-main text-right">{formatDisplayDate(date, locale)}</div>
+              <div className="text-text-muted font-medium">{t("mealLabel")}</div>
               <div className="font-bold text-text-main flex items-center justify-end gap-1.5">
                 {meal === "Lunch" ? (
                   <Sun className="w-3.5 h-3.5 text-warning" aria-hidden="true" />
                 ) : meal === "Dinner" ? (
                   <Moon className="w-3.5 h-3.5 text-info" aria-hidden="true" />
                 ) : null}
-                {meal}
+                {meal === "Lunch" ? t("lunch") : meal === "Dinner" ? t("dinner") : meal}
               </div>
             </div>
 
             <div className="border-t border-border pt-3 mt-3">
               <div className="font-bold mb-2 text-xs uppercase tracking-wider text-text-muted">
-                Order Details
+                {t("orderDetailsLabel")}
               </div>
               <div className="space-y-2 max-h-[30vh] overflow-y-auto pr-1 no-scrollbar">
                 {cartEntries.map(([name, qty]) => (
@@ -926,18 +1149,18 @@ export default function FoodOrderForm() {
 
             <div className="border-t border-border pt-3 mt-3 space-y-2">
               <div className="flex justify-between items-center text-[13px] font-medium text-text-secondary">
-                <span>Subtotal</span>
+                <span>{t("subtotal")}</span>
                 <span className="tabular-nums">₹{subTotal}</span>
               </div>
               {deliveryFee > 0 ? (
                 <div className="flex justify-between items-center text-[13px] font-medium text-text-secondary">
-                  <span>Delivery Fee</span>
+                  <span>{t("deliveryFee")}</span>
                   <span className="tabular-nums">₹{deliveryFee}</span>
                 </div>
               ) : (
                 <div className="flex justify-between items-center text-[13px] font-semibold text-success">
-                  <span>Delivery Fee</span>
-                  <span>Free</span>
+                  <span>{t("deliveryFee")}</span>
+                  <span>{t("free")}</span>
                 </div>
               )}
               <div className="flex justify-between items-center text-lg font-black text-forest-text pt-2 border-t border-border/70">
@@ -948,7 +1171,7 @@ export default function FoodOrderForm() {
               {deliveryFee > 0 && (
                 <div className="text-[11px] text-text-secondary mt-2 bg-forest-soft p-2.5 rounded-xl flex items-start gap-2 border border-forest-border">
                   <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-forest-text" aria-hidden="true" />
-                  <span>A delivery fee of ₹{DELIVERY_FEE_AMOUNT} applies for orders below ₹{FREE_DELIVERY_THRESHOLD}.</span>
+                  <span>{t("deliveryFeeNotice")}</span>
                 </div>
               )}
             </div>
@@ -970,7 +1193,7 @@ export default function FoodOrderForm() {
             onClick={() => setIsConfirmModalOpen(false)}
             className="flex-1 py-3.5 rounded-xl font-bold text-text-secondary bg-soft-beige hover:bg-muted border border-border transition-colors cursor-pointer"
           >
-            Cancel
+            {t("cancel")}
           </button>
           <button
             type="button"
@@ -978,10 +1201,48 @@ export default function FoodOrderForm() {
             className="flex-[2] flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-white bg-whatsapp hover:bg-whatsapp-hover shadow-lg shadow-whatsapp/30 transition-all hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
           >
             <Send className="w-5 h-5" aria-hidden="true" />
-            Confirm &amp; Send
+            {t("confirmAndSend")}
           </button>
         </div>
       </Modal>
+
+      {/* Bottom Confetti Celebration when Free Delivery (₹600+) is Unlocked */}
+      <AnimatePresence>
+        {confettiBurstId !== null && (
+          <div
+            key={confettiBurstId}
+            className="fixed inset-x-0 bottom-0 h-[55vh] pointer-events-none z-50 overflow-hidden"
+            aria-hidden="true"
+          >
+            {CONFETTI_PIECES.map((piece) => (
+              <m.span
+                key={piece.id}
+                initial={{ opacity: 0, x: 0, y: 0, scale: 0.4, rotate: 0 }}
+                animate={{
+                  opacity: [0, 1, 1, 0],
+                  x: piece.driftX,
+                  y: piece.riseY,
+                  scale: [0.4, 1, 0.9],
+                  rotate: piece.rotate,
+                }}
+                transition={{
+                  duration: 1.35,
+                  delay: piece.delay,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                style={{
+                  left: `${piece.leftPct}%`,
+                  bottom: "16px",
+                  backgroundColor: piece.color,
+                }}
+                className={`absolute block ${
+                  piece.isCircle ? "w-2.5 h-2.5 rounded-full" : "w-2 h-3.5 rounded-[2px]"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

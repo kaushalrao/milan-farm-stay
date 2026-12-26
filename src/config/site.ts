@@ -76,6 +76,7 @@ export const STORAGE_KEYS = {
   customerName: "mfs_customerName",
   meal: "mfs_meal",
   instructions: "mfs_instructions",
+  foodCart: "mfs_food_cart_v1",
   itineraryCustomization: "mfs_itinerary_custom_v1",
   recentSearches: "milan_recent_searches",
   biodiversityCache: "milan_biodiversity_cache_v2",
