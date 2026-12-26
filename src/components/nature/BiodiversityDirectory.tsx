@@ -356,67 +356,54 @@ export default function BiodiversityDirectory() {
         maxWidthClass="max-w-7xl"
       />
 
-      <main className="min-h-screen bg-cream text-text-main overflow-x-clip pt-6 md:pt-8 pb-24 md:pb-16">
+      <main className="min-h-screen bg-cream text-text-main overflow-x-clip pt-4 md:pt-5 pb-24 md:pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          {/* Editorial "Estate Field Guide" Hero Card */}
-          <section className="bg-warm-white border border-border rounded-3xl p-5 sm:p-7 md:p-8 shadow-sm mb-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-soft text-forest-text border border-forest-border text-xs font-semibold uppercase tracking-wider mb-3">
-              <Leaf className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{t("radiusBadge")}</span>
-            </div>
+          {/* Compact Informative Status & Refresh Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-secondary">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Binoculars className="w-3.5 h-3.5 text-forest-text shrink-0" aria-hidden="true" />
+                <span>{t("poweredBy")}</span>
+              </span>
 
-            <h1 className="font-serif text-2xl sm:text-4xl font-bold text-dark tracking-tight mb-2">
-              {t("pageTitle")}
-            </h1>
-
-            <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-2xl">
-              {t("pageSubtitle")}
-            </p>
-
-            {/* Meta & Action Strip */}
-            <div className="border-t border-border pt-4 mt-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-soft-beige/60 border border-border">
-                  <Binoculars className="w-3.5 h-3.5 text-forest-text shrink-0" aria-hidden="true" />
-                  <span>{t("poweredBy")}</span>
-                </span>
-
-                {!loading && observations.length > 0 && (
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-soft-beige border border-border font-semibold text-dark tabular-nums">
+              {!loading && observations.length > 0 && (
+                <>
+                  <span aria-hidden="true" className="text-border-strong">·</span>
+                  <span className="font-semibold text-dark tabular-nums">
                     {t("speciesCount", { count: observations.length })}
                   </span>
-                )}
+                </>
+              )}
 
-                {(source === "cache" || source === "memory") && (
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-forest-soft text-forest-text border border-forest-border font-medium">
-                    {t("cachedNotice")}
-                  </span>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => void loadObservations(true)}
-                disabled={loading || refreshing}
-                className="min-h-[40px] px-3.5 rounded-xl bg-control hover:bg-control-hover border border-control-border text-xs font-semibold inline-flex items-center gap-1.5 text-text-main transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`}
-                  aria-hidden="true"
-                />
-                <span>{t("refreshLabel")}</span>
-              </button>
+              {(source === "cache" || source === "memory") && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-forest-soft text-forest-text text-[11px] font-medium">
+                  {t("cachedNotice")}
+                </span>
+              )}
             </div>
 
-            {refreshFailed && observations.length > 0 && (
-              <p
-                role="status"
-                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-warning-soft text-warning border border-warning-border text-xs font-medium"
-              >
-                {t("refreshFailedNotice")}
-              </p>
-            )}
-          </section>
+            <button
+              type="button"
+              onClick={() => void loadObservations(true)}
+              disabled={loading || refreshing}
+              className="min-h-[34px] px-3 rounded-full bg-warm-white hover:bg-soft-beige border border-border text-xs font-semibold inline-flex items-center gap-1.5 text-text-secondary hover:text-dark transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span>{t("refreshLabel")}</span>
+            </button>
+          </div>
+
+          {refreshFailed && observations.length > 0 && (
+            <p
+              role="status"
+              className="mb-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-warning-soft text-warning border border-warning-border text-xs font-medium"
+            >
+              {t("refreshFailedNotice")}
+            </p>
+          )}
 
           {/* Sticky Search + Category Filter Bar */}
           <div
@@ -507,9 +494,6 @@ export default function BiodiversityDirectory() {
                       <div className="h-4 sm:h-5 bg-soft-beige rounded-md w-3/4" />
                       <div className="h-3 bg-soft-beige rounded-md w-1/2" />
                       <div className="h-3 bg-soft-beige rounded-md w-2/3 mt-2" />
-                      <div className="pt-2.5 border-t border-border">
-                        <div className="h-3.5 bg-soft-beige rounded-md w-1/2" />
-                      </div>
                     </div>
                   </div>
                 ))}

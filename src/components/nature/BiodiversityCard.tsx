@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Bird, Bug, ExternalLink, Leaf, Loader2, MapPin, PawPrint } from "lucide-react";
+import { Bird, Bug, Leaf, Loader2, MapPin, PawPrint } from "lucide-react";
 import type { BiodiversityGroup, BiodiversityObservation } from "@/utils/inaturalist";
 
 interface BiodiversityCardProps {
@@ -72,7 +72,7 @@ export default function BiodiversityCard({ observation, onSelect }: Biodiversity
       <button
         type="button"
         onClick={() => onSelect?.(observation)}
-        className="text-left w-full flex flex-col flex-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text rounded-t-2xl"
+        className="text-left w-full flex flex-col flex-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text rounded-2xl"
       >
         {/* 4:3 Species Thumbnail with lazy loading, shimmer loader, and graceful fallback */}
         <div className="aspect-[4/3] w-full bg-soft-beige relative overflow-hidden shrink-0">
@@ -152,20 +152,6 @@ export default function BiodiversityCard({ observation, onSelect }: Biodiversity
           )}
         </div>
       </button>
-
-      {/* Footer External Link (kept outside button to avoid nested interactive elements) */}
-      <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-2 border-t border-border flex items-center justify-between gap-2">
-        <a
-          href={observation.observationUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest-text hover:underline rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
-        >
-          <span>{t("viewOnINaturalist")}</span>
-          <span className="sr-only"> ({observation.commonName})</span>
-          <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        </a>
-      </div>
     </article>
   );
 }

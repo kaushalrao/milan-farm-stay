@@ -66,10 +66,15 @@ export default function SubpageHeader({
           ) : (
             <Link
               href={backHref}
-              className={`group flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-text-main ${accentHoverClass} transition-colors min-w-0 shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass}`}
+              aria-label={backLabel || "Go back"}
+              className={`group flex items-center gap-1.5 sm:gap-2 p-1.5 -ml-1.5 sm:p-0 sm:ml-0 text-xs sm:text-sm font-semibold text-text-main ${accentHoverClass} transition-colors min-w-0 shrink-0 rounded-full sm:rounded-md hover:bg-soft-beige sm:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass}`}
             >
               <i className="ph-bold ph-arrow-left text-base sm:text-lg transition-transform duration-200 group-hover:-translate-x-1 shrink-0" aria-hidden="true" />
-              {backLabel && <span className="truncate">{backLabel}</span>}
+              {backLabel && (
+                <span className={title ? "hidden sm:inline truncate" : "truncate"}>
+                  {backLabel}
+                </span>
+              )}
             </Link>
           )}
 
