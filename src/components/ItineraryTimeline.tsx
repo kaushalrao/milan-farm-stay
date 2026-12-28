@@ -246,12 +246,6 @@ function CompactStopCard({
         className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/45 via-black/15 to-transparent z-[5]"
         aria-hidden="true"
       />
-      {hasDetails && (
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/45 to-transparent z-[5]"
-          aria-hidden="true"
-        />
-      )}
 
       {/* Number Badge + Category Pill */}
       <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
@@ -272,20 +266,6 @@ function CompactStopCard({
           </span>
         )}
       </div>
-
-      {/* Subtle Interactive Hint on Photo Banner */}
-      {hasDetails && (
-        <span className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white/95 text-[10.5px] font-semibold shadow-sm transition-colors group-hover:bg-black/70">
-          <i className="ph-fill ph-sparkle text-[10.5px] text-amber-300" aria-hidden="true"></i>
-          <span>{t("tipsIncluded")}</span>
-          <i
-            className={`ph-bold ph-caret-down text-[10px] transition-transform duration-200 ${
-              isExpanded ? "rotate-180" : ""
-            }`}
-            aria-hidden="true"
-          ></i>
-        </span>
-      )}
 
       {stop.img && (
         <Image
@@ -384,85 +364,44 @@ function CompactStopCard({
                 <h4 className="font-serif text-[17.5px] sm:text-[19px] leading-snug tracking-[-0.01em] font-bold text-dark">
                   {stop.title}
                 </h4>
-
-                {canSkip && onToggleSkip && (
-                  <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={onToggleSkip}
-                      disabled={disableSkip}
-                      aria-pressed={false}
-                      title={
-                        disableSkip
-                          ? t("keepOneStopHint")
-                          : t("skipStopHint")
-                      }
-                      className="inline-flex items-center gap-1 min-h-[32px] px-3 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-control text-text-secondary border-control-border hover:bg-warning-soft hover:text-warning hover:border-warning-border focus-visible:outline-2 focus-visible:outline-airbnb-coral"
-                    >
-                      <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{t("skipStop")}</span>
-                    </button>
-                  </div>
-                )}
               </div>
 
               {schedule ? (
-            <div className="bg-soft-beige/60 border border-border rounded-xl px-3 py-2.5 flex flex-col gap-1.5">
-              {/* Tier 1: Clock Window + Driving Leg */}
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-dark tabular-nums">
-                  <i className="ph-fill ph-clock-countdown text-[14px] text-forest-text shrink-0" aria-hidden="true"></i>
-                  <span>
-                    {schedule.driveMinutes === 0 && schedule.visitMinutes === 0
-                      ? `${t("departLabel")} ${formatClockTime(schedule.departureMin)}`
-                      : schedule.visitMinutes === 0 && schedule.bufferMinutes === 0
-                        ? `${t("arriveLabel")} ${formatClockTime(schedule.arrivalMin)}`
-                        : `${formatClockTime(schedule.arrivalMin)} – ${formatClockTime(schedule.departureMin)}`}
-                  </span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-text-secondary tabular-nums">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-dark">
+                <i className="ph-fill ph-clock-countdown text-[14px] text-forest-text shrink-0" aria-hidden="true"></i>
+                <span>
+                  {schedule.driveMinutes === 0 && schedule.visitMinutes === 0
+                    ? `${t("departLabel")} ${formatClockTime(schedule.departureMin)}`
+                    : schedule.visitMinutes === 0 && schedule.bufferMinutes === 0
+                      ? `${t("arriveLabel")} ${formatClockTime(schedule.arrivalMin)}`
+                      : `${formatClockTime(schedule.arrivalMin)} – ${formatClockTime(schedule.departureMin)}`}
                 </span>
+              </span>
 
-                {(liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0) ||
-                stop.drivingTime ? (
+              {((liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0) ||
+                stop.drivingTime) && (
+                <>
+                  <span className="text-text-muted" aria-hidden="true">·</span>
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-secondary bg-warm-white border border-border px-2.5 py-0.5 rounded-full shrink-0 tabular-nums"
+                    className="inline-flex items-center gap-1 font-medium"
                     title={stop.drivingTime || t("liveDriveLabel")}
                   >
                     <i className="ph-bold ph-car text-[12px] text-text-muted shrink-0" aria-hidden="true"></i>
                     <span>
                       {liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0
-                        ? `~${formatDistanceKm(liveLeg.distanceMeters)} · ${formatDurationShort(liveLeg.durationSeconds)}`
+                        ? `~${formatDistanceKm(liveLeg.distanceMeters)}, ${formatDurationShort(liveLeg.durationSeconds)}`
                         : stop.drivingTime}
                     </span>
                   </span>
-                ) : null}
-              </div>
+                </>
+              )}
 
-              {/* Tier 2: Visit Duration + Buffer + Morning Hint */}
-              {((stop.duration && stop.duration !== "N/A") ||
-                schedule.bufferMinutes > 0 ||
-                schedule.isPastIdealWindow) && (
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 border-t border-border text-[11.5px]">
-                  <div className="flex flex-wrap items-center gap-1.5 font-medium text-text-secondary">
-                    {stop.duration && stop.duration !== "N/A" && (
-                      <span>{stop.duration}</span>
-                    )}
-                    {stop.duration && stop.duration !== "N/A" && schedule.bufferMinutes > 0 && (
-                      <span className="text-text-muted" aria-hidden="true">•</span>
-                    )}
-                    {schedule.bufferMinutes > 0 && (
-                      <span>
-                        +{schedule.bufferMinutes}m {t("bufferSuffix")}
-                      </span>
-                    )}
-                  </div>
-
-                  {schedule.isPastIdealWindow && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-soft text-warning border border-warning-border text-[10.5px] font-semibold">
-                      <i className="ph-fill ph-sun-horizon text-[11px]" aria-hidden="true"></i>
-                      <span>{t("lateArrivalHint")}</span>
-                    </span>
-                  )}
-                </div>
+              {schedule.isPastIdealWindow && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-soft text-warning border border-warning-border text-[10.5px] font-semibold">
+                  <i className="ph-fill ph-sun-horizon text-[11px]" aria-hidden="true"></i>
+                  <span>{t("lateArrivalHint")}</span>
+                </span>
               )}
             </div>
           ) : (
@@ -490,28 +429,38 @@ function CompactStopCard({
 
           {/* Action Bar */}
           <footer className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-2">
-            {hasDetails ? (
-              <button
-                type="button"
-                onClick={() => setIsExpanded((prev) => !prev)}
-                aria-expanded={isExpanded}
-                className={`text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap ${
-                  isExpanded
-                    ? "bg-inverted text-inverted-fg border-inverted shadow-xs"
-                    : "bg-soft-beige/80 text-text-secondary border-transparent hover:bg-muted hover:text-dark"
-                }`}
-              >
-                <i
-                  className={`ph-bold ph-caret-down text-[12px] transition-transform duration-200 ${
-                    isExpanded ? "rotate-180" : ""
-                  }`}
-                  aria-hidden="true"
-                ></i>
-                <span>{toggleLabel}</span>
-              </button>
-            ) : (
-              <span />
-            )}
+            <div className="flex items-center gap-1">
+              {hasDetails && (
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded((prev) => !prev)}
+                  aria-expanded={isExpanded}
+                  className="text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-full border border-transparent bg-transparent text-text-secondary hover:bg-soft-beige hover:text-dark transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap"
+                >
+                  <i
+                    className={`ph-bold ph-caret-down text-[12px] transition-transform duration-200 ${
+                      isExpanded ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  ></i>
+                  <span>{toggleLabel}</span>
+                </button>
+              )}
+
+              {canSkip && onToggleSkip && (
+                <button
+                  type="button"
+                  onClick={onToggleSkip}
+                  disabled={disableSkip}
+                  aria-pressed={false}
+                  title={disableSkip ? t("keepOneStopHint") : t("skipStopHint")}
+                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed text-text-muted hover:bg-warning-soft hover:text-warning focus-visible:outline-2 focus-visible:outline-airbnb-coral"
+                >
+                  <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t("skipStop")}</span>
+                </button>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
               {typeof stop.lat === "number" && typeof stop.lng === "number" && (
