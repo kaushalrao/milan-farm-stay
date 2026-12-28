@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
@@ -22,6 +22,12 @@ const playfair = Playfair_Display({
   variable: "--font-serif",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -61,7 +67,7 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="min-h-screen flex flex-col bg-cream text-text-main font-sans overflow-x-hidden">
+      <body className="min-h-screen flex flex-col bg-cream text-text-main font-sans overflow-x-clip">
         <NextIntlClientProvider messages={rootMessages}>
           <SerwistProvider
             swUrl="/serwist/sw.js"

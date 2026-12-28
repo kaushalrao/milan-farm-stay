@@ -815,7 +815,7 @@ export default function FoodOrderForm() {
             </div>
           </search>
 
-          <nav aria-label="Menu categories" className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 py-0.5">
+          <nav aria-label="Menu categories" className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-proximity scroll-px-4 md:scroll-px-0 -mx-4 px-4 md:mx-0 md:px-0 py-0.5">
             {CATEGORIES.map((category) => {
               const isSelected = activeCategory === category && !searchQuery;
               return (
@@ -841,7 +841,7 @@ export default function FoodOrderForm() {
         {/* Menu Items */}
         <div
           ref={menuSectionRef}
-          className={`px-4 md:px-6 pt-4 sm:pt-6 space-y-6 sm:space-y-8 pb-36 transition-colors ${
+          className={`px-4 md:px-6 pt-4 sm:pt-6 space-y-6 sm:space-y-8 pb-44 sm:pb-40 transition-colors ${
             highlightField === "menu" ? "ring-2 ring-danger/30 rounded-3xl" : ""
           }`}
         >
@@ -979,8 +979,8 @@ export default function FoodOrderForm() {
       <div
         className={`fixed bottom-0 left-0 right-0 z-40 pointer-events-none ${
           isCartOpen && cartEntries.length > 0
-            ? "px-0 sm:px-4 pt-3 pb-0 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-            : "px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            ? "px-0 sm:px-4 pt-3 pb-0 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+            : "px-3 sm:px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
         }`}
       >
         <div className="max-w-3xl mx-auto pointer-events-auto">
@@ -989,7 +989,7 @@ export default function FoodOrderForm() {
               cartEntries.length === 0
                 ? "rounded-3xl px-3 py-2 sm:px-4 sm:py-2.5 gap-0"
                 : isCartOpen
-                ? "rounded-t-3xl rounded-b-none sm:rounded-3xl p-3.5 sm:p-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-4 gap-3.5 max-h-[80vh]"
+                ? "rounded-t-3xl rounded-b-none sm:rounded-3xl p-3.5 sm:p-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-4 gap-3.5 max-h-[80dvh]"
                 : "rounded-3xl p-3.5 sm:p-4 gap-2.5"
             }`}
           >
