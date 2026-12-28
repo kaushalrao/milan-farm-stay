@@ -989,33 +989,55 @@ export default function FoodOrderForm() {
               cartEntries.length === 0
                 ? "rounded-3xl px-3 py-2 sm:px-4 sm:py-2.5 gap-0"
                 : isCartOpen
-                ? "rounded-t-3xl rounded-b-none sm:rounded-3xl p-3.5 sm:p-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-4 gap-3.5 max-h-[80dvh]"
+                ? "rounded-t-3xl rounded-b-none sm:rounded-3xl p-3.5 sm:p-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-4 gap-2.5 sm:gap-3 max-h-[80dvh]"
                 : "rounded-3xl p-3.5 sm:p-4 gap-2.5"
             }`}
           >
-            {/* Slim 1-line free-delivery nudge strip when cart has items */}
+            {/* Native drag-handle pill at the very top of the mobile bottom sheet */}
+            {isCartOpen && cartEntries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(false)}
+                aria-label="Collapse order details"
+                className="w-full flex justify-center -mt-1 pb-0.5 sm:hidden cursor-pointer touch-manipulation"
+              >
+                <span className="w-10 h-1 rounded-full bg-border-strong" aria-hidden="true" />
+              </button>
+            )}
+
+            {/* Slim free-delivery nudge strip (with progress bar only while below ₹600) */}
             {cartEntries.length > 0 && (
               <div
-                className={`flex items-center justify-between gap-2 text-xs font-semibold px-2.5 py-1.5 rounded-xl border ${
+                className={`flex flex-col gap-1.5 text-xs font-semibold px-3 py-2 rounded-2xl border ${
                   deliveryFee > 0
                     ? "bg-soft-beige/80 border-border text-text-secondary"
                     : "bg-success-soft/60 border-success/30 text-success"
                 }`}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  {deliveryFee === 0 && (
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {deliveryFee === 0 && (
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="truncate">
+                      {deliveryFee > 0
+                        ? t("freeDeliveryNudge", { amount: amountForFreeDelivery })
+                        : t("freeDeliveryUnlocked")}
+                    </span>
+                  </div>
+                  {deliveryFee > 0 && (
+                    <span className="tabular-nums text-[11px] font-bold text-forest-text shrink-0">
+                      ₹{subTotal} / ₹{FREE_DELIVERY_THRESHOLD}
+                    </span>
                   )}
-                  <span className="truncate">
-                    {deliveryFee > 0
-                      ? t("freeDeliveryNudge", { amount: amountForFreeDelivery })
-                      : t("freeDeliveryUnlocked")}
-                  </span>
                 </div>
                 {deliveryFee > 0 && (
-                  <span className="tabular-nums text-[11px] font-bold text-forest-text shrink-0">
-                    ₹{subTotal} / ₹{FREE_DELIVERY_THRESHOLD}
-                  </span>
+                  <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-forest-solid transition-all duration-300"
+                      style={{ width: `${freeDeliveryProgress}%` }}
+                    />
+                  </div>
                 )}
               </div>
             )}
@@ -1028,15 +1050,7 @@ export default function FoodOrderForm() {
               }`}
               aria-hidden={!(isCartOpen && cartEntries.length > 0)}
             >
-              <button
-                type="button"
-                onClick={() => setIsCartOpen(false)}
-                aria-label="Collapse order details"
-                className="w-full flex justify-center pt-0.5 pb-2.5 sm:hidden cursor-pointer touch-manipulation"
-              >
-                <span className="w-10 h-1 rounded-full bg-border-strong" aria-hidden="true" />
-              </button>
-              <div className="pt-1 pb-3 border-b border-border">
+              <div className="pt-0.5 pb-3 border-b border-border">
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div className="flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-forest-text" aria-hidden="true" />
@@ -1062,16 +1076,6 @@ export default function FoodOrderForm() {
                     >
                       <ChevronDown className="w-4 h-4" aria-hidden="true" />
                     </button>
-                  </div>
-                </div>
-
-                {/* Free Delivery Progress Bar */}
-                <div className="mb-3.5 px-3 py-2 rounded-2xl bg-soft-beige/70 border border-border/80">
-                  <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-forest-solid transition-all duration-300"
-                      style={{ width: `${freeDeliveryProgress}%` }}
-                    />
                   </div>
                 </div>
 
