@@ -41,16 +41,11 @@ export default function HomeCook() {
       title={t("title")}
       subtitleIcon="ph-chef-hat"
       subtitle={t("cookName")}
-      headerBadges={
-        <>
-          <span className="inline-flex items-center gap-1 bg-success-soft text-success border border-success-border text-[10.5px] font-semibold px-2 py-0.5 rounded-full">
-            {t("pureVeg")}
-          </span>
-          <span className="inline-flex items-center gap-1 bg-warning-soft text-warning border border-warning-border text-[10.5px] font-bold px-2 py-0.5 rounded-full tabular-nums">
-            <i className="ph-fill ph-star text-[10px]" aria-hidden="true" />
-            <span>5.0</span>
-          </span>
-        </>
+      subtitleBadge={
+        <span className="inline-flex items-center gap-0.5 bg-warning-soft text-warning border border-warning-border text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums shrink-0">
+          <i className="ph-fill ph-star text-[9px]" aria-hidden="true" />
+          <span>5.0</span>
+        </span>
       }
       details={[
         {

@@ -87,6 +87,7 @@ interface ServiceCardProps {
   title: string;
   subtitleIcon?: string;
   subtitle: string;
+  subtitleBadge?: ReactNode;
   headerBadges?: ReactNode;
   details?: ServiceCardDetailItem[];
   mobileContent?: ReactNode;
@@ -104,6 +105,7 @@ export default function ServiceCard({
   title,
   subtitleIcon,
   subtitle,
+  subtitleBadge,
   headerBadges,
   details = [],
   mobileContent,
@@ -159,6 +161,7 @@ export default function ServiceCard({
             >
               {subtitle}
             </span>
+            {subtitleBadge}
           </div>
           {headerBadges && (
             <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
