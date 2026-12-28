@@ -465,7 +465,9 @@ export default function FoodOrderForm() {
                   src="/images/prasad_chef.jpg"
                   alt={CONTACTS.prasadFood.name}
                   fill
-                  sizes="32px"
+                  sizes="(max-width: 640px) 96px, 112px"
+                  quality={80}
+                  loading="eager"
                   className="object-cover object-[52%_32%] scale-[1.45]"
                 />
               </m.div>
@@ -530,7 +532,9 @@ export default function FoodOrderForm() {
                     alt={CONTACTS.prasadFood.name}
                     fill
                     sizes="(max-width: 640px) 96px, 112px"
+                    quality={80}
                     priority
+                    fetchPriority="high"
                     className="object-cover object-[52%_32%] scale-[1.45]"
                   />
                 </m.div>
