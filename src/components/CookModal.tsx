@@ -13,7 +13,7 @@ export default function CookModal({
 }) {
   const whatsappHref = buildWhatsAppUrl(
     CONTACTS.prasadFood.whatsappNumber,
-    "Hi Prasad, we are staying at Milan Farm Stay and would like to pre-order meals."
+    "Hi Prasad, we're staying at Milan Farm Stay and would like to order a meal."
   );
 
   return (
@@ -39,8 +39,8 @@ export default function CookModal({
         Pre-order Meals
       </h3>
       <p className="text-text-secondary text-sm mb-6 leading-relaxed">
-        Please note that lunch and dinner require prior notice as meals are freshly prepared and are{" "}
-        <strong className="text-airbnb-coral font-bold">payable directly to vendor</strong>
+        Lunch and dinner are cooked fresh to order, so please reach out a few hours ahead. Payment goes{" "}
+        <strong className="text-airbnb-coral font-bold">directly to Prasad</strong>.
       </p>
       <div className="flex flex-col gap-3 w-full">
         <div className="grid grid-cols-2 gap-3">

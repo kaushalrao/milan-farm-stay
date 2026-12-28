@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import ServiceCard from "@/components/ui/ServiceCard";
@@ -16,7 +17,17 @@ export default function HomeCook() {
       id="home-cook"
       tone="success"
       watermarkIcon="ph-leaf"
-      icon={<i className="ph-fill ph-cooking-pot" aria-hidden="true" />}
+      iconContainerClassName="w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden shrink-0 ring-2 ring-success/25 ring-offset-2 ring-offset-warm-white relative"
+      icon={
+        <Image
+          src="/images/prasad_chef.jpg"
+          alt={t("cookName")}
+          fill
+          sizes="(max-width: 768px) 48px, 64px"
+          loading="lazy"
+          className="w-full h-full object-cover object-[52%_32%] scale-[1.45]"
+        />
+      }
       title={t("title")}
       subtitleIcon="ph-chef-hat"
       subtitle={t("cookName")}

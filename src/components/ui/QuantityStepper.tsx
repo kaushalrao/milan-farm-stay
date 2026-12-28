@@ -34,7 +34,7 @@ export default function QuantityStepper({
           disabled={!isActive}
           aria-label={`Decrease quantity for ${itemLabel}`}
           className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
-            isActive ? "hover:bg-black/20 cursor-pointer" : "opacity-50 cursor-not-allowed"
+            isActive ? "hover:bg-white/15 cursor-pointer" : "opacity-50 cursor-not-allowed"
           }`}
         >
           <Minus className="w-5 h-5" />
@@ -54,7 +54,7 @@ export default function QuantityStepper({
           onClick={onIncrement}
           aria-label={`Increase quantity for ${itemLabel}`}
           className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
-            isActive ? "hover:bg-black/20" : "hover:bg-muted text-text-main"
+            isActive ? "hover:bg-white/15" : "hover:bg-muted text-text-main"
           }`}
         >
           <Plus className="w-5 h-5" />

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
 import {
   Calendar,
   Send,
@@ -23,7 +25,9 @@ import {
   Pencil,
   Trash2,
   Star,
+  UtensilsCrossed,
   ChefHat,
+  Soup,
 } from "lucide-react";
 import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
@@ -36,6 +40,7 @@ import {
   safeLocalStorageSet,
   slugify,
 } from "@/utils/browser";
+import { useScrolled } from "@/hooks/useScrolled";
 import SubpageHeader from "./ui/SubpageHeader";
 import QuantityStepper from "./ui/QuantityStepper";
 import Modal from "./ui/Modal";
@@ -49,7 +54,7 @@ const DELIVERY_FEE_AMOUNT = 100;
 const REVIEW_KEYS = ["review1", "review2", "review3"] as const;
 
 const CONFETTI_PIECES = Array.from({ length: 24 }, (_, idx) => {
-  const colors = ["#157347", "#E05A47", "#D97706", "#2563EB", "#244234", "#F59E0B"];
+  const colors = ["#157347", "#E05A47", "#D97706", "#2563EB", "#68B98D", "#F59E0B"];
   const leftPct = 6 + ((idx * 3.85) % 88);
   const driftX = ((idx % 2 === 0 ? 1 : -1) * (24 + ((idx * 17) % 64)));
   const riseY = -(190 + ((idx * 29) % 180));
@@ -104,7 +109,10 @@ export default function FoodOrderForm() {
   const [reviewIndex, setReviewIndex] = useState(0);
   const [isReviewPaused, setIsReviewPaused] = useState(false);
   const prevSubTotalRef = useRef<number | null>(null);
+  const confettiStartTimerRef = useRef<number | null>(null);
+  const confettiEndTimerRef = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const isScrolled = useScrolled(88);
   const t = useTranslations("FoodOrderForm");
   const locale = useLocale();
 
@@ -283,6 +291,17 @@ export default function FoodOrderForm() {
   const totalAmount = subTotal + deliveryFee;
 
   useEffect(() => {
+    return () => {
+      if (confettiStartTimerRef.current !== null) {
+        window.clearTimeout(confettiStartTimerRef.current);
+      }
+      if (confettiEndTimerRef.current !== null) {
+        window.clearTimeout(confettiEndTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (!hasHydratedRef.current) {
       prevSubTotalRef.current = subTotal;
       return;
@@ -290,19 +309,23 @@ export default function FoodOrderForm() {
     const prev = prevSubTotalRef.current ?? 0;
     prevSubTotalRef.current = subTotal;
 
-    if (prev < FREE_DELIVERY_THRESHOLD && subTotal >= FREE_DELIVERY_THRESHOLD && !shouldReduceMotion) {
-      const startTimer = window.setTimeout(() => {
+    if (prev < FREE_DELIVERY_THRESHOLD && subTotal >= FREE_DELIVERY_THRESHOLD) {
+      if (confettiStartTimerRef.current !== null) {
+        window.clearTimeout(confettiStartTimerRef.current);
+      }
+      if (confettiEndTimerRef.current !== null) {
+        window.clearTimeout(confettiEndTimerRef.current);
+      }
+      confettiStartTimerRef.current = window.setTimeout(() => {
         setConfettiBurstId(Date.now());
+        confettiStartTimerRef.current = null;
       }, 0);
-      const endTimer = window.setTimeout(() => {
+      confettiEndTimerRef.current = window.setTimeout(() => {
         setConfettiBurstId(null);
-      }, 1600);
-      return () => {
-        window.clearTimeout(startTimer);
-        window.clearTimeout(endTimer);
-      };
+        confettiEndTimerRef.current = null;
+      }, 1700);
     }
-  }, [subTotal, shouldReduceMotion]);
+  }, [subTotal]);
   const isOrderValid = customerName.trim() !== "" && date !== "" && meal !== "" && cartEntries.length > 0;
   const showNameError = nameTouched && customerName.trim() === "";
 
@@ -357,7 +380,7 @@ export default function FoodOrderForm() {
 
   const handleConfirmOrder = () => {
     setIsConfirmModalOpen(false);
-    let message = `*New Food Order - Milan Farm Stay*\n`;
+    let message = `Hi Prasad, new food order from *Milan Farm Stay*:\n\n`;
     message += `Name: ${customerName.trim()}\n`;
     message += `Date: ${date}\n`;
     message += `Meal: ${meal}\n\n`;
@@ -373,10 +396,10 @@ export default function FoodOrderForm() {
       message += `\n*Delivery Fee: ₹${deliveryFee}*`;
     }
 
-    message += `\n\n*Total Payable: ₹${totalAmount}*`;
+    message += `\n\n*Total: ₹${totalAmount}*`;
 
     if (specialInstructions.trim()) {
-      message += `\n\n*Special Instructions:*\n${specialInstructions.trim()}`;
+      message += `\n\n*Note:*\n${specialInstructions.trim()}`;
     }
 
     openWhatsApp(VENDOR_PHONE_NUMBER, message);
@@ -412,35 +435,99 @@ export default function FoodOrderForm() {
         titleColorClass="text-forest-text"
         surfaceClass="bg-cream/95"
         showLanguageSelect
+        showLeadingIconOnMobile={isScrolled}
         leadingIcon={
-          <div className="w-8 h-8 rounded-full bg-forest-soft flex items-center justify-center border border-forest-border">
-            <Leaf className="w-4 h-4 text-forest-text" />
-          </div>
+          isScrolled ? (
+            <m.div
+              layoutId={shouldReduceMotion ? undefined : "chef-prasad-avatar"}
+              transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.7 }}
+              className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-forest-border ring-offset-1 ring-offset-cream relative shrink-0"
+            >
+              <Image
+                src="/images/prasad_chef.jpg"
+                alt={CONTACTS.prasadFood.name}
+                fill
+                sizes="32px"
+                className="object-cover object-[52%_32%] scale-[1.45]"
+              />
+            </m.div>
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-forest-soft flex items-center justify-center border border-forest-border">
+              <Leaf className="w-4 h-4 text-forest-text" />
+            </div>
+          )
         }
       />
 
       <div className="max-w-3xl mx-auto w-full relative">
         {/* Independent Food Vendor Hero Card */}
-        <div className="px-4 md:px-6 pt-5 sm:pt-6">
-          <div className="bg-warm-white rounded-3xl border border-border p-4 sm:p-5 shadow-xs mb-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className="w-10 h-10 rounded-2xl bg-forest-soft border border-forest-border flex items-center justify-center shrink-0"
-                  aria-hidden="true"
+        <div className="px-4 md:px-6 pt-3 sm:pt-5">
+          <div className="relative bg-warm-white rounded-3xl border border-border px-3.5 pb-3.5 pt-14 sm:px-5 sm:pb-5 sm:pt-16 shadow-xs mb-3.5 mt-12 sm:mt-14">
+            {/* Subtle floating food watermarks on left & right */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
+            >
+              <m.div
+                animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }}
+                transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute top-3 left-3 sm:top-4 sm:left-6 text-forest-text/[0.07] dark:text-forest-text/[0.11] -rotate-12"
+              >
+                <UtensilsCrossed className="w-10 h-10 sm:w-12 sm:h-12" strokeWidth={1.5} />
+              </m.div>
+              <m.div
+                animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
+                transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
+                className="hidden sm:block absolute top-20 left-5 text-forest-text/[0.06] dark:text-forest-text/[0.09] rotate-12"
+              >
+                <Leaf className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={1.5} />
+              </m.div>
+              <m.div
+                animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
+                className="absolute top-3 right-3 sm:top-4 sm:right-6 text-forest-text/[0.07] dark:text-forest-text/[0.11] rotate-12"
+              >
+                <Soup className="w-10 h-10 sm:w-12 sm:h-12" strokeWidth={1.5} />
+              </m.div>
+              <m.div
+                animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
+                transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+                className="hidden sm:block absolute top-20 right-5 text-forest-text/[0.06] dark:text-forest-text/[0.09] -rotate-12"
+              >
+                <ChefHat className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={1.5} />
+              </m.div>
+            </div>
+
+            {/* Overlapping Chef Portrait with FLIP transition to sticky header */}
+            <div className="absolute -top-12 sm:-top-14 left-1/2 -translate-x-1/2 w-24 h-24 sm:w-28 sm:h-28 shrink-0 z-10">
+              {(!isScrolled || shouldReduceMotion) && (
+                <m.div
+                  layoutId={shouldReduceMotion ? undefined : "chef-prasad-avatar"}
+                  transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.7 }}
+                  className="w-full h-full rounded-full overflow-hidden ring-4 ring-warm-white border-2 border-forest-border shadow-md relative"
                 >
-                  <ChefHat className="w-5 h-5 text-forest-text" />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="font-serif text-lg sm:text-xl font-bold text-dark leading-tight">
-                    {CONTACTS.prasadFood.name}
-                  </h2>
-                  <p className="text-xs text-text-muted mt-0.5">
-                    {t("independentKitchen")}
-                  </p>
-                </div>
+                  <Image
+                    src="/images/prasad_chef.jpg"
+                    alt={CONTACTS.prasadFood.name}
+                    fill
+                    sizes="(max-width: 640px) 96px, 112px"
+                    priority
+                    className="object-cover object-[52%_32%] scale-[1.45]"
+                  />
+                </m.div>
+              )}
+            </div>
+
+            <div className="relative z-10 flex flex-col items-center text-center gap-2">
+              <div className="min-w-0">
+                <h2 className="font-serif text-lg sm:text-xl font-bold text-dark leading-tight">
+                  {CONTACTS.prasadFood.name}
+                </h2>
+                <p className="text-xs text-text-muted mt-0.5">
+                  {t("independentKitchen")}
+                </p>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center justify-center gap-1.5 shrink-0">
                 <span className="bg-forest-soft text-forest-text border border-forest-border text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                   {t("vegBadge")}
                 </span>
@@ -460,6 +547,7 @@ export default function FoodOrderForm() {
 
             <button
               type="button"
+              aria-label="Guest review, tap to read next"
               onClick={() => setReviewIndex((prev) => (prev + 1) % REVIEW_KEYS.length)}
               onMouseEnter={() => setIsReviewPaused(true)}
               onMouseLeave={() => setIsReviewPaused(false)}
@@ -653,7 +741,7 @@ export default function FoodOrderForm() {
                   >
                     <div
                       aria-hidden="true"
-                      className="absolute inset-y-1 left-1 w-[calc(50%-4px)] bg-warm-white rounded-xl shadow-xs border border-border/60 transition-transform duration-300 ease-out"
+                      className="absolute inset-y-1 left-1 w-[calc(50%-4px)] bg-control rounded-xl shadow-xs border border-control-border transition-transform duration-300 ease-out"
                       style={{ transform: meal === "Dinner" ? "translateX(100%)" : "translateX(0)" }}
                     />
                     <button
@@ -694,7 +782,7 @@ export default function FoodOrderForm() {
         </section>
 
         {/* Sticky Search & Category Navigation (top-14 aligns flush below h-14 SubpageHeader) */}
-        <div className="sticky top-14 z-30 bg-cream/95 backdrop-blur-md border-y border-border/80 shadow-[0_4px_16px_rgba(0,0,0,0.04)] pt-3 pb-2.5 px-4 md:px-6 w-full">
+        <div className="sticky top-14 z-30 bg-cream/95 backdrop-blur-md border-y border-border/80 shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] pt-3 pb-2.5 px-4 md:px-6 w-full">
           {/* Search Bar */}
           <search className="mb-2.5 block">
             <label htmlFor="food-menu-search" className="sr-only">
@@ -738,7 +826,7 @@ export default function FoodOrderForm() {
                   onClick={() => scrollToCategory(category)}
                   className={`shrink-0 whitespace-nowrap min-h-[40px] px-4 py-2 rounded-full text-[13px] font-bold transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
                     isSelected
-                      ? "bg-forest-solid text-white shadow-sm"
+                      ? "bg-forest-solid text-white border border-forest-border shadow-sm dark:ring-1 dark:ring-forest-text/35"
                       : "bg-soft-beige text-text-secondary border border-border/70 hover:text-forest-text hover:bg-forest-soft hover:border-forest-border"
                   }`}
                 >
@@ -882,8 +970,12 @@ export default function FoodOrderForm() {
       <div className="fixed bottom-0 left-0 right-0 z-40 px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
         <div className="max-w-3xl mx-auto pointer-events-auto">
           <div
-            className={`bg-warm-white/95 backdrop-blur-xl border border-border-strong p-3.5 sm:p-4 rounded-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col ${
-              isCartOpen && cartEntries.length > 0 ? "gap-3.5 max-h-[75vh]" : "gap-2.5"
+            className={`bg-warm-white/95 backdrop-blur-xl border border-border-strong rounded-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col ${
+              cartEntries.length === 0
+                ? "px-3 py-2 sm:px-4 sm:py-2.5 gap-0"
+                : isCartOpen
+                ? "p-3.5 sm:p-4 gap-3.5 max-h-[75vh]"
+                : "p-3.5 sm:p-4 gap-2.5"
             }`}
           >
             {/* Slim 1-line free-delivery nudge strip when cart has items */}
@@ -976,7 +1068,7 @@ export default function FoodOrderForm() {
                             type="button"
                             onClick={() => handleDecrement(name)}
                             aria-label={`Decrease quantity for ${name}`}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
+                            className="w-9 h-9 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -987,7 +1079,7 @@ export default function FoodOrderForm() {
                             type="button"
                             onClick={() => handleIncrement(name)}
                             aria-label={`Increase quantity for ${name}`}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
+                            className="w-9 h-9 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1035,7 +1127,7 @@ export default function FoodOrderForm() {
                   onClick={() => setIsCartOpen(!isCartOpen)}
                   aria-expanded={isCartOpen}
                   aria-controls="food-cart-drawer"
-                  className="pl-1.5 pr-2 py-1 rounded-2xl text-left hover:bg-soft-beige/70 transition-colors cursor-pointer min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+                  className="pl-1.5 pr-2 py-1 rounded-2xl text-left hover:bg-soft-beige/70 transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
                 >
                   <div className="flex items-center gap-1.5 mb-0.5 whitespace-nowrap">
                     <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
@@ -1061,23 +1153,27 @@ export default function FoodOrderForm() {
                   </div>
                 </button>
               ) : (
-                <div className="pl-2 min-w-0">
-                  <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-0.5 whitespace-nowrap">
+                <div className="pl-2 flex items-baseline gap-2 min-w-0">
+                  <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider whitespace-nowrap">
                     {t("total")}
-                  </p>
-                  <p className="text-xl sm:text-2xl font-black text-forest-text tabular-nums">₹0</p>
+                  </span>
+                  <span className="text-base sm:text-lg font-black text-forest-text tabular-nums">₹0</span>
                 </div>
               )}
 
               <button
                 type="button"
                 onClick={handleCheckoutClick}
-                className={`flex items-center justify-center gap-2 py-3 px-4 sm:px-5 rounded-2xl font-bold text-[13px] sm:text-sm max-w-[58%] sm:max-w-none text-center leading-tight shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp ${
+                className={`flex items-center justify-center gap-2 font-bold text-center leading-tight shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  cartEntries.length === 0
+                    ? "py-2 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm"
+                    : "py-3 px-4 sm:px-5 rounded-2xl text-[13px] sm:text-sm flex-1 sm:flex-initial"
+                } ${
                   isOrderValid
-                    ? `bg-whatsapp hover:bg-whatsapp-hover text-white shadow-lg shadow-whatsapp/25 hover:-translate-y-0.5 ${
+                    ? `bg-whatsapp hover:bg-whatsapp-hover text-white shadow-lg shadow-whatsapp/25 hover:-translate-y-0.5 focus-visible:outline-whatsapp ${
                         isAnimating ? "scale-105" : "scale-100"
                       }`
-                    : "bg-soft-beige hover:bg-muted text-text-secondary border border-border-strong shadow-xs"
+                    : "bg-soft-beige hover:bg-muted text-text-secondary border border-border-strong shadow-xs focus-visible:outline-forest-text"
                 }`}
               >
                 <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1093,6 +1189,7 @@ export default function FoodOrderForm() {
         isOpen={isConfirmModalOpen}
         onClose={() => setIsConfirmModalOpen(false)}
         ariaLabelledBy="food-confirm-title"
+        align="bottom-sheet"
         maxWidthClass="max-w-md"
         className="p-5 md:p-6"
       >
@@ -1104,7 +1201,7 @@ export default function FoodOrderForm() {
             type="button"
             onClick={() => setIsConfirmModalOpen(false)}
             aria-label="Close confirmation dialog"
-            className="p-1.5 rounded-full bg-soft-beige text-text-secondary hover:text-text-main hover:bg-muted transition-colors cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-soft-beige text-text-secondary hover:text-text-main hover:bg-muted transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -1191,7 +1288,7 @@ export default function FoodOrderForm() {
           <button
             type="button"
             onClick={() => setIsConfirmModalOpen(false)}
-            className="flex-1 py-3.5 rounded-xl font-bold text-text-secondary bg-soft-beige hover:bg-muted border border-border transition-colors cursor-pointer"
+            className="flex-1 py-3.5 rounded-xl font-bold text-text-main bg-control hover:bg-control-hover border border-control-border transition-colors cursor-pointer"
           >
             {t("cancel")}
           </button>
@@ -1207,42 +1304,38 @@ export default function FoodOrderForm() {
       </Modal>
 
       {/* Bottom Confetti Celebration when Free Delivery (₹600+) is Unlocked */}
-      <AnimatePresence>
-        {confettiBurstId !== null && (
+      {confettiBurstId !== null &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
             key={confettiBurstId}
-            className="fixed inset-x-0 bottom-0 h-[55vh] pointer-events-none z-50 overflow-hidden"
+            className="fixed inset-x-0 bottom-0 h-[65vh] pointer-events-none z-[90] overflow-hidden"
+            style={{ transform: "translateZ(0)" }}
             aria-hidden="true"
           >
             {CONFETTI_PIECES.map((piece) => (
-              <m.span
+              <span
                 key={piece.id}
-                initial={{ opacity: 0, x: 0, y: 0, scale: 0.4, rotate: 0 }}
-                animate={{
-                  opacity: [0, 1, 1, 0],
-                  x: piece.driftX,
-                  y: piece.riseY,
-                  scale: [0.4, 1, 0.9],
-                  rotate: piece.rotate,
-                }}
-                transition={{
-                  duration: 1.35,
-                  delay: piece.delay,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                style={{
-                  left: `${piece.leftPct}%`,
-                  bottom: "16px",
-                  backgroundColor: piece.color,
-                }}
-                className={`absolute block ${
+                style={
+                  {
+                    left: `${piece.leftPct}%`,
+                    bottom: "calc(env(safe-area-inset-bottom, 0px) + 64px)",
+                    backgroundColor: piece.color,
+                    "--confetti-x": `${shouldReduceMotion ? Math.round(piece.driftX * 0.45) : piece.driftX}px`,
+                    "--confetti-y": `${shouldReduceMotion ? Math.round(piece.riseY * 0.55) : piece.riseY}px`,
+                    "--confetti-rot": `${shouldReduceMotion ? 0 : piece.rotate}deg`,
+                    "--confetti-delay": `${piece.delay}s`,
+                    "--confetti-duration": shouldReduceMotion ? "0.95s" : "1.35s",
+                  } as React.CSSProperties
+                }
+                className={`absolute block animate-confetti-burst ${
                   piece.isCircle ? "w-2.5 h-2.5 rounded-full" : "w-2 h-3.5 rounded-[2px]"
                 }`}
               />
             ))}
-          </div>
+          </div>,
+          document.body
         )}
-      </AnimatePresence>
     </>
   );
 }

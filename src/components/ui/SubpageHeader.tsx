@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import PageShareButton from "@/components/PageShareButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageSelect from "@/components/ui/LanguageSelect";
@@ -14,6 +15,7 @@ interface SubpageHeaderProps {
   title?: string;
   subtitle?: string;
   leadingIcon?: ReactNode;
+  showLeadingIconOnMobile?: boolean;
   centerTitle?: string;
   maxWidthClass?: string;
   accentHoverClass?: string;
@@ -30,6 +32,7 @@ export default function SubpageHeader({
   title,
   subtitle,
   leadingIcon,
+  showLeadingIconOnMobile = false,
   centerTitle,
   maxWidthClass = "max-w-6xl",
   accentHoverClass = "hover:text-airbnb-coral",
@@ -61,7 +64,7 @@ export default function SubpageHeader({
               className={`group flex items-center gap-1.5 p-1.5 sm:p-2 -ml-1 sm:-ml-2 hover:bg-soft-beige rounded-full text-text-main ${accentHoverClass} transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass}`}
               aria-label={backLabel || "Go back"}
             >
-              <i className="ph-bold ph-arrow-left text-base sm:text-lg transition-transform duration-200 group-hover:-translate-x-0.5 shrink-0" aria-hidden="true" />
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 group-hover:-translate-x-0.5 shrink-0" aria-hidden="true" />
             </button>
           ) : (
             <Link
@@ -69,7 +72,7 @@ export default function SubpageHeader({
               aria-label={backLabel || "Go back"}
               className={`group flex items-center gap-1.5 sm:gap-2 p-1.5 -ml-1.5 sm:p-0 sm:ml-0 text-xs sm:text-sm font-semibold text-text-main ${accentHoverClass} transition-colors min-w-0 shrink-0 rounded-full sm:rounded-md hover:bg-soft-beige sm:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 ${focusOutlineClass}`}
             >
-              <i className="ph-bold ph-arrow-left text-base sm:text-lg transition-transform duration-200 group-hover:-translate-x-1 shrink-0" aria-hidden="true" />
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 group-hover:-translate-x-1 shrink-0" aria-hidden="true" />
               {backLabel && (
                 <span className={title ? "hidden sm:inline truncate" : "truncate"}>
                   {backLabel}
@@ -78,7 +81,11 @@ export default function SubpageHeader({
             </Link>
           )}
 
-          {leadingIcon && <div className="hidden sm:flex shrink-0">{leadingIcon}</div>}
+          {leadingIcon && (
+            <div className={showLeadingIconOnMobile ? "flex shrink-0" : "hidden sm:flex shrink-0"}>
+              {leadingIcon}
+            </div>
+          )}
 
           {title && (
             <div className="min-w-0 flex-1">

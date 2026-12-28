@@ -6,7 +6,7 @@ import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   title: "Order Food | Milan Farm Stays",
-  description: "Order fresh vegetarian food from Prasad Home Made Food directly to your farm stay.",
+  description: "Order fresh, home-cooked vegetarian meals from Prasad Home Made Food, delivered to Milan Farm Stays.",
 };
 
 export default async function OrderFoodPage() {
