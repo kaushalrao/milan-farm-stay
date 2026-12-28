@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
@@ -29,7 +29,7 @@ import {
   ChefHat,
   Soup,
 } from "lucide-react";
-import { m, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { MENU_DATA, CATEGORIES, VENDOR_PHONE_NUMBER, type MenuItem } from "@/data/foodMenu";
 import { CONTACTS, STORAGE_KEYS } from "@/config/site";
@@ -102,6 +102,7 @@ export default function FoodOrderForm() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
   const [highlightField, setHighlightField] = useState<"name" | "date" | "meal" | "menu" | null>(null);
   const [nameTouched, setNameTouched] = useState(false);
   const [isDetailsExpanded, setIsDetailsExpanded] = useState(true);
@@ -269,8 +270,13 @@ export default function FoodOrderForm() {
   };
 
   const handleClearCart = () => {
+    setIsClearModalOpen(true);
+  };
+
+  const handleConfirmClearCart = () => {
     setCart({});
     setIsCartOpen(false);
+    setIsClearModalOpen(false);
   };
 
   const triggerCartAnimation = () => {
@@ -416,81 +422,93 @@ export default function FoodOrderForm() {
   const activeReviewKey = REVIEW_KEYS[reviewIndex];
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const hasMatchingItems = ALL_MENU_ITEMS.some(
-    (item) =>
-      item.name.toLowerCase().includes(normalizedQuery) ||
-      (item.description && item.description.toLowerCase().includes(normalizedQuery))
+  const filteredCategories = useMemo(
+    () =>
+      Object.entries(MENU_DATA)
+        .map(([category, items]) => ({
+          category,
+          items: items.filter(
+            (item) =>
+              item.name.toLowerCase().includes(normalizedQuery) ||
+              (item.description && item.description.toLowerCase().includes(normalizedQuery))
+          ),
+        }))
+        .filter((entry) => entry.items.length > 0),
+    [normalizedQuery]
   );
+  const hasMatchingItems = filteredCategories.length > 0;
 
   return (
     <>
-      <SubpageHeader
-        useHistoryBack
-        backHref="/"
-        title={t("title")}
-        subtitle={t("vegetarian")}
-        maxWidthClass="max-w-3xl"
-        accentHoverClass="hover:text-forest-text"
-        focusOutlineClass="focus-visible:outline-forest-text"
-        titleColorClass="text-forest-text"
-        surfaceClass="bg-cream/95"
-        showLanguageSelect
-        showLeadingIconOnMobile={isScrolled}
-        leadingIcon={
-          isScrolled ? (
-            <m.div
-              layoutId={shouldReduceMotion ? undefined : "chef-prasad-avatar"}
-              transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.7 }}
-              className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-forest-border ring-offset-1 ring-offset-cream relative shrink-0"
-            >
-              <Image
-                src="/images/prasad_chef.jpg"
-                alt={CONTACTS.prasadFood.name}
-                fill
-                sizes="32px"
-                className="object-cover object-[52%_32%] scale-[1.45]"
-              />
-            </m.div>
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-forest-soft flex items-center justify-center border border-forest-border">
-              <Leaf className="w-4 h-4 text-forest-text" />
-            </div>
-          )
-        }
-      />
+      <LayoutGroup id="chef-avatar-flip">
+        <SubpageHeader
+          useHistoryBack
+          backHref="/"
+          title={t("title")}
+          subtitle={t("vegetarian")}
+          maxWidthClass="max-w-3xl"
+          accentHoverClass="hover:text-forest-text"
+          focusOutlineClass="focus-visible:outline-forest-text"
+          titleColorClass="text-forest-text"
+          surfaceClass="bg-cream/95"
+          showLanguageSelect
+          showLeadingIconOnMobile={isScrolled}
+          leadingIcon={
+            isScrolled ? (
+              <m.div
+                layoutId={shouldReduceMotion ? undefined : "chef-prasad-avatar"}
+                layoutDependency={isScrolled}
+                transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.7 }}
+                className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-forest-border ring-offset-1 ring-offset-cream relative shrink-0"
+              >
+                <Image
+                  src="/images/prasad_chef.jpg"
+                  alt={CONTACTS.prasadFood.name}
+                  fill
+                  sizes="32px"
+                  className="object-cover object-[52%_32%] scale-[1.45]"
+                />
+              </m.div>
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-forest-soft flex items-center justify-center border border-forest-border">
+                <Leaf className="w-4 h-4 text-forest-text" />
+              </div>
+            )
+          }
+        />
 
       <div className="max-w-3xl mx-auto w-full relative flex-1">
         {/* Independent Food Vendor Hero Card */}
         <div className="px-4 md:px-6 pt-3 sm:pt-5">
           <div className="relative bg-warm-white rounded-3xl border border-border px-3.5 pb-3.5 pt-14 sm:px-5 sm:pb-5 sm:pt-16 shadow-xs mb-3.5 mt-12 sm:mt-14">
-            {/* Subtle floating food watermarks on left & right */}
+            {/* Subtle floating food watermarks on left & right (paused when scrolled) */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
             >
               <m.div
-                animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }}
+                animate={shouldReduceMotion || isScrolled ? undefined : { y: [0, -4, 0] }}
                 transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
                 className="absolute top-3 left-3 sm:top-4 sm:left-6 text-forest-text/[0.07] dark:text-forest-text/[0.11] -rotate-12"
               >
                 <UtensilsCrossed className="w-10 h-10 sm:w-12 sm:h-12" strokeWidth={1.5} />
               </m.div>
               <m.div
-                animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
+                animate={shouldReduceMotion || isScrolled ? undefined : { y: [0, 4, 0] }}
                 transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
                 className="hidden sm:block absolute top-20 left-5 text-forest-text/[0.06] dark:text-forest-text/[0.09] rotate-12"
               >
                 <Leaf className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={1.5} />
               </m.div>
               <m.div
-                animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }}
+                animate={shouldReduceMotion || isScrolled ? undefined : { y: [0, -4, 0] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
                 className="absolute top-3 right-3 sm:top-4 sm:right-6 text-forest-text/[0.07] dark:text-forest-text/[0.11] rotate-12"
               >
                 <Soup className="w-10 h-10 sm:w-12 sm:h-12" strokeWidth={1.5} />
               </m.div>
               <m.div
-                animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
+                animate={shouldReduceMotion || isScrolled ? undefined : { y: [0, 4, 0] }}
                 transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
                 className="hidden sm:block absolute top-20 right-5 text-forest-text/[0.06] dark:text-forest-text/[0.09] -rotate-12"
               >
@@ -503,6 +521,7 @@ export default function FoodOrderForm() {
               {(!isScrolled || shouldReduceMotion) && (
                 <m.div
                   layoutId={shouldReduceMotion ? undefined : "chef-prasad-avatar"}
+                  layoutDependency={isScrolled}
                   transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.7 }}
                   className="w-full h-full rounded-full overflow-hidden ring-4 ring-warm-white border-2 border-forest-border shadow-md relative"
                 >
@@ -826,7 +845,7 @@ export default function FoodOrderForm() {
                   onClick={() => scrollToCategory(category)}
                   className={`snap-start shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-bold transition-all duration-200 active:scale-[0.98] touch-manipulation select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
                     isSelected
-                      ? "bg-forest-solid text-white border border-forest-border shadow-sm dark:ring-1 dark:ring-forest-text/35"
+                      ? "bg-forest-solid text-white border border-forest-border shadow-sm dark:ring-1 dark:ring-forest-text/60 dark:border-forest-text/50"
                       : "bg-soft-beige text-text-secondary border border-border/70 hover:text-forest-text hover:bg-forest-soft hover:border-forest-border"
                   }`}
                 >
@@ -845,13 +864,7 @@ export default function FoodOrderForm() {
             highlightField === "menu" ? "ring-2 ring-danger/30 rounded-3xl" : ""
           }`}
         >
-          {Object.entries(MENU_DATA).map(([category, items]) => {
-            const filteredItems = items.filter(
-              (item) =>
-                item.name.toLowerCase().includes(normalizedQuery) ||
-                (item.description && item.description.toLowerCase().includes(normalizedQuery))
-            );
-            if (filteredItems.length === 0) return null;
+          {filteredCategories.map(({ category, items: filteredItems }) => {
 
             return (
               <section
@@ -976,6 +989,7 @@ export default function FoodOrderForm() {
       )}
 
       {/* Sticky Checkout Footer / Bottom Sheet (uses sticky bottom-0 so iOS Safari never clips it below dynamic toolbars) */}
+      </LayoutGroup>
       <div
         className={`sticky bottom-0 left-0 right-0 z-40 mt-auto pointer-events-none ${
           isCartOpen && cartEntries.length > 0
@@ -1034,7 +1048,7 @@ export default function FoodOrderForm() {
                 {deliveryFee > 0 && (
                   <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-forest-solid transition-all duration-300"
+                      className="h-full rounded-full bg-forest-solid dark:bg-success transition-all duration-300"
                       style={{ width: `${freeDeliveryProgress}%` }}
                     />
                   </div>
@@ -1149,36 +1163,50 @@ export default function FoodOrderForm() {
             {/* Bottom Bar (Always visible) */}
             <div className="flex items-center justify-between gap-2.5 sm:gap-3">
               {cartEntries.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setIsCartOpen(!isCartOpen)}
-                  aria-expanded={isCartOpen}
-                  aria-controls="food-cart-drawer"
-                  className="pl-1.5 pr-2 py-1 rounded-2xl text-left hover:bg-soft-beige/70 active:scale-[0.98] transition-all cursor-pointer touch-manipulation select-none shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
-                >
-                  <div className="flex items-center gap-1.5 mb-0.5 whitespace-nowrap">
-                    <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
-                      {t("total")} ({totalItemsCount})
-                    </span>
-                    <span className="bg-soft-beige rounded-full p-0.5 text-text-secondary shrink-0">
-                      {isCartOpen ? (
-                        <ChevronDown className="w-3 h-3" aria-hidden="true" />
-                      ) : (
-                        <ChevronUp className="w-3 h-3" aria-hidden="true" />
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-2 whitespace-nowrap">
-                    <span className="text-xl sm:text-2xl font-black text-forest-text tabular-nums">
-                      ₹{totalAmount}
-                    </span>
-                    {deliveryFee === 0 && (
-                      <span className="text-[11px] font-bold text-success hidden sm:inline">
-                        {t("freeDeliveryLabel")}
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsCartOpen(!isCartOpen)}
+                    aria-expanded={isCartOpen}
+                    aria-controls="food-cart-drawer"
+                    className="pl-1.5 pr-2 py-1 rounded-2xl text-left hover:bg-soft-beige/70 active:scale-[0.98] transition-all cursor-pointer touch-manipulation select-none shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+                  >
+                    <div className="flex items-center gap-1.5 mb-0.5 whitespace-nowrap">
+                      <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
+                        {t("total")} ({totalItemsCount})
                       </span>
-                    )}
-                  </div>
-                </button>
+                      <span className="bg-soft-beige rounded-full p-0.5 text-text-secondary shrink-0">
+                        {isCartOpen ? (
+                          <ChevronDown className="w-3 h-3" aria-hidden="true" />
+                        ) : (
+                          <ChevronUp className="w-3 h-3" aria-hidden="true" />
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-2 whitespace-nowrap">
+                      <span className="text-xl sm:text-2xl font-black text-forest-text tabular-nums">
+                        ₹{totalAmount}
+                      </span>
+                      {deliveryFee === 0 && (
+                        <span className="text-[11px] font-bold text-success hidden sm:inline">
+                          {t("freeDeliveryLabel")}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+
+                  {!isCartOpen && (
+                    <button
+                      type="button"
+                      onClick={handleClearCart}
+                      aria-label={t("clearCart")}
+                      title={t("clearCart")}
+                      className="w-9 h-9 rounded-xl bg-danger-soft/50 hover:bg-danger-soft text-danger border border-danger/25 active:scale-[0.96] flex items-center justify-center transition-all cursor-pointer touch-manipulation shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               ) : (
                 <div className="pl-2 flex items-baseline gap-2 min-w-0">
                   <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider whitespace-nowrap">
@@ -1210,6 +1238,48 @@ export default function FoodOrderForm() {
           </div>
         </div>
       </div>
+
+      {/* Clear Cart Confirmation Modal */}
+      <Modal
+        isOpen={isClearModalOpen}
+        onClose={() => setIsClearModalOpen(false)}
+        ariaLabelledBy="food-clear-title"
+        align="bottom-sheet"
+        maxWidthClass="max-w-sm"
+        className="p-5 md:p-6"
+      >
+        <div className="flex items-start gap-3.5 mb-5">
+          <div className="w-11 h-11 rounded-2xl bg-danger-soft text-danger border border-danger/20 flex items-center justify-center shrink-0">
+            <Trash2 className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 id="food-clear-title" className="text-lg font-black text-text-main leading-snug">
+              {t("clearCartTitle")}
+            </h2>
+            <p className="text-sm text-text-secondary mt-1 leading-relaxed">
+              {t("clearCartConfirm", { count: totalItemsCount })}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => setIsClearModalOpen(false)}
+            className="btn-cta-secondary flex-1 py-3 rounded-xl font-bold text-sm"
+          >
+            {t("cancel")}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmClearCart}
+            className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl font-bold text-sm text-white bg-danger hover:opacity-90 active:scale-[0.98] shadow-sm transition-all cursor-pointer touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>{t("clearCart")}</span>
+          </button>
+        </div>
+      </Modal>
 
       {/* Confirmation Modal */}
       <Modal

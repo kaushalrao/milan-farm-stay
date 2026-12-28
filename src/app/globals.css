@@ -58,9 +58,9 @@ html {
   --app-coffee-soft: rgba(74, 59, 44, 0.10);
   --app-coffee-border: rgba(74, 59, 44, 0.20);
 
-  /* WhatsApp Action (WCAG AA 5.02:1 with white text) */
-  --app-whatsapp: #15803D;
-  --app-whatsapp-hover: #166534;
+  /* WhatsApp Action (WCAG AA >= 4.6:1 with white text on dark surfaces) */
+  --app-whatsapp: #188642;
+  --app-whatsapp-hover: #157439;
   --app-whatsapp-soft: rgba(21, 128, 61, 0.12);
 
   /* Semantic Status & Category Tokens */
@@ -142,8 +142,8 @@ html {
   --app-accent-rgb: 255, 107, 112;
 
   --app-forest-text: #68B98D;
-  --app-forest-solid: #244E3A;
-  --app-forest-solid-hover: #2C5E46;
+  --app-forest-solid: #257D53;
+  --app-forest-solid-hover: #1F6B47;
   --app-forest-soft: rgba(104, 185, 141, 0.14);
   --app-forest-border: rgba(104, 185, 141, 0.28);
 
@@ -154,9 +154,9 @@ html {
   --app-coffee-soft: rgba(216, 169, 121, 0.16);
   --app-coffee-border: rgba(216, 169, 121, 0.30);
 
-  /* WhatsApp Action (WCAG AA 5.02:1 with white text) */
-  --app-whatsapp: #15803D;
-  --app-whatsapp-hover: #166534;
+  /* WhatsApp Action (WCAG AA >= 4.6:1 with white text on dark surfaces) */
+  --app-whatsapp: #188642;
+  --app-whatsapp-hover: #157439;
   --app-whatsapp-soft: rgba(88, 196, 139, 0.16);
 
   /* Semantic Status & Category Tokens */

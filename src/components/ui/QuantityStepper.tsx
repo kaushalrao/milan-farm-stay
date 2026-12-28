@@ -24,7 +24,7 @@ export default function QuantityStepper({
       <div
         className={`flex items-center rounded-2xl p-1 transition-all duration-300 border shadow-sm ${
           isActive
-            ? "bg-forest-solid text-white border-forest-solid"
+            ? "bg-forest-solid text-white border-forest-solid dark:ring-1 dark:ring-forest-text/50"
             : "bg-soft-beige text-text-secondary border-border-strong/70"
         }`}
       >
