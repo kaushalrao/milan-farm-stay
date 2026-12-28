@@ -67,7 +67,7 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="min-h-screen flex flex-col bg-cream text-text-main font-sans overflow-x-clip">
+      <body className="min-h-dvh flex flex-col bg-cream text-text-main font-sans overflow-x-clip">
         <NextIntlClientProvider messages={rootMessages}>
           <SerwistProvider
             swUrl="/serwist/sw.js"

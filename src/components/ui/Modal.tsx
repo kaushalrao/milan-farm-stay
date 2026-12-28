@@ -55,12 +55,12 @@ export default function Modal({
 
   const cardShape =
     align === "bottom-sheet"
-      ? "rounded-t-3xl sm:rounded-3xl"
+      ? "rounded-t-3xl sm:rounded-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6"
       : "rounded-3xl";
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[100] flex justify-center bg-black/60 backdrop-blur-xs ${containerAlign}`}
+      className={`fixed inset-0 z-[100] flex justify-center bg-black/60 backdrop-blur-xs overscroll-contain touch-none ${containerAlign}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -68,7 +68,7 @@ export default function Modal({
       aria-labelledby={ariaLabelledBy}
     >
       <div
-        className={`w-full ${maxWidthClass} bg-warm-white border border-border ${cardShape} shadow-2xl relative max-h-[90vh] overflow-y-auto ${className}`}
+        className={`w-full ${maxWidthClass} bg-warm-white border border-border ${cardShape} shadow-2xl relative max-h-[90dvh] overflow-y-auto overscroll-contain touch-auto ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

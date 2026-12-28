@@ -459,7 +459,7 @@ export default function FoodOrderForm() {
                 layoutId={shouldReduceMotion ? undefined : "chef-prasad-avatar"}
                 layoutDependency={isScrolled}
                 transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.7 }}
-                className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-forest-border ring-offset-1 ring-offset-cream relative shrink-0"
+                className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-forest-border ring-offset-1 ring-offset-cream relative shrink-0 isolate transform-gpu"
               >
                 <Image
                   src="/images/prasad_chef.jpg"
@@ -523,7 +523,7 @@ export default function FoodOrderForm() {
                   layoutId={shouldReduceMotion ? undefined : "chef-prasad-avatar"}
                   layoutDependency={isScrolled}
                   transition={{ type: "spring", stiffness: 260, damping: 24, mass: 0.7 }}
-                  className="w-full h-full rounded-full overflow-hidden ring-4 ring-warm-white border-2 border-forest-border shadow-md relative"
+                  className="w-full h-full rounded-full overflow-hidden ring-4 ring-warm-white border-2 border-forest-border shadow-md relative isolate transform-gpu"
                 >
                   <Image
                     src="/images/prasad_chef.jpg"
@@ -662,7 +662,7 @@ export default function FoodOrderForm() {
               </div>
 
               {/* Guest Name Field */}
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5 scroll-mt-44">
                 <label
                   htmlFor="food-customer-name"
                   className="form-label flex items-center gap-1"
@@ -703,7 +703,7 @@ export default function FoodOrderForm() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                 {/* Date Field */}
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5 scroll-mt-44">
                   <label
                     htmlFor="food-order-date"
                     className="form-label flex items-center gap-1"
@@ -819,7 +819,7 @@ export default function FoodOrderForm() {
                 placeholder={t("searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-10 shadow-2xs border border-control-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-sm [&::-webkit-search-cancel-button]:hidden"
+                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-10 shadow-2xs border border-control-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-base sm:text-sm appearance-none [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
@@ -984,14 +984,14 @@ export default function FoodOrderForm() {
         <div
           onClick={() => setIsCartOpen(false)}
           aria-hidden="true"
-          className="fixed inset-0 z-35 bg-black/40 backdrop-blur-[2px] transition-opacity"
+          className="fixed inset-0 z-45 bg-black/40 backdrop-blur-[2px] overscroll-contain touch-none transition-opacity"
         />
       )}
 
       {/* Sticky Checkout Footer / Bottom Sheet (uses sticky bottom-0 so iOS Safari never clips it below dynamic toolbars) */}
       </LayoutGroup>
       <div
-        className={`sticky bottom-0 left-0 right-0 z-40 mt-auto pointer-events-none ${
+        className={`sticky bottom-0 left-0 right-0 z-50 mt-auto pointer-events-none ${
           isCartOpen && cartEntries.length > 0
             ? "px-0 sm:px-4 pt-3 pb-0 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
             : "px-3 sm:px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
@@ -999,7 +999,7 @@ export default function FoodOrderForm() {
       >
         <div className="max-w-3xl mx-auto pointer-events-auto">
           <div
-            className={`bg-warm-white/95 backdrop-blur-xl border border-border-strong shadow-[0_-10px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col ${
+            className={`bg-warm-white/95 backdrop-blur-sm border border-border-strong shadow-[0_-8px_28px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.45)] transition-all duration-300 flex flex-col ${
               cartEntries.length === 0
                 ? "rounded-3xl px-3 py-2 sm:px-4 sm:py-2.5 gap-0"
                 : isCartOpen
@@ -1059,8 +1059,10 @@ export default function FoodOrderForm() {
             {/* Expandable Cart Drawer */}
             <div
               id="food-cart-drawer"
-              className={`overflow-hidden transition-all duration-300 ${
-                isCartOpen && cartEntries.length > 0 ? "max-h-[540px] opacity-100" : "max-h-0 opacity-0"
+              className={`transition-all duration-300 ${
+                isCartOpen && cartEntries.length > 0
+                  ? "max-h-[540px] opacity-100 overflow-y-auto overscroll-contain"
+                  : "max-h-0 opacity-0 overflow-hidden"
               }`}
               aria-hidden={!(isCartOpen && cartEntries.length > 0)}
             >
@@ -1094,7 +1096,7 @@ export default function FoodOrderForm() {
                 </div>
 
                 {/* Cart Line Items with inline quick stepper */}
-                <div className="space-y-2.5 mb-4 max-h-[24vh] overflow-y-auto overscroll-contain pr-1 no-scrollbar">
+                <div className="space-y-2.5 mb-4 max-h-[24dvh] overflow-y-auto overscroll-contain pr-1 no-scrollbar">
                   {cartEntries.map(([name, qty]) => (
                     <div key={name} className="flex items-center justify-between gap-3 text-sm py-1 px-1">
                       <div className="min-w-0 flex-1">
@@ -1154,7 +1156,13 @@ export default function FoodOrderForm() {
                     placeholder={t("specialInstructionsPlaceholder")}
                     value={specialInstructions}
                     onChange={(e) => setSpecialInstructions(e.target.value)}
-                    className="w-full bg-soft-beige/80 rounded-2xl p-3 text-sm border border-control-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
+                    onFocus={(e) => {
+                      const el = e.currentTarget;
+                      window.setTimeout(() => {
+                        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                      }, 250);
+                    }}
+                    className="w-full bg-soft-beige/80 rounded-2xl p-3 text-base sm:text-sm border border-control-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
                   />
                 </div>
               </div>

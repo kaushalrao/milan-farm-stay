@@ -132,7 +132,7 @@ export default function MobileBottomNav() {
       className="md:hidden fixed bottom-0 left-0 w-full z-[80] pb-[env(safe-area-inset-bottom)] pointer-events-none"
     >
       <div className="mx-4 mb-4 pointer-events-auto">
-        <div className="flex items-center justify-between px-2 py-1.5 h-[64px] bg-warm-white/95 backdrop-blur-xl border border-border shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.55)] rounded-full">
+        <div className="flex items-center justify-between px-2 py-1.5 h-[64px] bg-warm-white/95 backdrop-blur-sm border border-border shadow-[0_8px_24px_rgba(0,0,0,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)] rounded-full">
           {navItems.map((item) => {
             const isActive = item.id === "help" ? isHelpOpen : activeSection === item.id;
             return (
@@ -140,7 +140,7 @@ export default function MobileBottomNav() {
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="relative flex flex-col items-center justify-center w-full h-full gap-0.5 rounded-full tap-highlight-transparent group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+                className="relative flex flex-col items-center justify-center w-full h-full gap-0.5 rounded-full group cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
                 aria-label={item.id === "help" ? tFab("askUs") : `Scroll to ${item.label}`}
                 aria-expanded={item.id === "help" ? isHelpOpen : undefined}
                 aria-haspopup={item.id === "help" ? "menu" : undefined}
@@ -182,6 +182,7 @@ export default function MobileBottomNav() {
         {/* Help Popup Menu */}
         <div
           id="mobile-help-popup"
+          inert={!isHelpOpen}
           className={"absolute bottom-[76px] right-2 w-56 bg-warm-white rounded-2xl shadow-xl border border-border p-2 transition-all duration-300 origin-bottom-right " + (isHelpOpen ? 'scale-100 opacity-100' : 'scale-75 opacity-0 pointer-events-none')}
         >
           <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-1 px-3 pt-1">{tFab("askUs")}</h4>

@@ -20,7 +20,7 @@ export default function HomeCook() {
       iconContainerClassName="w-12 h-12 md:w-16 md:h-16 rounded-2xl shrink-0 ring-2 ring-success/25 ring-offset-2 ring-offset-warm-white relative"
       icon={
         <>
-          <div className="w-full h-full rounded-2xl overflow-hidden relative">
+          <div className="w-full h-full rounded-2xl overflow-hidden relative isolate transform-gpu">
             <Image
               src="/images/prasad_chef.jpg"
               alt={t("cookName")}

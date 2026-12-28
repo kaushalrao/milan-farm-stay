@@ -6,6 +6,17 @@ html {
   scroll-behavior: smooth;
 }
 
+@layer base {
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
 :root {
   color-scheme: light;
 
@@ -318,7 +329,7 @@ html {
     @apply px-3 sm:px-3.5 min-h-[42px] sm:min-h-[48px] rounded-2xl;
   }
   .form-input {
-    @apply text-sm sm:text-base font-semibold bg-transparent border-none outline-none text-text-main placeholder:text-text-muted/80;
+    @apply text-base font-semibold bg-transparent border-none outline-none text-text-main placeholder:text-text-muted/80;
   }
   .form-input:-webkit-autofill,
   .form-input:-webkit-autofill:hover,
@@ -329,6 +340,12 @@ html {
   }
   .form-input[type="date"] {
     position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 0;
+  }
+  .form-input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
   }
   .form-input[type="date"]::-webkit-calendar-picker-indicator {
     position: absolute;
