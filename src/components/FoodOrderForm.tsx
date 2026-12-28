@@ -520,8 +520,8 @@ export default function FoodOrderForm() {
 
             <div className="relative z-10 flex flex-col items-center text-center gap-2">
               <div className="min-w-0">
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-dark leading-tight">
-                  {CONTACTS.prasadFood.name}
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-dark leading-tight">
+                  {t("chefTitle")}
                 </h2>
                 <p className="text-xs text-text-muted mt-0.5">
                   {t("independentKitchen")}
@@ -782,9 +782,9 @@ export default function FoodOrderForm() {
         </section>
 
         {/* Sticky Search & Category Navigation (top-14 aligns flush below h-14 SubpageHeader) */}
-        <div className="sticky top-14 z-30 bg-cream/95 backdrop-blur-md border-y border-border/80 shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] pt-3 pb-2.5 px-4 md:px-6 w-full">
+        <div className="sticky top-14 z-30 bg-cream/95 backdrop-blur-md border-y border-border/80 shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] pt-2.5 pb-2 px-4 md:px-6 w-full">
           {/* Search Bar */}
-          <search className="mb-2.5 block">
+          <search className="mb-2 sm:mb-2.5 block">
             <label htmlFor="food-menu-search" className="sr-only">
               {t("searchPlaceholder")}
             </label>
@@ -815,7 +815,7 @@ export default function FoodOrderForm() {
             </div>
           </search>
 
-          <nav aria-label="Menu categories" className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth -mx-4 px-4 md:mx-0 md:px-0 py-0.5">
+          <nav aria-label="Menu categories" className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0 py-0.5">
             {CATEGORIES.map((category) => {
               const isSelected = activeCategory === category && !searchQuery;
               return (
@@ -824,7 +824,7 @@ export default function FoodOrderForm() {
                   type="button"
                   aria-current={isSelected ? "true" : undefined}
                   onClick={() => scrollToCategory(category)}
-                  className={`shrink-0 whitespace-nowrap min-h-[40px] px-4 py-2 rounded-full text-[13px] font-bold transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
+                  className={`snap-start shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-bold transition-all duration-200 active:scale-[0.98] touch-manipulation select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text ${
                     isSelected
                       ? "bg-forest-solid text-white border border-forest-border shadow-sm dark:ring-1 dark:ring-forest-text/35"
                       : "bg-soft-beige text-text-secondary border border-border/70 hover:text-forest-text hover:bg-forest-soft hover:border-forest-border"
@@ -841,7 +841,7 @@ export default function FoodOrderForm() {
         {/* Menu Items */}
         <div
           ref={menuSectionRef}
-          className={`px-4 md:px-6 pt-6 space-y-9 pb-36 transition-colors ${
+          className={`px-4 md:px-6 pt-4 sm:pt-6 space-y-6 sm:space-y-8 pb-36 transition-colors ${
             highlightField === "menu" ? "ring-2 ring-danger/30 rounded-3xl" : ""
           }`}
         >
@@ -862,16 +862,16 @@ export default function FoodOrderForm() {
                 }}
                 className="scroll-mt-44"
               >
-                <div className="flex items-baseline justify-between mb-4 px-1">
-                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-text-main tracking-tight">
+                <div className="flex items-center justify-between mb-3 sm:mb-4 px-0.5 sm:px-1">
+                  <h2 className="text-lg sm:text-2xl font-serif font-bold text-text-main tracking-tight">
                     {category}
                   </h2>
-                  <span className="text-xs font-semibold text-text-muted">
+                  <span className="text-[11px] sm:text-xs font-bold text-text-secondary bg-soft-beige border border-border/70 px-2.5 py-0.5 rounded-full tabular-nums">
                     {t("dishCount", { count: filteredItems.length })}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5">
                   {filteredItems.map((item) => {
                     const qty = getItemQuantity(item.name);
                     const isActive = qty > 0;
@@ -880,7 +880,7 @@ export default function FoodOrderForm() {
                       <article
                         key={item.name}
                         id={`food-${slugify(item.name)}`}
-                        className={`group flex flex-col justify-between gap-3.5 p-4 sm:p-5 rounded-3xl transition-all duration-200 scroll-mt-40 border ${
+                        className={`group flex flex-col justify-between gap-2.5 sm:gap-3.5 p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl transition-all duration-200 scroll-mt-40 border ${
                           isActive
                             ? "bg-warm-white border-forest-text/50 shadow-md ring-1 ring-forest-text/20"
                             : "bg-warm-white border-border hover:border-border-strong hover:shadow-sm"
@@ -888,31 +888,31 @@ export default function FoodOrderForm() {
                       >
                         {/* Dish Details */}
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-start gap-2.5 mb-1">
+                          <div className="flex items-start gap-2 sm:gap-2.5 mb-1">
                             {/* Vegetarian mark */}
                             <span
                               title={t("vegetarian")}
-                              className="mt-1.5 w-4 h-4 rounded-[4px] border-[1.5px] border-success bg-success-soft flex items-center justify-center shrink-0"
+                              className="mt-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[3px] sm:rounded-[4px] border-[1.5px] border-success bg-success-soft flex items-center justify-center shrink-0"
                             >
-                              <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
+                              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-success" aria-hidden="true" />
                               <span className="sr-only">{t("vegetarian")}</span>
                             </span>
-                            <h3 className="font-bold text-text-main text-base sm:text-lg leading-snug">
+                            <h3 className="font-bold text-text-main text-[15px] sm:text-lg leading-snug">
                               {item.name}
                             </h3>
                           </div>
 
                           {item.description && (
-                            <p className="text-[13px] sm:text-sm text-text-secondary pl-6 line-clamp-2 leading-relaxed">
+                            <p className="text-xs sm:text-sm text-text-secondary pl-5 sm:pl-6 line-clamp-2 leading-snug sm:leading-relaxed">
                               {item.description}
                             </p>
                           )}
                         </div>
 
                         {/* Unified metadata row + stepper */}
-                        <div className="flex items-center justify-between gap-2.5 pt-2.5 border-t border-border/60 pl-6">
+                        <div className="flex items-center justify-between gap-2.5 pt-2 sm:pt-2.5 border-t border-border/60 pl-5 sm:pl-6">
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-                            <span className="font-extrabold text-forest-text text-lg tabular-nums">
+                            <span className="font-extrabold text-forest-text text-base sm:text-lg tabular-nums">
                               ₹{item.price}
                             </span>
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-secondary bg-soft-beige px-2 py-0.5 rounded-full">
@@ -966,16 +966,31 @@ export default function FoodOrderForm() {
         </div>
       </div>
 
-      {/* Floating Checkout Footer */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
+      {/* Dimmed Backdrop when Bottom-Sheet Cart Drawer is Open */}
+      {isCartOpen && cartEntries.length > 0 && (
+        <div
+          onClick={() => setIsCartOpen(false)}
+          aria-hidden="true"
+          className="fixed inset-0 z-35 bg-black/40 backdrop-blur-[2px] transition-opacity"
+        />
+      )}
+
+      {/* Floating Checkout Footer / Bottom Sheet */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-40 pointer-events-none ${
+          isCartOpen && cartEntries.length > 0
+            ? "px-0 sm:px-4 pt-3 pb-0 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            : "px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        }`}
+      >
         <div className="max-w-3xl mx-auto pointer-events-auto">
           <div
-            className={`bg-warm-white/95 backdrop-blur-xl border border-border-strong rounded-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col ${
+            className={`bg-warm-white/95 backdrop-blur-xl border border-border-strong shadow-[0_-10px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col ${
               cartEntries.length === 0
-                ? "px-3 py-2 sm:px-4 sm:py-2.5 gap-0"
+                ? "rounded-3xl px-3 py-2 sm:px-4 sm:py-2.5 gap-0"
                 : isCartOpen
-                ? "p-3.5 sm:p-4 gap-3.5 max-h-[75vh]"
-                : "p-3.5 sm:p-4 gap-2.5"
+                ? "rounded-t-3xl rounded-b-none sm:rounded-3xl p-3.5 sm:p-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-4 gap-3.5 max-h-[80vh]"
+                : "rounded-3xl p-3.5 sm:p-4 gap-2.5"
             }`}
           >
             {/* Slim 1-line free-delivery nudge strip when cart has items */}
@@ -1009,16 +1024,24 @@ export default function FoodOrderForm() {
             <div
               id="food-cart-drawer"
               className={`overflow-hidden transition-all duration-300 ${
-                isCartOpen && cartEntries.length > 0 ? "max-h-[520px] opacity-100" : "max-h-0 opacity-0"
+                isCartOpen && cartEntries.length > 0 ? "max-h-[540px] opacity-100" : "max-h-0 opacity-0"
               }`}
               aria-hidden={!(isCartOpen && cartEntries.length > 0)}
             >
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(false)}
+                aria-label="Collapse order details"
+                className="w-full flex justify-center pt-0.5 pb-2.5 sm:hidden cursor-pointer touch-manipulation"
+              >
+                <span className="w-10 h-1 rounded-full bg-border-strong" aria-hidden="true" />
+              </button>
               <div className="pt-1 pb-3 border-b border-border">
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div className="flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-forest-text" aria-hidden="true" />
                     <h2 className="font-bold text-text-main text-base sm:text-lg">{t("yourOrder")}</h2>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-forest-soft text-forest-text">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-forest-soft text-forest-text tabular-nums">
                       {totalItemsCount}
                     </span>
                   </div>
@@ -1026,7 +1049,7 @@ export default function FoodOrderForm() {
                     <button
                       type="button"
                       onClick={handleClearCart}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-danger hover:bg-danger-soft/50 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-danger hover:bg-danger-soft/50 active:scale-[0.98] px-2.5 py-1.5 rounded-xl transition-all cursor-pointer touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       {t("clearCart")}
@@ -1035,7 +1058,7 @@ export default function FoodOrderForm() {
                       type="button"
                       onClick={() => setIsCartOpen(false)}
                       aria-label="Collapse order details"
-                      className="text-text-secondary hover:text-text-main p-1.5 bg-soft-beige rounded-full hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+                      className="text-text-secondary hover:text-text-main p-1.5 bg-soft-beige rounded-full hover:bg-muted active:scale-[0.96] transition-all cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
                     >
                       <ChevronDown className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -1053,7 +1076,7 @@ export default function FoodOrderForm() {
                 </div>
 
                 {/* Cart Line Items with inline quick stepper */}
-                <div className="space-y-2.5 mb-4 max-h-[24vh] overflow-y-auto pr-1 no-scrollbar">
+                <div className="space-y-2.5 mb-4 max-h-[24vh] overflow-y-auto overscroll-contain pr-1 no-scrollbar">
                   {cartEntries.map(([name, qty]) => (
                     <div key={name} className="flex items-center justify-between gap-3 text-sm py-1 px-1">
                       <div className="min-w-0 flex-1">
@@ -1127,7 +1150,7 @@ export default function FoodOrderForm() {
                   onClick={() => setIsCartOpen(!isCartOpen)}
                   aria-expanded={isCartOpen}
                   aria-controls="food-cart-drawer"
-                  className="pl-1.5 pr-2 py-1 rounded-2xl text-left hover:bg-soft-beige/70 transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+                  className="pl-1.5 pr-2 py-1 rounded-2xl text-left hover:bg-soft-beige/70 active:scale-[0.98] transition-all cursor-pointer touch-manipulation select-none shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
                 >
                   <div className="flex items-center gap-1.5 mb-0.5 whitespace-nowrap">
                     <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
@@ -1164,7 +1187,7 @@ export default function FoodOrderForm() {
               <button
                 type="button"
                 onClick={handleCheckoutClick}
-                className={`flex items-center justify-center gap-2 font-bold text-center leading-tight shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`flex items-center justify-center gap-2 font-bold text-center leading-tight shrink-0 transition-all duration-200 active:scale-[0.98] touch-manipulation select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   cartEntries.length === 0
                     ? "py-2 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm"
                     : "py-3 px-4 sm:px-5 rounded-2xl text-[13px] sm:text-sm flex-1 sm:flex-initial"
