@@ -5,8 +5,12 @@ import FoodOrderForm from "@/components/FoodOrderForm";
 import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
-  title: "Order Food | Milan Farm Stays",
-  description: "Order fresh, home-cooked vegetarian meals from Prasad Home Made Food, delivered to Milan Farm Stays.",
+  title: "Prasad Home Made Food | Chef Prasad",
+  description: "Order fresh, home-cooked vegetarian meals from Chef Prasad.",
+  openGraph: {
+    title: "Prasad Home Made Food | Chef Prasad",
+    description: "Order fresh, home-cooked vegetarian meals from Chef Prasad.",
+  },
 };
 
 export default async function OrderFoodPage() {

@@ -341,6 +341,20 @@ html {
   .form-hint {
     @apply text-[11px] sm:text-xs;
   }
+
+  /* Global CTA Button Variants */
+  .btn-cta-primary {
+    @apply bg-forest-solid hover:bg-forest-solid-hover text-white active:scale-[0.98] shadow-sm hover:shadow-md transition-all cursor-pointer touch-manipulation select-none;
+  }
+  .btn-cta-secondary {
+    @apply bg-control hover:bg-control-hover text-text-main border border-control-border active:scale-[0.98] shadow-2xs transition-all cursor-pointer touch-manipulation select-none;
+  }
+  .btn-cta-call {
+    @apply bg-inverted text-inverted-fg hover:opacity-90 active:scale-[0.98] shadow-sm transition-all cursor-pointer touch-manipulation select-none;
+  }
+  .btn-cta-whatsapp {
+    @apply bg-whatsapp hover:bg-whatsapp-hover text-white active:scale-[0.98] shadow-sm hover:shadow-md transition-all cursor-pointer touch-manipulation select-none;
+  }
 }
 
 /* Custom Leaflet Popup Styling */

@@ -649,7 +649,9 @@
     "lunch": "Lunch",
     "dinner": "Dinner",
     "preOrder4hrs": "Order 4 hrs ahead",
-    "contactCook": "Call"
+    "contactCook": "Call",
+    "pureVeg": "100% Pure Veg",
+    "orderMeals": "Order Meals"
   },
   "HomeDelivery": {
     "title": "Home Delivery",
@@ -990,7 +992,7 @@
     "pageRentals": "Vehicle Rentals & Taxis",
     "pageHome": "Guest Guide & Itinerary",
     "coffeeShareText": "☕ *Estate Coffee Powder — Milan Farm Stay*\nFreshly roasted shade-grown coffee powder from our estate. Order here:\n\n{url}",
-    "foodShareText": "🍲 *Order Food — Milan Farm Stay*\nFresh, home-cooked vegetarian meals delivered to your cottage:\n\n{url}",
+    "foodShareText": "🍲 *Prasad Home Made Food*\nOrder fresh, home-cooked vegetarian meals from Chef Prasad:\n\n{url}",
     "rentalsShareText": "🛵 *Rentals & Local Taxis — Milan Farm Stay*\nSelf-drive bikes, cars, and local cab contacts for Chikmagalur & Sakleshpur:\n\n{url}",
     "homeShareText": "🌿 *Milan Farm Stay — Guest Guide*\nOur road trip route, local tips, food contacts, and estate guide:\n\n{url}",
     "defaultShareText": "🌿 *Milan Farm Stay*\nCheck out this page:\n\n{url}",

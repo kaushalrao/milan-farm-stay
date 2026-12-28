@@ -87,6 +87,7 @@ interface ServiceCardProps {
   title: string;
   subtitleIcon?: string;
   subtitle: string;
+  headerBadges?: ReactNode;
   details?: ServiceCardDetailItem[];
   mobileContent?: ReactNode;
   expandable?: boolean;
@@ -103,6 +104,7 @@ export default function ServiceCard({
   title,
   subtitleIcon,
   subtitle,
+  headerBadges,
   details = [],
   mobileContent,
   expandable = true,
@@ -158,6 +160,11 @@ export default function ServiceCard({
               {subtitle}
             </span>
           </div>
+          {headerBadges && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              {headerBadges}
+            </div>
+          )}
         </div>
 
         {canExpand && (

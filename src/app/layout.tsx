@@ -8,7 +8,7 @@ import { SearchProvider } from "@/context/SearchContext";
 import { MotionProvider } from "@/components/MotionProvider";
 import LazyRootOverlays from "@/components/LazyRootOverlays";
 import SearchTargetWatcher from "@/components/search/SearchTargetWatcher";
-import { SUB_ROUTE_MESSAGE_NAMESPACES } from "@/config/site";
+import { SUB_ROUTE_MESSAGE_NAMESPACES, SITE_URL } from "@/config/site";
 import { omitMessages } from "@/i18n/messages";
 import "../styles/phosphor.css";
 import "./globals.css";
@@ -24,6 +24,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Milan Farm Stays | Guest Itinerary",
   description: "Curated road trips, hidden gems & unforgettable coffee estate experiences at Milan Farm Stays.",
   manifest: "/manifest.json",
