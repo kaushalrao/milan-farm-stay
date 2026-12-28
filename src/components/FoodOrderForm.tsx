@@ -459,7 +459,7 @@ export default function FoodOrderForm() {
         }
       />
 
-      <div className="max-w-3xl mx-auto w-full relative">
+      <div className="max-w-3xl mx-auto w-full relative flex-1">
         {/* Independent Food Vendor Hero Card */}
         <div className="px-4 md:px-6 pt-3 sm:pt-5">
           <div className="relative bg-warm-white rounded-3xl border border-border px-3.5 pb-3.5 pt-14 sm:px-5 sm:pb-5 sm:pt-16 shadow-xs mb-3.5 mt-12 sm:mt-14">
@@ -841,7 +841,7 @@ export default function FoodOrderForm() {
         {/* Menu Items */}
         <div
           ref={menuSectionRef}
-          className={`px-4 md:px-6 pt-4 sm:pt-6 space-y-6 sm:space-y-8 pb-44 sm:pb-40 transition-colors ${
+          className={`px-4 md:px-6 pt-4 sm:pt-6 space-y-6 sm:space-y-8 pb-6 sm:pb-8 transition-colors ${
             highlightField === "menu" ? "ring-2 ring-danger/30 rounded-3xl" : ""
           }`}
         >
@@ -975,9 +975,9 @@ export default function FoodOrderForm() {
         />
       )}
 
-      {/* Floating Checkout Footer / Bottom Sheet */}
+      {/* Sticky Checkout Footer / Bottom Sheet (uses sticky bottom-0 so iOS Safari never clips it below dynamic toolbars) */}
       <div
-        className={`fixed bottom-0 left-0 right-0 z-40 pointer-events-none ${
+        className={`sticky bottom-0 left-0 right-0 z-40 mt-auto pointer-events-none ${
           isCartOpen && cartEntries.length > 0
             ? "px-0 sm:px-4 pt-3 pb-0 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
             : "px-3 sm:px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"

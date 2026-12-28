@@ -17,7 +17,7 @@ export default async function OrderFoodPage() {
   const messages = await getMessages();
   return (
     <NextIntlClientProvider messages={pickMessages(messages, ["FoodOrderForm", "PageShare"])}>
-      <main className="min-h-screen bg-cream text-text-main font-sans">
+      <main className="min-h-dvh flex flex-col bg-cream text-text-main font-sans">
         <FoodOrderForm />
       </main>
     </NextIntlClientProvider>
