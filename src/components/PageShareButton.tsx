@@ -7,8 +7,6 @@ import { useTranslations } from "next-intl";
 import { m, AnimatePresence } from "framer-motion";
 import {
   Share2,
-  Check,
-  Copy,
   X,
   Coffee,
   UtensilsCrossed,
@@ -20,7 +18,7 @@ import {
 } from "lucide-react";
 import { SITE_URL } from "@/config/site";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
-import { copyToClipboard, getShareableUrl, openWhatsApp } from "@/utils/browser";
+import { getShareableUrl, openWhatsApp } from "@/utils/browser";
 
 interface PageShareButtonProps {
   className?: string;
@@ -37,7 +35,6 @@ export default function PageShareButton({
   const pathname = usePathname() || "/";
 
   const [isOpen, setIsOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -128,14 +125,6 @@ export default function PageShareButton({
     };
   }, [isOpen]);
 
-  const handleCopyLink = async () => {
-    const ok = await copyToClipboard(activeUrl);
-    if (ok) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   const handleWhatsAppShare = () => {
     openWhatsApp(null, pageInfo.shareText(activeUrl));
     setIsOpen(false);
@@ -174,30 +163,7 @@ export default function PageShareButton({
             : "bg-control text-text-main border border-control-border hover:bg-control-hover hover:border-dark/40 hover:text-airbnb-coral shadow-[0_1px_2px_rgba(30,29,26,0.07)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
         } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${className}`}
       >
-        <AnimatePresence mode="wait">
-          {copied ? (
-            <m.div
-              key="check"
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.5, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="text-success"
-            >
-              <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
-            </m.div>
-          ) : (
-            <m.div
-              key="share"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              <Share2 className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
-            </m.div>
-          )}
-        </AnimatePresence>
+        <Share2 className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
       </button>
 
       {/* Share Modal Portal: Rendered directly to document.body to avoid header backdrop-blur containing block bugs */}
@@ -272,39 +238,7 @@ export default function PageShareButton({
                       <span>{t("shareOnWhatsapp")}</span>
                     </button>
 
-                    {/* Secondary: Copy Link Row */}
-                    <div className="flex items-center gap-2 p-1.5 bg-soft-beige rounded-2xl border border-border">
-                      <input
-                        type="text"
-                        readOnly
-                        value={activeUrl}
-                        className="bg-transparent text-xs text-text-secondary px-2.5 py-1.5 w-full focus:outline-none select-all font-mono truncate"
-                        aria-label="Page URL"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleCopyLink}
-                        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral ${
-                          copied
-                            ? "bg-success-solid text-white shadow-xs"
-                            : "bg-warm-white text-dark hover:bg-muted border border-border shadow-2xs"
-                        }`}
-                      >
-                        {copied ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span>{t("copied")}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>{t("copyLink")}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    {/* Tertiary: Native Device Share (if supported) */}
+                    {/* Secondary: Native Device Share (if supported) */}
                     {canNativeShare && (
                       <button
                         type="button"

@@ -77,8 +77,6 @@ export default function Home() {
           </div>
         </section>
 
-        <StaySection />
-
         <section className="pt-2 pb-5 md:pt-4 md:pb-6 scroll-mt-24" id="nature">
           <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
             <SectionHeading title={t("natureSectionTitle")} className="mb-4 md:mb-5" />
@@ -86,6 +84,8 @@ export default function Home() {
             <NatureShowcaseCard />
           </div>
         </section>
+
+        <StaySection />
 
         <ShareButton />
       </main>

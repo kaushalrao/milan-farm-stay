@@ -32,10 +32,11 @@ export default function HomeDelivery() {
       actions={
         <a
           href={`tel:${CONTACTS.localDelivery.phoneE164}`}
-          className="flex items-center justify-center gap-2 w-full py-2.5 md:py-3 bg-inverted text-inverted-fg hover:opacity-90 active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
+          aria-label={`${ui("call")} ${t("deliveryName")}`}
+          title={ui("call")}
+          className="btn-cta-call flex items-center justify-center w-full py-2.5 md:py-3 min-h-[44px] rounded-xl text-xs sm:text-sm md:text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
         >
-          <i className="ph-fill ph-phone text-base md:text-xl" aria-hidden="true" />
-          <span>{ui("call")}</span>
+          <i className="ph-fill ph-phone text-lg md:text-xl" aria-hidden="true" />
         </a>
       }
     />

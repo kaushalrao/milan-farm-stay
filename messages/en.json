@@ -608,12 +608,12 @@
     "viewAllRentals": "View All Rentals (Sakleshpur & Chikmagalur) →",
     "travelCardTitle": "Self-Drive Rentals & Taxis",
     "travelCardDesc": "Explore Chikmagalur & Sakleshpur on your own terms. Find self-drive bikes, scooters, cars, or book trusted local taxi drivers for your itinerary.",
-    "travelCardCta": "Explore All Rentals & Taxis",
+    "travelCardCta": "View Rentals",
     "travelCardBadge": "Chikmagalur • Sakleshpur",
     "coffeeCardTitle": "Estate Coffee Powder",
     "coffeeCardBadge": "From Our Plantation",
     "coffeeCardDesc": "Freshly roasted and ground Arabica & Robusta blends from Milan Coffee Plantation. Take home the authentic taste of Malnad.",
-    "coffeeCardCta": "Order Estate Coffee",
+    "coffeeCardCta": "Order Coffee",
     "coffeeCardSubtitle": "Arabica & Robusta · From ₹150",
     "coffeeCardPacks": "250g · 500g · 1kg Packs",
     "travelCardSubtitle": "Bikes, Scooters, Cars & Cabs",
@@ -622,7 +622,7 @@
     "natureCardTitle": "Wildlife & Flora Around the Estate",
     "natureCardSubtitle": "Birds, Butterflies, Flora & Wildlife",
     "natureCardLocations": "Verified iNaturalist sightings · 15 km radius",
-    "natureCardCta": "Explore Nature Sightings"
+    "natureCardCta": "Explore Nature"
   },
   "UI": {
     "currentStop": "Current Stop",

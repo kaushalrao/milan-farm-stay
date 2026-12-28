@@ -139,7 +139,7 @@ export default function ServiceCard({
         <div
           className={
             iconContainerClassName ||
-            `w-12 h-12 md:w-16 md:h-16 ${styles.iconBox} rounded-2xl flex items-center justify-center text-[22px] md:text-3xl shadow-sm shrink-0`
+            `w-12 h-12 md:w-16 md:h-16 ${styles.iconBox} rounded-full flex items-center justify-center text-[22px] md:text-3xl shadow-sm shrink-0`
           }
         >
           {icon}

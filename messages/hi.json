@@ -608,12 +608,12 @@
     "viewAllRentals": "सभी रेंटल देखें (सकलेशपुर और चिकमगलूर) →",
     "travelCardTitle": "सेल्फ-ड्राइव रेंटल और स्थानीय टैक्सियाँ",
     "travelCardDesc": "चिकमगलूर और सकलेशपुर को अपनी शर्तों पर घूमें। सेल्फ-ड्राइव बाइक, स्कूटर, कारें खोजें या अपनी यात्रा के लिए विश्वसनीय स्थानीय टैक्सी ड्राइवर बुक करें।",
-    "travelCardCta": "सभी रेंटल और टैक्सियाँ देखें",
+    "travelCardCta": "रेंटल देखें",
     "travelCardBadge": "चिकमगलूर • सकलेशपुर",
     "coffeeCardTitle": "एस्टेट कॉफी पाउडर",
     "coffeeCardBadge": "हमारे बागान से",
     "coffeeCardDesc": "मिलान कॉफी बागान से ताजा भुना और पिसा हुआ अरेबिका और रोबस्टा मिश्रण।",
-    "coffeeCardCta": "एस्टेट कॉफी ऑर्डर करें",
+    "coffeeCardCta": "कॉफ़ी ऑर्डर",
     "coffeeCardSubtitle": "अरेबिका और रोबस्टा · ₹150 से",
     "coffeeCardPacks": "250g · 500g · 1kg पैक",
     "travelCardSubtitle": "बाइक, स्कूटर, कार और कैब",
@@ -622,7 +622,7 @@
     "natureCardTitle": "एस्टेट के आसपास वन्यजीव और वनस्पतियाँ",
     "natureCardSubtitle": "पक्षी, तितलियाँ, वनस्पति और वन्यजीव",
     "natureCardLocations": "सत्यापित iNaturalist अवलोकन · 15 किमी दायरा",
-    "natureCardCta": "प्रकृति दर्शन देखें"
+    "natureCardCta": "प्रकृति देखें"
   },
   "UI": {
     "currentStop": "वर्तमान स्टॉप",

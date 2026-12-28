@@ -66,10 +66,11 @@ export default function HostProfile({
         <div className="flex flex-row gap-2.5 md:gap-3 w-full">
           <a
             href={`tel:+91${phone}`}
-            className="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 md:py-3 bg-inverted text-inverted-fg hover:opacity-90 active:scale-[0.98] rounded-xl text-xs sm:text-sm md:text-base font-semibold transition-all shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+            aria-label={`${ui("call")} ${name}`}
+            title={ui("call")}
+            className="btn-cta-call flex-1 flex items-center justify-center py-2.5 md:py-3 min-h-[44px] rounded-xl text-xs sm:text-sm md:text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
           >
-            <i className="ph-fill ph-phone text-base md:text-xl" aria-hidden="true" />
-            <span>{ui("call")}</span>
+            <i className="ph-fill ph-phone text-lg md:text-xl" aria-hidden="true" />
           </a>
           <a
             href={buildWhatsAppUrl(`91${phone}`)}

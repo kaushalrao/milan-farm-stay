@@ -19,10 +19,10 @@ export default function JioMartDelivery() {
           alt="JioMart"
           width={64}
           height={64}
-          className="w-full h-full object-contain rounded-xl"
+          className="w-full h-full object-contain rounded-full"
         />
       }
-      iconContainerClassName="w-12 h-12 md:w-16 md:h-16 rounded-2xl overflow-hidden shadow-sm border border-info-border shrink-0 bg-white flex items-center justify-center p-1.5"
+      iconContainerClassName="w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden shadow-sm border border-info-border shrink-0 bg-white flex items-center justify-center p-1.5 isolate transform-gpu"
       title={t("title")}
       subtitleIcon="ph-truck"
       subtitle={t("deliveryName")}
