@@ -312,8 +312,12 @@ function CompactStopCard({
       className="relative mb-4 group stop-card scroll-mt-40"
       data-stop-title={stop.title}
     >
-      <article
-        className={`@container rounded-2xl overflow-hidden transition-[box-shadow,border-color,background-color] duration-200 border ${
+      <m.article
+        layout={shouldReduceMotion ? false : "size"}
+        transition={{
+          layout: { duration: shouldReduceMotion ? 0 : 0.24, ease: [0.23, 1, 0.32, 1] },
+        }}
+        className={`relative @container rounded-2xl overflow-hidden transition-[box-shadow,border-color,background-color] duration-200 border ${
           isSkipped
             ? "bg-subtle/80 border-dashed border-border-strong shadow-none"
             : isActive
@@ -321,13 +325,13 @@ function CompactStopCard({
               : "bg-warm-white border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
         }`}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           {isSkipped ? (
             <m.div
               key="skipped"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -4 }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
               transition={{ duration: shouldReduceMotion ? 0.08 : 0.18, ease: [0.23, 1, 0.32, 1] }}
               className="relative p-3 sm:p-3.5 pr-10 flex items-center gap-3"
             >
@@ -377,9 +381,9 @@ function CompactStopCard({
           ) : (
             <m.div
               key="active"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
               transition={{ duration: shouldReduceMotion ? 0.08 : 0.2, ease: [0.23, 1, 0.32, 1] }}
             >
             <div className="relative h-[136px] sm:h-[152px] w-full overflow-hidden bg-soft-beige/40">
@@ -668,7 +672,7 @@ function CompactStopCard({
             </m.div>
           )}
         </AnimatePresence>
-      </article>
+      </m.article>
     </div>
   );
 }
