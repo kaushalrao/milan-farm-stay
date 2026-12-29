@@ -5,7 +5,7 @@ import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { Binoculars, Car, Clock, CloudFog, EyeOff, MapPin, MinusCircle, PlusCircle, RotateCcw } from "lucide-react";
+import { Binoculars, Car, Clock, CloudFog, EyeOff, MapPin, Plus, RotateCcw, X } from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import ElevationProfile from "./ElevationProfile";
@@ -297,7 +297,7 @@ function CompactStopCard({
         }`}
       >
         {isSkipped ? (
-          <div className="p-3 sm:p-3.5 flex items-center justify-between gap-2.5 sm:gap-3">
+          <div className="relative p-3 sm:p-3.5 pr-10 flex items-center gap-3">
             <div className="min-w-0 flex items-center gap-3">
               {stop.img ? (
                 <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 border border-border/80 bg-soft-beige">
@@ -333,31 +333,45 @@ function CompactStopCard({
                 type="button"
                 onClick={onToggleSkip}
                 aria-pressed={true}
+                aria-label={t("includeStop")}
                 title={t("includeStopHint")}
-                className="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-[11px] sm:text-[11.5px] font-semibold bg-forest-solid hover:bg-forest-solid-hover text-white border border-transparent shadow-xs transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white shadow-sm flex items-center justify-center transition-colors cursor-pointer touch-manipulation after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               >
-                <PlusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{t("includeStop")}</span>
+                <Plus className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
               </button>
             )}
           </div>
         ) : (
           <>
-            {hasDetails ? (
-              <button
-                type="button"
-                onClick={() => setIsExpanded((prev) => !prev)}
-                aria-expanded={isExpanded}
-                aria-label={`${stop.title || ""} — ${toggleLabel}`}
-                className="relative block h-[136px] sm:h-[152px] w-full overflow-hidden text-left cursor-pointer bg-soft-beige/40 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-[-2px]"
-              >
-                {heroMediaContent}
-              </button>
-            ) : (
-              <div className="relative h-[136px] sm:h-[152px] w-full overflow-hidden bg-soft-beige/40">
-                {heroMediaContent}
-              </div>
-            )}
+            <div className="relative h-[136px] sm:h-[152px] w-full overflow-hidden bg-soft-beige/40">
+              {hasDetails ? (
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded((prev) => !prev)}
+                  aria-expanded={isExpanded}
+                  aria-label={`${stop.title || ""} — ${toggleLabel}`}
+                  className="relative block h-full w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-[-2px]"
+                >
+                  {heroMediaContent}
+                </button>
+              ) : (
+                heroMediaContent
+              )}
+
+              {canSkip && onToggleSkip && (
+                <button
+                  type="button"
+                  onClick={onToggleSkip}
+                  disabled={disableSkip}
+                  aria-pressed={false}
+                  aria-label={t("skipStop")}
+                  title={disableSkip ? t("keepOneStopHint") : t("skipStopHint")}
+                  className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-warm-white/95 hover:bg-warm-white border border-border backdrop-blur-md text-text-secondary hover:text-dark shadow-sm flex items-center justify-center transition-colors cursor-pointer touch-manipulation after:absolute after:-inset-2 after:content-[''] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                >
+                  <X className="w-3 h-3" strokeWidth={2.25} aria-hidden="true" />
+                </button>
+              )}
+            </div>
 
             <div className="p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
@@ -381,20 +395,17 @@ function CompactStopCard({
 
               {((liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0) ||
                 stop.drivingTime) && (
-                <>
-                  <span className="text-text-muted" aria-hidden="true">·</span>
-                  <span
-                    className="inline-flex items-center gap-1 font-medium"
-                    title={stop.drivingTime || t("liveDriveLabel")}
-                  >
-                    <i className="ph-bold ph-car text-[12px] text-text-muted shrink-0" aria-hidden="true"></i>
-                    <span>
-                      {liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0
-                        ? `~${formatDistanceKm(liveLeg.distanceMeters)}, ${formatDurationShort(liveLeg.durationSeconds)}`
-                        : stop.drivingTime}
-                    </span>
+                <span
+                  className="inline-flex items-center gap-1 font-medium whitespace-nowrap"
+                  title={stop.drivingTime || t("liveDriveLabel")}
+                >
+                  <i className="ph-bold ph-car text-[12px] text-text-muted shrink-0" aria-hidden="true"></i>
+                  <span>
+                    {liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0
+                      ? `~${formatDistanceKm(liveLeg.distanceMeters)}, ${formatDurationShort(liveLeg.durationSeconds)}`
+                      : stop.drivingTime}
                   </span>
-                </>
+                </span>
               )}
 
               {schedule.isPastIdealWindow && (
@@ -428,39 +439,25 @@ function CompactStopCard({
           )}
 
           {/* Action Bar */}
-          <footer className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              {hasDetails && (
-                <button
-                  type="button"
-                  onClick={() => setIsExpanded((prev) => !prev)}
-                  aria-expanded={isExpanded}
-                  className="text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-full border border-transparent bg-transparent text-text-secondary hover:bg-soft-beige hover:text-dark transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap"
-                >
-                  <i
-                    className={`ph-bold ph-caret-down text-[12px] transition-transform duration-200 ${
-                      isExpanded ? "rotate-180" : ""
-                    }`}
-                    aria-hidden="true"
-                  ></i>
-                  <span>{toggleLabel}</span>
-                </button>
-              )}
-
-              {canSkip && onToggleSkip && (
-                <button
-                  type="button"
-                  onClick={onToggleSkip}
-                  disabled={disableSkip}
-                  aria-pressed={false}
-                  title={disableSkip ? t("keepOneStopHint") : t("skipStopHint")}
-                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed text-text-muted hover:bg-warning-soft hover:text-warning focus-visible:outline-2 focus-visible:outline-airbnb-coral"
-                >
-                  <MinusCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{t("skipStop")}</span>
-                </button>
-              )}
-            </div>
+          <footer className="pt-2.5 border-t border-border flex items-center justify-between gap-2">
+            {hasDetails ? (
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                aria-expanded={isExpanded}
+                className="text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-full border border-transparent bg-transparent text-text-secondary hover:bg-soft-beige hover:text-dark transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap"
+              >
+                <i
+                  className={`ph-bold ph-caret-down text-[12px] transition-transform duration-200 ${
+                    isExpanded ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                ></i>
+                <span>{toggleLabel}</span>
+              </button>
+            ) : (
+              <span />
+            )}
 
             <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
               {typeof stop.lat === "number" && typeof stop.lng === "number" && (
