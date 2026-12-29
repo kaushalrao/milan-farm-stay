@@ -5,13 +5,30 @@ import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { Binoculars, Car, Clock, CloudFog, EyeOff, MapPin, Plus, RotateCcw, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Binoculars,
+  Car,
+  CheckCircle2,
+  Clock,
+  CloudFog,
+  EyeOff,
+  MapPin,
+  MessageCircle,
+  Plus,
+  RotateCcw,
+  WifiOff,
+  X,
+} from "lucide-react";
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import ElevationProfile from "./ElevationProfile";
 import type { MapStop } from "./MapView";
 import type { TimelineStop, RestaurantStop, DaySummaryEntry } from "@/types/itinerary";
-import { EXTERNAL_LINKS, MAP_CONFIG, STORAGE_KEYS } from "@/config/site";
+import type { AdvisoryFeedStatus, TravelAdvisory } from "@/types/advisory";
+import { CONTACTS, EXTERNAL_LINKS, MAP_CONFIG, STORAGE_KEYS } from "@/config/site";
+import { useTravelAdvisories } from "@/hooks/useTravelAdvisories";
+import { doesAdvisoryMatchStop, formatRelativeAge } from "@/utils/advisories";
 import {
   slugify,
   copyToClipboard,
@@ -47,6 +64,10 @@ const MapView = dynamic(() => import("./MapView"), {
       <AppLogoLoader size="md" label="Loading Map..." />
     </div>
   ),
+});
+
+const TravelAdvisorySheet = dynamic(() => import("./TravelAdvisorySheet"), {
+  ssr: false,
 });
 
 type CategoryFilter = "all" | "sightseeing" | "food";
@@ -169,6 +190,7 @@ function CompactStopCard({
   expandSignal,
   schedule,
   liveLeg,
+  stopAdvisory,
   onLocate,
   onToggleSkip,
   cardRef,
@@ -183,12 +205,15 @@ function CompactStopCard({
   expandSignal: number;
   schedule?: CalculatedStopSchedule;
   liveLeg?: OsrmLegMetrics;
+  stopAdvisory?: TravelAdvisory;
   onLocate: () => void;
   onToggleSkip?: () => void;
   cardRef: (el: HTMLDivElement | null) => void;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isAdvisoryExpanded, setIsAdvisoryExpanded] = useState(false);
   const t = useTranslations("ItineraryTimeline");
+  const tAdv = useTranslations("TravelAdvisory");
   const shouldReduceMotion = useReducedMotion();
   const stopId = stop.title ? `stop-${slugify(stop.title)}` : `stop-${index}`;
 
@@ -438,83 +463,162 @@ function CompactStopCard({
             </p>
           )}
 
-          {/* Action Bar */}
-          <footer className="pt-2.5 border-t border-border flex items-center justify-between gap-2">
-            {hasDetails ? (
+          {stopAdvisory && (
+            <div className="space-y-2">
               <button
                 type="button"
-                onClick={() => setIsExpanded((prev) => !prev)}
-                aria-expanded={isExpanded}
-                className="text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-full border border-transparent bg-transparent text-text-secondary hover:bg-soft-beige hover:text-dark transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap"
+                onClick={() => setIsAdvisoryExpanded((prev) => !prev)}
+                aria-expanded={isAdvisoryExpanded}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-opacity hover:opacity-90 cursor-pointer ${
+                  stopAdvisory.severity === "closed"
+                    ? "bg-danger-soft text-danger border-danger-border"
+                    : stopAdvisory.severity === "warning"
+                      ? "bg-warning-soft text-warning border-warning-border"
+                      : "bg-info-soft text-info border-info-border"
+                }`}
               >
-                <i
-                  className={`ph-bold ph-caret-down text-[12px] transition-transform duration-200 ${
-                    isExpanded ? "rotate-180" : ""
-                  }`}
-                  aria-hidden="true"
-                ></i>
-                <span>{toggleLabel}</span>
+                <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>
+                  {stopAdvisory.severity === "closed"
+                    ? tAdv("severityClosed")
+                    : stopAdvisory.severity === "warning"
+                      ? tAdv("severityWarning")
+                      : tAdv("severityInfo")}
+                </span>
+                <span className="opacity-75">· {isAdvisoryExpanded ? t("hideDetails").replace(/^[▼▲]\s*/, "") : tAdv("stopNoticeTap")}</span>
               </button>
-            ) : (
-              <span />
-            )}
 
-            <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
-              {typeof stop.lat === "number" && typeof stop.lng === "number" && (
+              <AnimatePresence initial={false}>
+                {isAdvisoryExpanded && (
+                  <m.div
+                    initial={shouldReduceMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                    animate={shouldReduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                    transition={{ duration: shouldReduceMotion ? 0.01 : 0.18, ease: "easeOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="rounded-xl border border-border bg-subtle/80 p-3 space-y-2 text-[12px]">
+                      <p lang={stopAdvisory.lang} className="font-semibold text-dark leading-snug">
+                        {stopAdvisory.title}
+                      </p>
+                      <p className="text-[11px] text-text-muted">
+                        {stopAdvisory.sourceName}
+                        {formatRelativeAge(stopAdvisory.publishedAt)
+                          ? ` · ${tAdv("ageAgo", { age: formatRelativeAge(stopAdvisory.publishedAt) })}`
+                          : ""}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                        {canSkip && onToggleSkip && !disableSkip && (
+                          <button
+                            type="button"
+                            onClick={onToggleSkip}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-control-border bg-control hover:bg-control-hover text-dark text-[11.5px] font-semibold transition-colors cursor-pointer"
+                          >
+                            <X className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            <span>{t("skipStop")}</span>
+                          </button>
+                        )}
+                        <a
+                          href={`https://wa.me/${CONTACTS.hostAthula.whatsappNumber}?text=${encodeURIComponent(
+                            tAdv("whatsappCheckMessage", {
+                              title: stopAdvisory.title,
+                              corridor: stop.title || tAdv(stopAdvisory.corridorLabelKey),
+                            })
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-white text-[11.5px] font-semibold transition-colors"
+                        >
+                          <MessageCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>{tAdv("askHostWhatsApp")}</span>
+                        </a>
+                      </div>
+                    </div>
+                  </m.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+
+          {/* Action Bar */}
+          <footer className="pt-2.5 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 flex-1 min-w-0">
+              {hasDetails ? (
                 <button
                   type="button"
-                  onClick={onLocate}
-                  aria-label={t("locateOnMap")}
-                  title={t("locateOnMap")}
-                  className={`inline-flex items-center justify-center w-9 h-9 sm:w-auto sm:px-3 sm:min-h-[36px] border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
-                    isActive
-                      ? "border-airbnb-coral bg-accent-soft text-airbnb-coral shadow-xs"
-                      : "border-control-border bg-control text-dark hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
-                  }`}
+                  onClick={() => setIsExpanded((prev) => !prev)}
+                  aria-expanded={isExpanded}
+                  className="text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-full border border-transparent bg-transparent text-text-secondary hover:bg-soft-beige hover:text-dark transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 whitespace-nowrap"
                 >
-                  <i className="ph-bold ph-crosshair text-[15px] sm:text-[13px]" aria-hidden="true"></i>
-                  <span className="hidden sm:inline">{t("locateOnMap")}</span>
+                  <i
+                    className={`ph-bold ph-caret-down text-[12px] transition-transform duration-200 ${
+                      isExpanded ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  ></i>
+                  <span>{toggleLabel}</span>
                 </button>
+              ) : (
+                <span />
               )}
 
-              {stop.mapsUrl && (
-                <m.a
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-                  href={stop.mapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`inline-flex items-center justify-center px-3.5 min-h-[36px] rounded-full text-[12px] font-semibold transition-colors gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
-                    stop.bookingLink
-                      ? "border border-control-border bg-control text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] hover:bg-control-hover hover:border-dark/40"
-                      : "bg-inverted text-inverted-fg hover:opacity-90 border border-transparent shadow-xs"
-                  }`}
-                >
-                  <span
-                    className={`inline-flex items-center justify-center shrink-0 ${
-                      stop.bookingLink ? "" : "w-4 h-4 rounded-full bg-white"
+              <div className="flex items-center justify-end gap-2 shrink-0">
+                {typeof stop.lat === "number" && typeof stop.lng === "number" && (
+                  <button
+                    type="button"
+                    onClick={onLocate}
+                    aria-label={t("locateOnMap")}
+                    title={t("locateOnMap")}
+                    className={`inline-flex items-center justify-center w-9 h-9 sm:w-auto sm:px-3 sm:min-h-[36px] border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                      isActive
+                        ? "border-airbnb-coral bg-accent-soft text-airbnb-coral shadow-xs"
+                        : "border-control-border bg-control text-dark hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
                     }`}
                   >
-                    <GoogleMapsIcon
-                      className={stop.bookingLink ? "h-3.5 w-auto" : "h-2.5 w-auto"}
-                    />
-                  </span>
-                  <span>{t("maps")}</span>
-                </m.a>
-              )}
+                    <i className="ph-bold ph-crosshair text-[15px] sm:text-[13px]" aria-hidden="true"></i>
+                    <span className="hidden sm:inline">{t("locateOnMap")}</span>
+                  </button>
+                )}
 
-              {stop.bookingLink && (
-                <m.a
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-                  href={stop.bookingLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center px-3.5 min-h-[36px] bg-accent-solid text-white rounded-full text-[12px] font-semibold shadow-xs transition-colors hover:bg-accent-solid-hover gap-1.5 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-                >
-                  <i className="ph-bold ph-ticket text-[13px]" aria-hidden="true"></i>
-                  <span>{t("bookEntry")}</span>
-                </m.a>
-              )}
+                {stop.mapsUrl && (
+                  <m.a
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                    href={stop.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center justify-center px-3.5 min-h-[36px] rounded-full text-[12px] font-semibold transition-colors gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                      stop.bookingLink
+                        ? "border border-control-border bg-control text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] hover:bg-control-hover hover:border-dark/40"
+                        : "bg-inverted text-inverted-fg hover:opacity-90 border border-transparent shadow-xs"
+                    }`}
+                  >
+                    <span
+                      className={`inline-flex items-center justify-center shrink-0 ${
+                        stop.bookingLink ? "" : "w-4 h-4 rounded-full bg-white"
+                      }`}
+                    >
+                      <GoogleMapsIcon
+                        className={stop.bookingLink ? "h-3.5 w-auto" : "h-2.5 w-auto"}
+                      />
+                    </span>
+                    <span>{t("maps")}</span>
+                  </m.a>
+                )}
+              </div>
             </div>
+
+            {stop.bookingLink && (
+              <m.a
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                href={stop.bookingLink}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center w-full sm:w-auto shrink-0 px-3.5 min-h-[38px] sm:min-h-[36px] bg-accent-solid text-white rounded-full text-[12px] font-semibold shadow-xs transition-colors hover:bg-accent-solid-hover gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              >
+                <i className="ph-bold ph-ticket text-[13px]" aria-hidden="true"></i>
+                <span>{t("bookEntry")}</span>
+              </m.a>
+            )}
           </footer>
 
           {/* Expandable Details */}
@@ -571,6 +675,11 @@ function DaySummaryCard({
   showDockedFilters,
   isFilterCustomized,
   onOpenFilters,
+  advisoryStatus,
+  advisoryCount = 0,
+  hasClosedAdvisory = false,
+  advisoryHasMounted = false,
+  onOpenAdvisories,
 }: {
   dayNum: number;
   elevationPoints?: ReadonlyArray<{ label: string; lat: number; lng: number }>;
@@ -584,6 +693,11 @@ function DaySummaryCard({
   showDockedFilters?: boolean;
   isFilterCustomized?: boolean;
   onOpenFilters?: () => void;
+  advisoryStatus?: AdvisoryFeedStatus;
+  advisoryCount?: number;
+  hasClosedAdvisory?: boolean;
+  advisoryHasMounted?: boolean;
+  onOpenAdvisories?: () => void;
 }) {
   const data = useTranslations("Data");
   const daySummaries = data.raw("daySummaries") as Record<string, DaySummaryEntry>;
@@ -593,6 +707,7 @@ function DaySummaryCard({
   const [forecast, setForecast] = useState<ChikmagalurForecast | null>(null);
   const hasElevationProfile = (dayNum === 2 || dayNum === 5) && (elevationPoints?.length ?? 0) >= 2;
   const t = useTranslations("ItineraryTimeline");
+  const tAdv = useTranslations("TravelAdvisory");
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -780,6 +895,39 @@ function DaySummaryCard({
               <span>{visibilityText}</span>
             </span>
           )}
+
+          {advisoryHasMounted && onOpenAdvisories && (
+            <button
+              type="button"
+              onClick={onOpenAdvisories}
+              className={`inline-flex items-center gap-1 min-h-[24px] sm:min-h-[26px] py-0.5 px-2 sm:px-2.5 rounded-full font-semibold border whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer ${
+                advisoryStatus === "alerts" && advisoryCount > 0
+                  ? hasClosedAdvisory
+                    ? "bg-danger-soft/80 text-danger border-danger-border/80"
+                    : "bg-warning-soft/80 text-warning border-warning-border/80"
+                  : advisoryStatus === "unavailable"
+                    ? "bg-soft-beige/80 text-text-secondary border-border"
+                    : "bg-success-soft/80 text-success border-success-border/80"
+              }`}
+            >
+              {advisoryStatus === "alerts" && advisoryCount > 0 ? (
+                <>
+                  <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{tAdv("pillAlerts", { count: advisoryCount })}</span>
+                </>
+              ) : advisoryStatus === "unavailable" ? (
+                <>
+                  <WifiOff className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{tAdv("pillOffline")}</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{tAdv("pillClear")}</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
 
         {hasElevationProfile && elevationPoints && (
@@ -802,7 +950,7 @@ function DaySummaryCard({
 
       {/* Slim Single-Row Sticky Action & Day Bar (~48px height keeps middle viewport open) */}
       <div className="sticky top-[62px] md:top-[68px] z-30 mb-3.5 mx-auto max-w-xl lg:max-w-7xl shadow-[0_6px_22px_-8px_rgba(0,0,0,0.12)] rounded-full lg:rounded-2xl">
-        <div className="bg-warm-white/95 backdrop-blur-md border border-border rounded-full lg:rounded-2xl p-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-1.5 sm:gap-2">
+        <div className="bg-warm-white/95 backdrop-blur-md border border-border rounded-full lg:rounded-2xl p-1 sm:p-1.5 lg:px-3 lg:py-2 flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
           {/* Mobile: Compact Day Selector Dropdown Pill */}
           {onSelectDay ? (
             <>
@@ -811,7 +959,7 @@ function DaySummaryCard({
                   aria-label={t("switchDayLabel")}
                   value={String(dayNum)}
                   onChange={(e) => onSelectDay(e.target.value)}
-                  className="appearance-none bg-inverted text-inverted-fg rounded-full pl-3 pr-7 min-h-[34px] text-[11.5px] font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="appearance-none bg-inverted text-inverted-fg rounded-full pl-2.5 pr-6 sm:pl-3 sm:pr-7 min-h-[34px] text-[11px] sm:text-[11.5px] font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   {DAY_IDS.map((id) => (
                     <option key={id} value={id} className="bg-warm-white text-dark">
@@ -820,7 +968,7 @@ function DaySummaryCard({
                   ))}
                 </select>
                 <i
-                  className="ph-bold ph-caret-down text-[10px] text-inverted-fg pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+                  className="ph-bold ph-caret-down text-[10px] text-inverted-fg pointer-events-none absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2"
                   aria-hidden="true"
                 ></i>
               </div>
@@ -856,7 +1004,7 @@ function DaySummaryCard({
           )}
 
           {/* Actions: Docked Filters Pill (on scroll) + Outlined Full Route + Coral Map View */}
-          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
             {showDockedFilters && onOpenFilters && (
               <button
                 type="button"
@@ -872,7 +1020,7 @@ function DaySummaryCard({
                       ? { duration: 0 }
                       : { type: "spring", stiffness: 280, damping: 26, mass: 0.7 }
                   }
-                  className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[34px] rounded-full bg-control hover:bg-control-hover hover:border-dark/40 border border-control-border text-[11.5px] font-semibold text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-colors"
+                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 min-h-[34px] rounded-full bg-control hover:bg-control-hover hover:border-dark/40 border border-control-border text-[11px] sm:text-[11.5px] font-semibold text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-colors"
                 >
                   <FilterSlidersIcon />
                   <span className="hidden sm:inline">{t("filtersButton")}</span>
@@ -888,10 +1036,10 @@ function DaySummaryCard({
               target="_blank"
               rel="noreferrer"
               title={t("openCompleteRoute")}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] rounded-full bg-control hover:bg-control-hover hover:border-dark/40 border border-control-border text-dark lg:bg-accent-solid lg:hover:bg-accent-solid-hover lg:text-white lg:border-transparent text-[11.5px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 min-h-[34px] rounded-full bg-control hover:bg-control-hover hover:border-dark/40 border border-control-border text-dark lg:bg-accent-solid lg:hover:bg-accent-solid-hover lg:text-white lg:border-transparent text-[11px] sm:text-[11.5px] font-semibold shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] lg:shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             >
               <span className="inline-flex items-center justify-center lg:w-4 lg:h-4 lg:rounded-full lg:bg-white shrink-0">
-                <GoogleMapsIcon className="h-3.5 lg:h-2.5 w-auto" />
+                <GoogleMapsIcon className="h-3 sm:h-3.5 lg:h-2.5 w-auto" />
               </span>
               <span className="whitespace-nowrap">{t("fullRoute")}</span>
             </a>
@@ -899,9 +1047,9 @@ function DaySummaryCard({
             <button
               type="button"
               onClick={onOpenMapModal}
-              className="lg:hidden inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 min-h-[34px] rounded-full bg-accent-solid hover:bg-accent-solid-hover text-white text-[11.5px] font-semibold shadow-xs shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="lg:hidden inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 min-h-[34px] rounded-full bg-accent-solid hover:bg-accent-solid-hover text-white text-[11px] sm:text-[11.5px] font-semibold shadow-xs shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
             >
-              <i className="ph-bold ph-map-trifold text-[13px] shrink-0" aria-hidden="true"></i>
+              <i className="ph-bold ph-map-trifold text-[12px] sm:text-[13px] shrink-0" aria-hidden="true"></i>
               <span className="whitespace-nowrap">{t("mapView")}</span>
             </button>
           </div>
@@ -1020,6 +1168,26 @@ export default function ItineraryTimeline({
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
   const [isFilterDocked, setIsFilterDocked] = useState(false);
   const [filterTriggerNode, setFilterTriggerNode] = useState<HTMLDivElement | null>(null);
+  const [isAdvisorySheetOpen, setIsAdvisorySheetOpen] = useState(false);
+
+  const {
+    status: advisoryStatus,
+    advisories,
+    fetchedAt: advisoryFetchedAt,
+    isStale: advisoryIsStale,
+    isLoading: advisoryIsLoading,
+    hasMounted: advisoryHasMounted,
+    refresh: refreshAdvisories,
+  } = useTravelAdvisories();
+
+  const dayAdvisories = useMemo(
+    () => advisories.filter((item) => item.affectedDays.includes(activeTab)),
+    [advisories, activeTab]
+  );
+  const hasClosedDayAdvisory = useMemo(
+    () => dayAdvisories.some((item) => item.severity === "closed"),
+    [dayAdvisories]
+  );
 
   const timelineRef = useRef<HTMLDivElement>(null);
   const mapDialogRef = useRef<HTMLDialogElement>(null);
@@ -1519,6 +1687,17 @@ export default function ItineraryTimeline({
           showDockedFilters={dockedFilters}
           isFilterCustomized={isFilterCustomized}
           onOpenFilters={openTimePicker}
+          advisoryStatus={
+            advisoryStatus === "unavailable"
+              ? "unavailable"
+              : dayAdvisories.length > 0
+                ? "alerts"
+                : "clear"
+          }
+          advisoryCount={dayAdvisories.length}
+          hasClosedAdvisory={hasClosedDayAdvisory}
+          advisoryHasMounted={advisoryHasMounted}
+          onOpenAdvisories={() => setIsAdvisorySheetOpen(true)}
         />
 
       {/* Timeline Container with Day Switching Animation */}
@@ -1694,6 +1873,9 @@ export default function ItineraryTimeline({
                       : -1;
                   const liveLeg =
                     activeOsrmRoute && legIndex >= 0 ? activeOsrmRoute.legs[legIndex] : undefined;
+                  const stopAdvisory = dayAdvisories.find((adv) =>
+                    doesAdvisoryMatchStop(adv, stop.title || "", activeTab)
+                  );
 
                   return (
                     <CompactStopCard
@@ -1708,6 +1890,7 @@ export default function ItineraryTimeline({
                       expandSignal={expandSignals[idx] || 0}
                       schedule={daySchedule.isStandaloneMode ? undefined : daySchedule.stops[idx]}
                       liveLeg={liveLeg}
+                      stopAdvisory={stopAdvisory}
                       onLocate={() => {
                         if (!skippedSet.has(idx)) handleLocateStop(idx);
                       }}
@@ -2246,6 +2429,20 @@ export default function ItineraryTimeline({
           </>
         )}
       </dialog>
+
+      {isAdvisorySheetOpen && (
+        <TravelAdvisorySheet
+          isOpen={isAdvisorySheetOpen}
+          onClose={() => setIsAdvisorySheetOpen(false)}
+          status={advisoryStatus}
+          advisories={advisories}
+          fetchedAt={advisoryFetchedAt}
+          isStale={advisoryIsStale}
+          isLoading={advisoryIsLoading}
+          activeDay={activeTab}
+          onRefresh={refreshAdvisories}
+        />
+      )}
     </div>
   );
 }
