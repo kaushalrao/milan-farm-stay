@@ -360,7 +360,7 @@ function CompactStopCard({
                 aria-pressed={true}
                 aria-label={t("includeStop")}
                 title={t("includeStopHint")}
-                className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white shadow-sm flex items-center justify-center transition-colors cursor-pointer touch-manipulation after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white shadow-sm flex items-center justify-center transition-colors cursor-pointer touch-manipulation after:absolute after:-inset-2.5 after:content-[''] focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               >
                 <Plus className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
               </button>
@@ -391,7 +391,7 @@ function CompactStopCard({
                   aria-pressed={false}
                   aria-label={t("skipStop")}
                   title={disableSkip ? t("keepOneStopHint") : t("skipStopHint")}
-                  className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-warm-white/95 hover:bg-warm-white border border-border backdrop-blur-md text-text-secondary hover:text-dark shadow-sm flex items-center justify-center transition-colors cursor-pointer touch-manipulation after:absolute after:-inset-2 after:content-[''] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-warm-white/95 hover:bg-warm-white border border-border backdrop-blur-md text-text-secondary hover:text-dark shadow-sm flex items-center justify-center transition-colors cursor-pointer touch-manipulation after:absolute after:-inset-2.5 after:content-[''] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <X className="w-3 h-3" strokeWidth={2.25} aria-hidden="true" />
                 </button>
@@ -569,13 +569,13 @@ function CompactStopCard({
                     onClick={onLocate}
                     aria-label={t("locateOnMap")}
                     title={t("locateOnMap")}
-                    className={`inline-flex items-center justify-center w-9 h-9 sm:w-auto sm:px-3 sm:min-h-[36px] border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                    className={`relative inline-flex items-center justify-center w-9 h-9 sm:w-auto sm:px-3 sm:min-h-[36px] after:absolute after:-inset-1 after:content-[''] sm:after:hidden border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                       isActive
                         ? "border-airbnb-coral bg-accent-soft text-airbnb-coral shadow-xs"
                         : "border-control-border bg-control text-dark hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
                     }`}
                   >
-                    <i className="ph-bold ph-crosshair text-[15px] sm:text-[13px]" aria-hidden="true"></i>
+                    <i className="ph-bold ph-crosshair text-[14px] sm:text-[13px]" aria-hidden="true"></i>
                     <span className="hidden sm:inline">{t("locateOnMap")}</span>
                   </button>
                 )}
@@ -586,21 +586,9 @@ function CompactStopCard({
                     href={stop.mapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className={`inline-flex items-center justify-center px-3.5 min-h-[36px] rounded-full text-[12px] font-semibold transition-colors gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
-                      stop.bookingLink
-                        ? "border border-control-border bg-control text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] hover:bg-control-hover hover:border-dark/40"
-                        : "bg-inverted text-inverted-fg hover:opacity-90 border border-transparent shadow-xs"
-                    }`}
+                    className="inline-flex items-center justify-center px-3.5 min-h-[36px] rounded-full text-[12px] font-semibold transition-colors gap-1.5 whitespace-nowrap border border-control-border bg-control text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] hover:bg-control-hover hover:border-dark/40 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                   >
-                    <span
-                      className={`inline-flex items-center justify-center shrink-0 ${
-                        stop.bookingLink ? "" : "w-4 h-4 rounded-full bg-white"
-                      }`}
-                    >
-                      <GoogleMapsIcon
-                        className={stop.bookingLink ? "h-3.5 w-auto" : "h-2.5 w-auto"}
-                      />
-                    </span>
+                    <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
                     <span>{t("maps")}</span>
                   </m.a>
                 )}
@@ -821,9 +809,9 @@ function DaySummaryCard({
               type="button"
               whileTap={{ scale: 0.92 }}
               onClick={handleShare}
-              aria-label="Share this Day"
-              className="w-9 h-9 flex items-center justify-center bg-soft-beige rounded-full text-dark hover:bg-muted transition-colors border border-border cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-              title="Share this Day"
+              aria-label={t("shareThisDay")}
+              className="w-11 h-11 flex items-center justify-center bg-soft-beige rounded-full text-dark hover:bg-muted transition-colors border border-border cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              title={t("shareThisDay")}
             >
               <i
                 className={`ph-bold ${copied ? "ph-check text-success" : "ph-share-network"} text-[15px]`}
@@ -2320,7 +2308,7 @@ export default function ItineraryTimeline({
                   onClick={closeMapModal}
                   autoFocus
                   aria-label={t("closeMap")}
-                  className="w-9 h-9 rounded-full bg-soft-beige hover:bg-muted border border-border-strong flex items-center justify-center text-dark cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  className="w-11 h-11 rounded-full bg-soft-beige hover:bg-muted border border-border-strong flex items-center justify-center text-dark cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                 >
                   <i className="ph-bold ph-x text-base" aria-hidden="true"></i>
                 </button>

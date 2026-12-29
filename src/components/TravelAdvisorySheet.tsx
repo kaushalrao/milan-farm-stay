@@ -12,9 +12,9 @@ import {
   Route,
   ShieldAlert,
   WifiOff,
-  X,
 } from "lucide-react";
-import Modal from "@/components/ui/Modal";
+import Drawer from "@/components/ui/Drawer";
+import { IconButton } from "@/components/ui/Button";
 import { CONTACTS } from "@/config/site";
 import { CORRIDOR_RULES } from "@/data/advisoryCorridors";
 import type { AdvisoryFeedStatus, AdvisorySeverity, TravelAdvisory } from "@/types/advisory";
@@ -118,74 +118,63 @@ export default function TravelAdvisorySheet({
     return CORRIDOR_RULES.find((r) => r.id === corridorId)?.alternativeHintKey ?? "altDistrict";
   };
 
+  const subtitleContent =
+    status === "unavailable"
+      ? t("offlineShort")
+      : isStale && relativeFetchedAge
+        ? t("cachedUpdated", { age: relativeFetchedAge })
+        : relativeFetchedAge
+          ? t("liveUpdated", { age: relativeFetchedAge })
+          : t("sheetSubtitle");
+
   return (
-    <Modal
+    <Drawer
       isOpen={isOpen}
       onClose={onClose}
-      align="bottom-sheet"
+      placement="bottom"
       maxWidthClass="max-w-lg"
-      ariaLabelledBy="travel-advisory-sheet-title"
-      className="p-0 overflow-hidden"
+      ariaLabelledBy="travel-advisory-title"
     >
-      {/* Sticky Sheet Header */}
-      <div className="sticky top-0 z-10 bg-warm-white/95 backdrop-blur-md border-b border-border px-5 pt-4 pb-3 relative">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              {status === "clear" && advisories.length === 0 ? (
-                <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
-              ) : (
-                <ShieldAlert className={`w-5 h-5 shrink-0 ${headerIconClass}`} aria-hidden="true" />
-              )}
-              <h2
-                id="travel-advisory-sheet-title"
-                className="font-serif text-lg sm:text-xl font-bold text-dark leading-tight"
-              >
-                {t("sheetTitle")}
-              </h2>
-            </div>
-            <p className="text-[12px] text-text-muted mt-1 flex flex-wrap items-center gap-1.5">
-              {status === "unavailable" ? (
-                <span>{t("offlineShort")}</span>
-              ) : isStale && relativeFetchedAge ? (
-                <span>{t("cachedUpdated", { age: relativeFetchedAge })}</span>
-              ) : relativeFetchedAge ? (
-                <span>{t("liveUpdated", { age: relativeFetchedAge })}</span>
-              ) : (
-                <span>{t("sheetSubtitle")}</span>
-              )}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            {onRefresh && (
-              <button
-                type="button"
-                onClick={onRefresh}
-                disabled={isLoading}
-                aria-label={t("refreshLabel")}
-                title={t("refreshLabel")}
-                className="w-9 h-9 rounded-full border border-border bg-subtle hover:bg-soft-beige text-text-secondary hover:text-dark flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`}
-                  aria-hidden="true"
-                />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t("closeLabel")}
-              className="w-9 h-9 rounded-full border border-border bg-subtle hover:bg-soft-beige text-text-secondary hover:text-dark flex items-center justify-center transition-colors cursor-pointer"
+      <Drawer.Header
+        titleId="travel-advisory-title"
+        icon={
+          status === "clear" && advisories.length === 0 ? (
+            <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
+          ) : (
+            <ShieldAlert className={`w-5 h-5 shrink-0 ${headerIconClass}`} aria-hidden="true" />
+          )
+        }
+        title={t("sheetTitle")}
+        subtitle={subtitleContent}
+        actions={
+          onRefresh && (
+            <IconButton
+              onClick={onRefresh}
+              disabled={isLoading}
+              aria-label={t("refreshLabel")}
+              title={t("refreshLabel")}
+              tone="control"
+              size="md"
             >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+              <RefreshCw
+                className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+            </IconButton>
+          )
+        }
+        onClose={onClose}
+        closeLabel={t("closeLabel")}
+        className="border-b-0 pb-2"
+      />
 
-        {/* Filter Chips */}
-        <div className="flex flex-wrap items-center gap-2 mt-3" role="tablist" aria-label={t("filterGroupLabel")}>
+      {/* Filter Chips & Loading Bar */}
+      <div className="shrink-0 bg-warm-white/95 backdrop-blur-md border-b border-border px-4 sm:px-5 pb-3 relative">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label={t("filterGroupLabel")}
+        >
           {(
             [
               { id: "all" as const, label: t("filterAll"), count: advisories.length },
@@ -250,8 +239,8 @@ export default function TravelAdvisorySheet({
       </div>
 
       {/* Scrollable Body */}
-      <div
-        className={`p-4 sm:p-5 pb-5 sm:pb-6 space-y-3 transition-opacity duration-200 ${
+      <Drawer.Body
+        className={`pb-5 sm:pb-6 space-y-3 transition-opacity duration-200 ${
           isLoading ? "opacity-65" : "opacity-100"
         }`}
       >
@@ -406,7 +395,7 @@ export default function TravelAdvisorySheet({
             {t("advisoryDisclaimer")}
           </p>
         )}
-      </div>
-    </Modal>
+      </Drawer.Body>
+    </Drawer>
   );
 }

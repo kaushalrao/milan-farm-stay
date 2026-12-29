@@ -14,7 +14,7 @@ export default async function OrderCoffeePage() {
   const messages = await getMessages();
   return (
     <NextIntlClientProvider messages={pickMessages(messages, ["CoffeeOrderForm", "PageShare"])}>
-      <main className="min-h-screen bg-cream text-text-main font-sans">
+      <main className="min-h-dvh bg-cream text-text-main font-sans">
         <CoffeeOrderForm />
       </main>
     </NextIntlClientProvider>

@@ -1,6 +1,7 @@
 "use client";
 
 import Modal from "@/components/ui/Modal";
+import { ButtonLink, IconButton } from "@/components/ui/Button";
 import { CONTACTS } from "@/config/site";
 import { buildWhatsAppUrl } from "@/utils/browser";
 
@@ -24,14 +25,15 @@ export default function CookModal({
       maxWidthClass="max-w-sm"
       className="p-6 md:p-8"
     >
-      <button
-        type="button"
+      <IconButton
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-soft-beige text-dark hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+        tone="subtle"
+        size="md"
+        className="absolute top-4 right-4"
       >
         <i className="ph-bold ph-x" aria-hidden="true" />
-      </button>
+      </IconButton>
       <div className="w-12 h-12 bg-accent-soft text-airbnb-coral rounded-full flex items-center justify-center text-2xl mb-4">
         <i className="ph-fill ph-cooking-pot" aria-hidden="true" />
       </div>
@@ -44,30 +46,32 @@ export default function CookModal({
       </p>
       <div className="flex flex-col gap-3 w-full">
         <div className="grid grid-cols-2 gap-3">
-          <a
+          <ButtonLink
             href={`tel:${CONTACTS.prasadFood.mobileE164}`}
+            variant="dark"
             onClick={onClose}
-            className="flex items-center justify-center gap-2 py-3 bg-inverted text-inverted-fg rounded-xl font-semibold transition-transform hover:-translate-y-0.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+            leftIcon={<i className="ph-fill ph-device-mobile text-lg" aria-hidden="true" />}
           >
-            <i className="ph-fill ph-device-mobile text-lg" aria-hidden="true" /> Mobile
-          </a>
-          <a
+            Mobile
+          </ButtonLink>
+          <ButtonLink
             href={`tel:${CONTACTS.prasadFood.homeE164}`}
+            variant="dark"
             onClick={onClose}
-            className="flex items-center justify-center gap-2 py-3 bg-inverted text-inverted-fg rounded-xl font-semibold transition-transform hover:-translate-y-0.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+            leftIcon={<i className="ph-fill ph-phone text-lg" aria-hidden="true" />}
           >
-            <i className="ph-fill ph-phone text-lg" aria-hidden="true" /> Home
-          </a>
+            Home
+          </ButtonLink>
         </div>
-        <a
+        <ButtonLink
           href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
+          variant="whatsapp"
+          fullWidth
           onClick={onClose}
-          className="w-full flex items-center justify-center gap-2 py-3.5 bg-whatsapp hover:bg-whatsapp-hover text-white rounded-xl font-semibold transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
+          leftIcon={<i className="ph-fill ph-whatsapp-logo text-xl" aria-hidden="true" />}
         >
-          <i className="ph-fill ph-whatsapp-logo text-xl" aria-hidden="true" /> Chat on WhatsApp
-        </a>
+          Chat on WhatsApp
+        </ButtonLink>
       </div>
     </Modal>
   );

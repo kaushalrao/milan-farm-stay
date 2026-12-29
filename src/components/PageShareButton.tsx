@@ -1,13 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { m, AnimatePresence } from "framer-motion";
 import {
   Share2,
-  X,
   Coffee,
   UtensilsCrossed,
   Car,
@@ -16,8 +13,9 @@ import {
   ExternalLink,
   Leaf,
 } from "lucide-react";
+import Modal from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
 import { SITE_URL } from "@/config/site";
-import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { getShareableUrl, openWhatsApp } from "@/utils/browser";
 
 interface PageShareButtonProps {
@@ -47,8 +45,6 @@ export default function PageShareButton({
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
-
-  useBodyScrollLock(isOpen);
 
   // Determine current active URL
   const activeUrl = customUrl
@@ -109,22 +105,6 @@ export default function PageShareButton({
 
   const pageInfo = getPageInfo();
 
-  // Close modal on Escape
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
-
   const handleWhatsAppShare = () => {
     openWhatsApp(null, pageInfo.shareText(activeUrl));
     setIsOpen(false);
@@ -166,96 +146,52 @@ export default function PageShareButton({
         <Share2 className="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5" />
       </button>
 
-      {/* Share Modal Portal: Rendered directly to document.body to avoid header backdrop-blur containing block bugs */}
-      {mounted &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {isOpen && (
-              <div
-                className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-3 sm:p-4"
-                role="dialog"
-                aria-modal="true"
-                aria-label={t("shareWithGuest")}
-              >
-                {/* Backdrop Overlay */}
-                <m.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  onClick={() => setIsOpen(false)}
-                  className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-                  aria-hidden="true"
-                />
+      {/* Share Modal */}
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        align="bottom-sheet"
+        maxWidthClass="max-w-sm"
+        ariaLabel={t("shareWithGuest")}
+        className="p-4 sm:p-5 text-text-main"
+      >
+        <Modal.Header
+          icon={
+            <div
+              className={`w-8 h-8 rounded-xl ${pageInfo.iconBg} flex items-center justify-center shrink-0 shadow-2xs`}
+            >
+              {pageInfo.icon}
+            </div>
+          }
+          title={t("shareWithGuest")}
+          subtitle={pageInfo.title}
+          onClose={() => setIsOpen(false)}
+          closeLabel={t("close")}
+          className="pb-3 border-b border-border"
+        />
 
-                {/* Modal Card: Centered on desktop, bottom sheet on mobile */}
-                <m.div
-                  initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 24, scale: 0.96 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="relative w-full max-w-sm rounded-3xl bg-warm-white border border-border shadow-2xl p-4 sm:p-5 text-text-main z-10"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {/* Header */}
-                  <div className="flex items-center justify-between pb-3 border-b border-border">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`w-8 h-8 rounded-xl ${pageInfo.iconBg} flex items-center justify-center shrink-0 shadow-2xs`}
-                      >
-                        {pageInfo.icon}
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="font-bold text-sm sm:text-base text-dark leading-tight">
-                          {t("shareWithGuest")}
-                        </h4>
-                        <p className="text-[11px] sm:text-xs text-text-muted truncate max-w-[210px]">
-                          {pageInfo.title}
-                        </p>
-                      </div>
-                    </div>
+        <Modal.Body className="mt-3.5 flex flex-col gap-2.5">
+          <Button
+            variant="whatsapp"
+            fullWidth
+            onClick={handleWhatsAppShare}
+            leftIcon={<i className="ph-fill ph-whatsapp-logo text-lg shrink-0" aria-hidden="true" />}
+          >
+            {t("shareOnWhatsapp")}
+          </Button>
 
-                    <button
-                      type="button"
-                      onClick={() => setIsOpen(false)}
-                      aria-label={t("close")}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-text-muted hover:text-dark hover:bg-soft-beige transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="mt-3.5 flex flex-col gap-2.5">
-                    {/* Primary: WhatsApp Share */}
-                    <button
-                      type="button"
-                      onClick={handleWhatsAppShare}
-                      className="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-whatsapp hover:bg-whatsapp-hover text-white font-semibold text-sm shadow-md shadow-whatsapp/25 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
-                    >
-                      <i className="ph-fill ph-whatsapp-logo text-lg shrink-0" aria-hidden="true" />
-                      <span>{t("shareOnWhatsapp")}</span>
-                    </button>
-
-                    {/* Secondary: Native Device Share (if supported) */}
-                    {canNativeShare && (
-                      <button
-                        type="button"
-                        onClick={handleNativeShare}
-                        className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-medium text-text-secondary hover:text-dark hover:bg-soft-beige border border-border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>{t("moreOptions")}</span>
-                      </button>
-                    )}
-                  </div>
-                </m.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
+          {canNativeShare && (
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={handleNativeShare}
+              leftIcon={<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />}
+            >
+              {t("moreOptions")}
+            </Button>
+          )}
+        </Modal.Body>
+      </Modal>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import {
   MapContainer,
   TileLayer,
@@ -112,6 +113,36 @@ const USER_LOCATION_ICON = L.divIcon({
   iconAnchor: [9, 9],
   html: `<div style="background-color: #0369A1; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 4px rgba(3,105,161,0.28), 0 2px 6px rgba(0,0,0,0.35);"></div>`,
 });
+
+const iconCache = new Map<string, L.DivIcon>();
+
+function createIcon(stop: MapStop, idx: number, isActive: boolean): L.DivIcon {
+  const food = isFoodStop(stop);
+  const content = food
+    ? `<i class="ph-bold ph-fork-knife" style="font-size: 14px;"></i>`
+    : `${stop.stepNumber ?? idx + 1}`;
+  const bgColor = food ? "#157347" : isActive ? "#CC333C" : "#1E1D1A";
+  const cacheKey = `${bgColor}-${isActive}-${content}`;
+  const cached = iconCache.get(cacheKey);
+  if (cached) return cached;
+
+  const scale = isActive ? "scale(1.2)" : "scale(1)";
+  const halo = isActive
+    ? food
+      ? "0 0 0 4px rgba(21,115,71,0.32), 0 4px 10px rgba(0,0,0,0.4)"
+      : "0 0 0 4px rgba(204,51,60,0.32), 0 4px 10px rgba(0,0,0,0.4)"
+    : "0 3px 6px rgba(0,0,0,0.3)";
+
+  const icon = L.divIcon({
+    className: "custom-leaflet-icon",
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    popupAnchor: [0, -14],
+    html: `<div style="background-color: ${bgColor}; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; font-family: sans-serif; box-shadow: ${halo}; border: 2px solid white; transform: ${scale}; transition: transform 0.2s ease;">${content}</div>`,
+  });
+  iconCache.set(cacheKey, icon);
+  return icon;
+}
 
 const GOOGLE_BLUE_CASING = "#185ABC";
 const GOOGLE_BLUE_FILL = "#4285F4";
@@ -238,6 +269,13 @@ function MapController({
   const lastLocateTriggerRef = useRef(0);
   const lastStayTriggerRef = useRef(0);
   const lastStopsRef = useRef(stops);
+  const popupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+    };
+  }, []);
 
   const fitFullPictureBounds = React.useCallback(
     (animate: boolean) => {
@@ -280,7 +318,8 @@ function MapController({
       if (openPopupOnFocus) {
         const marker = markerRefs.current[activeStopIndex!];
         if (marker) {
-          setTimeout(() => marker.openPopup(), 150);
+          if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+          popupTimerRef.current = setTimeout(() => marker.openPopup(), 150);
         }
       }
       hasInitializedRef.current = true;
@@ -372,9 +411,13 @@ function MapController({
     if (openPopupOnFocus) {
       const marker = markerRefs.current[activeStopIndex];
       if (marker) {
-        setTimeout(() => marker.openPopup(), 250);
+        if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+        popupTimerRef.current = setTimeout(() => marker.openPopup(), 250);
       }
     }
+    return () => {
+      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+    };
   }, [focusTrigger, activeStopIndex, stops, map, markerRefs, openPopupOnFocus]);
 
   useEffect(() => {
@@ -408,6 +451,7 @@ export default function MapView({
   onResetView,
   labels,
 }: MapViewProps) {
+  const tWeather = useTranslations("WeatherWidget");
   const [mounted, setMounted] = useState(false);
   const [mapLayer, setMapLayer] = useState<MapLayerId>(isTrekDay ? "terrain" : "street");
   const [localFocusTrigger, setLocalFocusTrigger] = useState(0);
@@ -437,6 +481,13 @@ export default function MapView({
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const prevRouteKeyRef = useRef<string | null>(null);
   const prevActiveStopIndexRef = useRef<number | null>(activeStopIndex);
+  const locationErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (locationErrorTimerRef.current) clearTimeout(locationErrorTimerRef.current);
+    };
+  }, []);
 
   const isModal = mode === "modal";
 
@@ -470,9 +521,10 @@ export default function MapView({
 
   // Auto-select Terrain for Day 5 treks and Street for Days 1-4 when day type changes
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setMapLayer(isTrekDay ? "terrain" : "street");
     }, 0);
+    return () => clearTimeout(timer);
   }, [isTrekDay]);
 
   const validStops = useMemo(
@@ -577,6 +629,7 @@ export default function MapView({
 
       return () => {
         controller.abort();
+        if (startTimer) clearTimeout(startTimer);
         if (minTimer) clearTimeout(minTimer);
         if (maxTimer) clearTimeout(maxTimer);
       };
@@ -586,6 +639,7 @@ export default function MapView({
       markFetchDone();
       return () => {
         controller.abort();
+        if (startTimer) clearTimeout(startTimer);
         if (minTimer) clearTimeout(minTimer);
         if (maxTimer) clearTimeout(maxTimer);
       };
@@ -604,6 +658,7 @@ export default function MapView({
 
     return () => {
       controller.abort();
+      if (startTimer) clearTimeout(startTimer);
       if (minTimer) clearTimeout(minTimer);
       if (maxTimer) clearTimeout(maxTimer);
     };
@@ -642,7 +697,8 @@ export default function MapView({
   const handleLocationError = React.useCallback(() => {
     setIsLocating(false);
     setLocationError(true);
-    setTimeout(() => setLocationError(false), 3500);
+    if (locationErrorTimerRef.current) clearTimeout(locationErrorTimerRef.current);
+    locationErrorTimerRef.current = setTimeout(() => setLocationError(false), 3500);
   }, []);
 
   if (!mounted) {
@@ -658,28 +714,6 @@ export default function MapView({
     cachedRoadCoords || (osrmRoute?.key === routeKey ? osrmRoute.coords : null);
   const hasOsrmRoute = !isTrekDay && Boolean(activeRoadCoords && activeRoadCoords.length > 1);
   const tileConfig = getTileConfig(mapLayer);
-
-  const createIcon = (stop: MapStop, idx: number, isActive: boolean) => {
-    const food = isFoodStop(stop);
-    const content = food
-      ? `<i class="ph-bold ph-fork-knife" style="font-size: 14px;"></i>`
-      : `${stop.stepNumber ?? idx + 1}`;
-    const bgColor = food ? "#157347" : isActive ? "#CC333C" : "#1E1D1A";
-    const scale = isActive ? "scale(1.2)" : "scale(1)";
-    const halo = isActive
-      ? food
-        ? "0 0 0 4px rgba(21,115,71,0.32), 0 4px 10px rgba(0,0,0,0.4)"
-        : "0 0 0 4px rgba(204,51,60,0.32), 0 4px 10px rgba(0,0,0,0.4)"
-      : "0 3px 6px rgba(0,0,0,0.3)";
-
-    return L.divIcon({
-      className: "custom-leaflet-icon",
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
-      popupAnchor: [0, -14],
-      html: `<div style="background-color: ${bgColor}; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; font-family: sans-serif; box-shadow: ${halo}; border: 2px solid white; transform: ${scale}; transition: transform 0.2s ease;">${content}</div>`,
-    });
-  };
 
   const handleMarkerClick = (idx: number) => {
     onSelectStop?.(idx);
@@ -714,7 +748,7 @@ export default function MapView({
               return (
                 <div
                   className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 min-h-[30px] rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 text-[10.5px] font-semibold text-dark shadow-sm tabular-nums"
-                  title={`Chikmagalur: ${details.label} · Sunset ${forecast.sunsetLabel}`}
+                  title={`${tWeather("locationName")}: ${tWeather(details.labelKey)} · ${tWeather("sunset")} ${forecast.sunsetLabel}`}
                 >
                   <span className="inline-flex items-center gap-1">
                     <i
@@ -728,7 +762,7 @@ export default function MapView({
                   <span aria-hidden="true" className="text-border-strong">
                     ·
                   </span>
-                  <span className="inline-flex items-center gap-1 text-text-secondary" title="Sunset">
+                  <span className="inline-flex items-center gap-1 text-text-secondary" title={tWeather("sunset")}>
                     <Sunset className="w-3 h-3 text-airbnb-coral shrink-0" aria-hidden="true" />
                     <span>{forecast.sunsetLabel}</span>
                   </span>
@@ -804,17 +838,17 @@ export default function MapView({
         <div className="absolute bottom-7 left-2.5 z-[500] pointer-events-none">
           <div className="inline-flex items-center gap-2.5 px-2.5 min-h-[28px] rounded-full bg-warm-white/92 backdrop-blur-md border border-border/90 text-[10.5px] font-semibold text-dark shadow-sm">
             <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#1E1D1A] dark:bg-[#F4F2EC]"></span>
+              <span className="w-2 h-2 rounded-full bg-dark"></span>
               <span>{uiLabels.stops}</span>
             </span>
             {validStops.some(isFoodStop) && (
               <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#157347]"></span>
+                <span className="w-2 h-2 rounded-full bg-success"></span>
                 <span>{uiLabels.food}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#244234]"></span>
+              <span className="w-2 h-2 rounded-full bg-forest-text"></span>
               <span>{uiLabels.stay}</span>
             </span>
           </div>
@@ -1068,12 +1102,12 @@ export default function MapView({
                     <div className="flex flex-col w-[232px]">
                       {stop.img && (
                         <div className="w-full h-[92px] relative overflow-hidden rounded-t-[15px]">
-                          <img
+                          <Image
                             src={stop.img}
                             alt={stop.title || ""}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-cover"
+                            fill
+                            sizes="232px"
+                            className="object-cover"
                           />
                           <div
                             className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/35 to-transparent"

@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { m, AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { isIOSDevice, isStandalonePWA } from "@/utils/browser";
 import type { BeforeInstallPromptEvent } from "./LazyRootOverlays";
 
@@ -11,6 +13,12 @@ export default function InstallPrompt({
 }: {
   initialPrompt?: BeforeInstallPromptEvent | null;
 }) {
+  const pathname = usePathname();
+  const t = useTranslations("UI");
+  const shouldReduceMotion = useReducedMotion();
+  const isStickyCartRoute =
+    pathname?.startsWith("/order-food") || pathname?.startsWith("/order-coffee");
+
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(initialPrompt);
   const [showPrompt, setShowPrompt] = useState(Boolean(initialPrompt));
   const [isIOS, setIsIOS] = useState(false);
@@ -54,8 +62,10 @@ export default function InstallPrompt({
     setDeferredPrompt(null);
   };
 
+  const isVisible = showPrompt && !isStickyCartRoute;
+
   useEffect(() => {
-    if (showPrompt) {
+    if (isVisible) {
       document.body.classList.add("install-prompt-active");
     } else {
       document.body.classList.remove("install-prompt-active");
@@ -63,15 +73,16 @@ export default function InstallPrompt({
     return () => {
       document.body.classList.remove("install-prompt-active");
     };
-  }, [showPrompt]);
+  }, [isVisible]);
 
   return (
     <AnimatePresence>
-      {showPrompt && (
+      {isVisible && (
         <m.div
-          initial={{ opacity: 0, y: 50, x: "-50%" }}
+          initial={shouldReduceMotion ? { opacity: 1, y: 0, x: "-50%" } : { opacity: 0, y: 50, x: "-50%" }}
           animate={{ opacity: 1, y: 0, x: "-50%" }}
-          exit={{ opacity: 0, y: 50, x: "-50%" }}
+          exit={shouldReduceMotion ? { opacity: 0, x: "-50%" } : { opacity: 0, y: 50, x: "-50%" }}
+          transition={shouldReduceMotion ? { duration: 0.01 } : undefined}
           className="fixed left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm"
           style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 96px)" }}
         >
@@ -87,7 +98,7 @@ export default function InstallPrompt({
                 />
               </div>
               <div className="flex flex-col flex-1">
-                <h4 className="font-bold text-sm leading-tight">Install Offline App</h4>
+                <p className="font-bold text-sm leading-tight">{t("installOfflineApp")}</p>
                 <p className="text-xs text-white/75 mt-0.5 leading-tight">
                   {isIOS ? (
                     <>
@@ -95,7 +106,7 @@ export default function InstallPrompt({
                       <strong>Add to Home Screen</strong>
                     </>
                   ) : (
-                    "Access your itinerary without network."
+                    t("installOfflineDesc")
                   )}
                 </p>
               </div>
@@ -105,9 +116,9 @@ export default function InstallPrompt({
               <button
                 type="button"
                 onClick={() => setShowPrompt(false)}
-                className="w-6 h-6 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
-                aria-label="Dismiss install prompt"
-                title="Dismiss"
+                className="relative w-6 h-6 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer after:absolute after:-inset-2.5 after:content-['']"
+                aria-label={t("dismissInstallPrompt")}
+                title={t("dismissInstallPrompt")}
               >
                 <i className="ph-bold ph-x text-[10px] text-white" aria-hidden="true"></i>
               </button>
@@ -115,9 +126,9 @@ export default function InstallPrompt({
                 <button
                   type="button"
                   onClick={handleInstallClick}
-                  className="bg-white text-[#141513] px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-white/90 active:scale-95 transition-all shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="bg-white text-chrome-dark px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap hover:bg-white/90 active:scale-95 transition-all shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  Install
+                  {t("installButton")}
                 </button>
               )}
             </div>

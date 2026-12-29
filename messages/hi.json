@@ -7,7 +7,8 @@
     "taxi": "टैक्सी",
     "rentals": "रेंटल",
     "stays": "आवास",
-    "coffee": "कॉफ़ी"
+    "coffee": "कॉफ़ी",
+    "help": "सहायता"
   },
   "Hero": {
     "title": "पहाड़ों में आपके<br />घर में आपका स्वागत है",
@@ -53,7 +54,35 @@
     "tip_dayCool": "ताज़गी भरा पहाड़ी मौसम ({temp}°C)! गर्म कपड़ा और आरामदायक वॉकिंग शूज़ पहनें।",
     "tip_dayWarm": "आगे गर्म दोपहर है—हवादार सूती कपड़े, धूप का चश्मा पहनें और हाइड्रेटेड रहें।",
     "tip_daySunny": "खिली धूप वाला एस्टेट आसमान—धूप का चश्मा, सनस्क्रीन और आरामदायक वॉकिंग शूज़ पैक करें।",
-    "tip_dayPleasant": "प्यारा चिकमगलूर मौसम! हल्की जैकेट और आरामदायक वॉकिंग शूज़ बिल्कुल सही रहेंगे।"
+    "tip_dayPleasant": "प्यारा चिकमगलूर मौसम! हल्की जैकेट और आरामदायक वॉकिंग शूज़ बिल्कुल सही रहेंगे।",
+    "fetchingWeather": "स्थानीय मौसम लोड हो रहा है...",
+    "locationName": "चिकमगलूर",
+    "sunrise": "सूर्योदय",
+    "sunset": "सूर्यास्त",
+    "forecast12HrShort": "12-घंटे का पूर्वानुमान",
+    "forecast12HrFull": "अगले 12 घंटे • चिकमगलूर",
+    "visibilityClearShort": "साफ़",
+    "visibilityMistyShort": "धुंधला",
+    "visibilityLowShort": "कम दृश्यता",
+    "nowLabel": "अभी",
+    "showHourlyForecastAria": "चिकमगलूर का प्रति घंटा पूर्वानुमान दिखाएं",
+    "hideHourlyForecastAria": "चिकमगलूर का प्रति घंटा पूर्वानुमान छिपाएं",
+    "condition_clearSky": "साफ़ आसमान",
+    "condition_partlyCloudy": "आंशिक बादल",
+    "condition_foggy": "कोहरा",
+    "condition_drizzle": "बूंदाबांदी",
+    "condition_rainy": "बारिश",
+    "condition_snow": "बर्फबारी",
+    "condition_heavyRain": "भारी बारिश",
+    "condition_thunderstorm": "आंधी-तूफान",
+    "weatherTip_clearSky": "तेज़ धूप के लिए धूप का चश्मा, सनस्क्रीन और टोपी साथ रखें।",
+    "weatherTip_partlyCloudy": "सुहावना मौसम! हल्की जैकेट और आरामदायक वॉकिंग शूज़ आदर्श हैं।",
+    "weatherTip_foggy": "दृश्यता कम है। विंडचीटर और गर्म कपड़े साथ रखें।",
+    "weatherTip_drizzle": "हल्की बूंदाबांदी। छाता या हल्का रेनकोट साथ रखें।",
+    "weatherTip_rainy": "बारिश हो रही है! मजबूत छाता, रेनकोट और वाटरप्रूफ जूते पैक करें।",
+    "weatherTip_snow": "बहुत ठंड है। भारी सर्दियों के कपड़े और दस्ताने पहनें।",
+    "weatherTip_heavyRain": "भारी बारिश की संभावना है। पूरे रेन गियर और वाटरप्रूफ बैग के साथ सुरक्षित रहें।",
+    "weatherTip_thunderstorm": "आंधी-तूफान की संभावना है। रेन गियर साथ रखें और खुले स्थानों से बचें।"
   },
   "Data": {
     "faqs": [
@@ -639,7 +668,23 @@
     "swipeToExplore": "सभी यात्रा कार्यक्रम देखने के लिए स्वाइप करें",
     "viewItinerary": "यात्रा विवरण देखें",
     "viewingItinerary": "यात्रा विवरण नीचे है",
-    "tapToViewItinerary": "स्टॉप और मैप देखने के लिए किसी भी कार्ड पर टैप करें"
+    "tapToViewItinerary": "स्टॉप और मैप देखने के लिए किसी भी कार्ड पर टैप करें",
+    "installOfflineApp": "ऑफ़लाइन ऐप इंस्टॉल करें",
+    "installOfflineDesc": "बिना नेटवर्क के भी अपनी यात्रा योजना देखें।",
+    "installButton": "इंस्टॉल करें",
+    "dismissInstallPrompt": "इंस्टॉल सूचना बंद करें",
+    "loadingLabel": "लोड हो रहा है...",
+    "errorTitle": "कुछ गलत हो गया",
+    "errorDesc": "इस पृष्ठ को लोड करते समय एक अप्रत्याशित त्रुटि हुई। कृपया पुनः प्रयास करें या अतिथि मार्गदर्शिका पर लौटें।",
+    "tryAgain": "पुनः प्रयास करें",
+    "backToHome": "होम पर लौटें",
+    "notFoundBadge": "404 • पृष्ठ नहीं मिला",
+    "notFoundTitle": "एस्टेट के रास्ते में भटक गए?",
+    "notFoundDesc": "आप जिस पृष्ठ की तलाश कर रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है। अतिथि मार्गदर्शिका देखने के लिए वापस जाएं।",
+    "backToGuestGuide": "अतिथि मार्गदर्शिका पर लौटें",
+    "navStays": "ठहराव",
+    "navCoffee": "कॉफी",
+    "navRentals": "किराये के वाहन"
   },
   "HomeCook": {
     "title": "घर का बना शाकाहारी भोजन",
@@ -760,7 +805,8 @@
     "skippedBadge": "छोड़ा गया · मार्ग से हटाया गया",
     "skipStopHint": "इस स्टॉप को छोड़ें",
     "keepOneStopHint": "यात्रा कार्यक्रम में कम से कम 1 स्टॉप रखें",
-    "includeStopHint": "स्टॉप को वापस मार्ग में शामिल करें"
+    "includeStopHint": "स्टॉप को वापस मार्ग में शामिल करें",
+    "shareThisDay": "इस दिन को साझा करें"
   },
   "Footer": {
     "title": "मिलन फार्म स्टे",
@@ -787,7 +833,8 @@
     "contactCook": "कुक से संपर्क करें",
     "contactDelivery": "डिलीवरी से संपर्क करें",
     "milanFarmStays": "मिलन फार्म स्टे",
-    "orderCoffee": "कॉफ़ी पाउडर ऑर्डर करें"
+    "orderCoffee": "कॉफ़ी पाउडर ऑर्डर करें",
+    "searchPlacesAndFood": "स्थान और भोजन खोजें"
   },
   "FoodOrderForm": {
     "title": "फार्म टू टेबल",
@@ -841,7 +888,8 @@
     "review3": "“प्रसाद का भी विशेष उल्लेख करना चाहूँगा, जिन्होंने हमें अब तक के सबसे बेहतरीन डिनर और ब्रेकफास्ट का स्वाद चखाया। सब कुछ बेहद आत्मीय, घर जैसा और सचमुच स्थानीय स्वाद से भरपूर लगा।” — Varun Kumar (Airbnb)",
     "chefTitle": "शेफ़ प्रसाद",
     "clearCartTitle": "कार्ट खाली करें?",
-    "clearCartConfirm": "इससे आपके ऑर्डर से {count, plural, one {# आइटम} other {# आइटम}} हट जाएंगे।"
+    "clearCartConfirm": "इससे आपके ऑर्डर से {count, plural, one {# आइटम} other {# आइटम}} हट जाएंगे।",
+    "closeConfirmationDialog": "पुष्टिकरण संवाद बंद करें"
   },
   "Rentals": {
     "badge": "यात्रा एवं परिवहन निर्देशिका",
@@ -851,7 +899,7 @@
     "featuredSakleshpur": "सकलेशपुर में विशेष",
     "recommendedBadge": "अनुशंसित प्लेटफॉर्म",
     "bookOnline": "अभी ऑनलाइन बुक करें",
-    "callVendor": "वेंडर को कॉल करें",
+    "callVendor": "{name} को कॉल करें",
     "visitWebsite": "वेबसाइट देखें",
     "fleetTypes": "उपलब्ध वाहन",
     "features": "मुख्य विशेषताएं",
@@ -877,7 +925,9 @@
     "selfDrive": "सेल्फ-ड्राइव रेंटल",
     "taxiWithDriver": "ड्राइवर सहित टैक्सी",
     "callDriver": "ड्राइवर को कॉल करें",
-    "copied": "कॉपी हो गया!"
+    "copied": "कॉपी हो गया!",
+    "copyPhoneNumber": "फ़ोन नंबर कॉपी करें",
+    "tipsSubtitle": "मलनाड और पश्चिमी घाट में बाइक और कार चलाने के लिए आवश्यक सलाह"
   },
   "Search": {
     "triggerPlaceholder": "स्थान, भोजन, रेंटल खोजें...",
@@ -918,7 +968,10 @@
     "suggestDirections": "फार्म के लिए दिशा-निर्देश",
     "actionOrderCoffee": "एस्टेट कॉफ़ी पाउडर ऑर्डर करें",
     "actionOrderCoffeeDesc": "मिलन प्लांटेशन से ताज़ा पिसा हुआ अरेबिका + चिकोरी फ़िल्टर कॉफ़ी पाउडर ऑर्डर करें।",
-    "suggestCoffee": "एस्टेट कॉफ़ी पाउडर"
+    "suggestCoffee": "एस्टेट कॉफ़ी पाउडर",
+    "backLabel": "वापस",
+    "clearQueryLabel": "खोज साफ़ करें",
+    "closeSearchLabel": "खोज बंद करें"
   },
   "CoffeeOrderForm": {
     "selectCoffeeType": "कॉफ़ी का प्रकार चुनें",
@@ -975,7 +1028,15 @@
     "freshlyRoasted": "ताज़ा भुना और पिसा हुआ",
     "directFromFarm": "सीधे बागान से",
     "packagingDisclaimer": "* दिखाया गया पैकेजिंग केवल उदाहरण के लिए है। वास्तविक पैकेजिंग भिन्न हो सकती है।",
-    "fromPrice": "₹{price} से"
+    "fromPrice": "₹{price} से",
+    "guestDetailsSubtitle": "अपना नाम दर्ज करें ताकि होस्ट अतुला राव के आपका ऑर्डर तैयार कर सकें।",
+    "yourNameFieldLabel": "आपका नाम",
+    "selectedBadge": "चयनित",
+    "selectPackSizesPrompt": "अपने ऑर्डर के लिए पैक आकार चुनें",
+    "packCount": "{count, plural, one {# पैक} other {# पैक}}",
+    "closeConfirmationDialog": "पुष्टिकरण संवाद बंद करें",
+    "guestLabel": "अतिथि:",
+    "totalWeightColon": "कुल वज़न:"
   },
   "PageShare": {
     "share": "शेयर करें",
@@ -1057,7 +1118,8 @@
     "chatDirectly": "सीधे अपने होस्ट से बात करें",
     "whatsappUs": "व्हाट्सएप पर चैट करें",
     "chatDirectlyDesc": "बुकिंग पूछताछ, विशेष व्यवस्था या कॉफी एस्टेट वॉक के लिए व्हाट्सएप पर सीधे अपने होस्ट से संपर्क करें।",
-    "swipeToExplore": "सभी ठहरने के विकल्प देखने के लिए स्वाइप करें"
+    "swipeToExplore": "सभी ठहरने के विकल्प देखने के लिए स्वाइप करें",
+    "bedBathFormat": "{bedrooms} बेड · {bathrooms} बाथ"
   },
   "Biodiversity": {
     "backToHome": "गाइड पर वापस जाएं",

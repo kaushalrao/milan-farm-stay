@@ -7,7 +7,8 @@
     "taxi": "Taxi",
     "rentals": "Rentals",
     "coffee": "Coffee",
-    "stays": "Stays"
+    "stays": "Stays",
+    "help": "Help"
   },
   "Hero": {
     "title": "Welcome to your<br />home in the hills",
@@ -53,7 +54,35 @@
     "tip_dayCool": "Crisp hillside weather ({temp}°C)! Wear a warm layer and comfortable walking shoes.",
     "tip_dayWarm": "Warm afternoon ahead—wear breathable cottons, sunglasses, and stay hydrated.",
     "tip_daySunny": "Sunny estate skies—pack sunglasses, sunscreen, and comfortable walking shoes.",
-    "tip_dayPleasant": "Lovely Chikmagalur weather! A light jacket and comfortable walking shoes are ideal."
+    "tip_dayPleasant": "Lovely Chikmagalur weather! A light jacket and comfortable walking shoes are ideal.",
+    "fetchingWeather": "Fetching local weather...",
+    "locationName": "Chikmagalur",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "forecast12HrShort": "12-Hr Forecast",
+    "forecast12HrFull": "Next 12 Hours • Chikmagalur",
+    "visibilityClearShort": "Clear",
+    "visibilityMistyShort": "Misty",
+    "visibilityLowShort": "Low Vis",
+    "nowLabel": "Now",
+    "showHourlyForecastAria": "Show Chikmagalur hourly forecast",
+    "hideHourlyForecastAria": "Hide Chikmagalur hourly forecast",
+    "condition_clearSky": "Clear Sky",
+    "condition_partlyCloudy": "Partly Cloudy",
+    "condition_foggy": "Foggy",
+    "condition_drizzle": "Drizzle",
+    "condition_rainy": "Rainy",
+    "condition_snow": "Snow",
+    "condition_heavyRain": "Heavy Rain",
+    "condition_thunderstorm": "Thunderstorm",
+    "weatherTip_clearSky": "Pack sunglasses, sunscreen, and a cap for the bright sun.",
+    "weatherTip_partlyCloudy": "Perfect weather! A light jacket and comfortable walking shoes.",
+    "weatherTip_foggy": "Visibility is low. Carry a windcheater and warm layers.",
+    "weatherTip_drizzle": "Light drizzle. Carry an umbrella or a light raincoat.",
+    "weatherTip_rainy": "It's raining! Pack a sturdy umbrella, raincoat, and waterproof shoes.",
+    "weatherTip_snow": "Very cold. Pack heavy winter wear and gloves.",
+    "weatherTip_heavyRain": "Heavy rains expected. Stay dry with full rain gear and waterproof bags.",
+    "weatherTip_thunderstorm": "Thunderstorms ahead. Carry rain gear and try to avoid open areas."
   },
   "Data": {
     "faqs": [
@@ -639,7 +668,23 @@
     "swipeToExplore": "Swipe to explore all itineraries",
     "viewItinerary": "View Itinerary",
     "viewingItinerary": "Viewing Itinerary",
-    "tapToViewItinerary": "Tap any card to view stops & map"
+    "tapToViewItinerary": "Tap any card to view stops & map",
+    "installOfflineApp": "Install Offline App",
+    "installOfflineDesc": "Access your itinerary without network.",
+    "installButton": "Install",
+    "dismissInstallPrompt": "Dismiss install prompt",
+    "loadingLabel": "Loading...",
+    "errorTitle": "Something went wrong",
+    "errorDesc": "We ran into an unexpected error while loading this page. Please try again or return to the guest guide.",
+    "tryAgain": "Try Again",
+    "backToHome": "Back to Home",
+    "notFoundBadge": "404 • Page Not Found",
+    "notFoundTitle": "Lost on the estate trail?",
+    "notFoundDesc": "The page you are looking for doesn't exist or may have moved. Head back to explore the guest guide.",
+    "backToGuestGuide": "Back to Guest Guide",
+    "navStays": "Stays",
+    "navCoffee": "Coffee",
+    "navRentals": "Rentals"
   },
   "HomeCook": {
     "title": "Home Cooked Veg Meals",
@@ -760,7 +805,8 @@
     "skippedBadge": "Skipped · Excluded from route",
     "skipStopHint": "Skip this stop",
     "keepOneStopHint": "Keep at least 1 stop in itinerary",
-    "includeStopHint": "Include stop back in route"
+    "includeStopHint": "Include stop back in route",
+    "shareThisDay": "Share this Day"
   },
   "Footer": {
     "title": "Milan Farm Stays",
@@ -787,7 +833,8 @@
     "contactCook": "Contact Cook",
     "contactDelivery": "Contact Delivery",
     "milanFarmStays": "Milan Farm Stays",
-    "orderCoffee": "Order Coffee Powder"
+    "orderCoffee": "Order Coffee Powder",
+    "searchPlacesAndFood": "Search Places & Food"
   },
   "FoodOrderForm": {
     "title": "Farm to Table",
@@ -841,7 +888,8 @@
     "review3": "“A special mention to Prasad as well, who treated us to some of the best dinner and breakfast we’ve had. Everything felt warm, homely, and truly local.” — Varun Kumar (Airbnb)",
     "chefTitle": "Chef Prasad",
     "clearCartTitle": "Clear your cart?",
-    "clearCartConfirm": "This will remove {count, plural, one {# item} other {# items}} from your order."
+    "clearCartConfirm": "This will remove {count, plural, one {# item} other {# items}} from your order.",
+    "closeConfirmationDialog": "Close confirmation dialog"
   },
   "Rentals": {
     "badge": "Travel & Transport Directory",
@@ -851,7 +899,7 @@
     "featuredSakleshpur": "Featured in Sakleshpur",
     "recommendedBadge": "Recommended Platform",
     "bookOnline": "Book Online Now",
-    "callVendor": "Call Vendor",
+    "callVendor": "Call {name}",
     "visitWebsite": "Visit Website",
     "fleetTypes": "Available Vehicles",
     "features": "Highlights",
@@ -877,7 +925,9 @@
     "selfDrive": "Self-Drive Rental",
     "taxiWithDriver": "Taxi with Driver",
     "callDriver": "Call Driver",
-    "copied": "Copied!"
+    "copied": "Copied!",
+    "copyPhoneNumber": "Copy phone number",
+    "tipsSubtitle": "Essential advice for riding and driving through Malnad and the Western Ghats"
   },
   "Search": {
     "triggerPlaceholder": "Search places, food, rentals...",
@@ -918,7 +968,10 @@
     "suggestDirections": "Directions to Farm",
     "actionOrderCoffee": "Order Estate Coffee Powder",
     "actionOrderCoffeeDesc": "Order freshly ground Arabica + Chicory filter coffee powder from Milan Plantation.",
-    "suggestCoffee": "Estate Coffee Powder"
+    "suggestCoffee": "Estate Coffee Powder",
+    "backLabel": "Back",
+    "clearQueryLabel": "Clear query",
+    "closeSearchLabel": "Close search"
   },
   "CoffeeOrderForm": {
     "title": "Estate Coffee Powder",
@@ -975,7 +1028,15 @@
     "powderTypeLabel": "Powder / Grind",
     "bothRequiredNotice": "Please select both Coffee Type and Powder Type",
     "packagingDisclaimer": "* Packaging shown is for illustration only. Actual packaging may vary.",
-    "fromPrice": "From ₹{price}"
+    "fromPrice": "From ₹{price}",
+    "guestDetailsSubtitle": "Enter your name so Host Athula Rao K can prepare your order.",
+    "yourNameFieldLabel": "Your Name",
+    "selectedBadge": "Selected",
+    "selectPackSizesPrompt": "Select pack sizes for your order",
+    "packCount": "{count, plural, one {# pack} other {# packs}}",
+    "closeConfirmationDialog": "Close confirmation dialog",
+    "guestLabel": "Guest:",
+    "totalWeightColon": "Total Weight:"
   },
   "PageShare": {
     "share": "Share",
@@ -1057,7 +1118,8 @@
     "chatDirectly": "Chat directly with your host",
     "whatsappUs": "Chat on WhatsApp",
     "chatDirectlyDesc": "Reach out to your host directly on WhatsApp for live booking inquiries, custom arrangements, or coffee estate walks.",
-    "swipeToExplore": "Swipe to explore all stays"
+    "swipeToExplore": "Swipe to explore all stays",
+    "bedBathFormat": "{bedrooms} Bed · {bathrooms} Bath"
   },
   "Biodiversity": {
     "backToHome": "Back to Guide",

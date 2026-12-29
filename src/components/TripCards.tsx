@@ -168,12 +168,12 @@ export default function TripCards() {
                 {/* Info Section */}
                 <div className="p-3.5 flex flex-col gap-1.5 bg-warm-white flex-1 rounded-b-3xl">
                   <div className="min-w-0">
-                    <h3 className="font-serif text-[19px] md:text-[20px] font-bold text-dark leading-tight tracking-[-0.01em] truncate">
+                    <h3 className="font-serif text-[19px] md:text-[20px] font-bold text-dark leading-tight tracking-[-0.01em] line-clamp-2">
                       {trip.destination}
                     </h3>
                     
                     {/* Useful Info Row: Duration/Pace Pill + Stop Count */}
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-text-secondary mt-1.5 flex-nowrap min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-text-secondary mt-1.5 flex-wrap min-w-0">
                       {cleanedMetadata && (
                         <span className="inline-flex items-center gap-1 bg-soft-beige/75 border border-border px-2 py-0.5 rounded-full font-semibold text-dark min-w-0">
                           <i className="ph-fill ph-clock text-airbnb-coral text-[11px] shrink-0" aria-hidden="true"></i>

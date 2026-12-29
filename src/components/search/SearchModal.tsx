@@ -10,6 +10,8 @@ import SearchCategoryFilter from "./SearchCategoryFilter";
 import SearchResultItem from "./SearchResultItem";
 import SearchSuggestions from "./SearchSuggestions";
 import { useTranslations } from "next-intl";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { STORAGE_KEYS } from "@/config/site";
 import { safeLocalStorageGet, safeLocalStorageSet } from "@/utils/browser";
 
@@ -24,14 +26,18 @@ export default function SearchModal() {
 }
 
 function SearchModalContent() {
-  const { closeSearch, query, setQuery, activeCategory, setActiveCategory } = useSearch();
+  const { isOpen, closeSearch, query, setQuery, activeCategory, setActiveCategory } = useSearch();
   const { search } = useSearchIndex();
   const router = useRouter();
   const pathname = usePathname();
 
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const modalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  useBodyScrollLock(isOpen);
+  useFocusTrap(isOpen, modalRef, { initialFocusRef: inputRef });
 
   const tSearch = useTranslations("Search");
 
@@ -173,6 +179,11 @@ function SearchModalContent() {
     }
   };
 
+  const listboxId = "search-results-listbox";
+  const hasResults = Boolean(query.trim() && results.length > 0);
+  const activeDescendantId =
+    hasResults && results[selectedIndex] ? `search-result-${results[selectedIndex].id}` : undefined;
+
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center md:pt-[10vh] md:px-4">
       {/* Backdrop Blur */}
@@ -188,11 +199,13 @@ function SearchModalContent() {
 
           {/* Modal Container: Full-screen on mobile, Floating card on desktop */}
           <m.div
+            ref={modalRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ type: "spring", stiffness: 350, damping: 30 }}
-            className="relative w-full h-[100dvh] md:h-auto md:max-h-[80vh] md:max-w-2xl bg-warm-white md:rounded-3xl shadow-2xl border-0 md:border md:border-border flex flex-col overflow-hidden z-10"
+            className="relative w-full h-[100dvh] md:h-auto md:max-h-[80vh] md:max-w-2xl bg-warm-white md:rounded-3xl shadow-2xl border-0 md:border md:border-border flex flex-col overflow-hidden z-10 focus:outline-none"
             role="dialog"
             aria-modal="true"
             aria-label="Application Search"
@@ -203,19 +216,24 @@ function SearchModalContent() {
               <button
                 type="button"
                 onClick={closeSearch}
-                aria-label="Back"
-                className="md:hidden w-8 h-8 rounded-full flex items-center justify-center text-text-muted hover:text-text-main active:scale-90 transition-all shrink-0 cursor-pointer"
+                aria-label={tSearch("backLabel")}
+                className="md:hidden min-w-[44px] min-h-[44px] -ml-2 rounded-full flex items-center justify-center text-text-muted hover:text-text-main active:scale-90 transition-all shrink-0 cursor-pointer"
               >
-                <i className="ph-bold ph-arrow-left text-lg"></i>
+                <i className="ph-bold ph-arrow-left text-lg" aria-hidden="true"></i>
               </button>
 
               {/* Search Icon */}
-              <i className="ph ph-magnifying-glass text-airbnb-coral text-xl shrink-0 hidden md:block"></i>
+              <i className="ph ph-magnifying-glass text-airbnb-coral text-xl shrink-0 hidden md:block" aria-hidden="true"></i>
 
               {/* Main Text Input */}
               <input
                 ref={inputRef}
                 type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={hasResults}
+                aria-controls={hasResults ? listboxId : undefined}
+                aria-activedescendant={activeDescendantId}
                 value={query}
                 onChange={handleQueryChange}
                 onKeyDown={handleKeyDown}
@@ -232,10 +250,10 @@ function SearchModalContent() {
                     setSelectedIndex(0);
                     inputRef.current?.focus();
                   }}
-                  aria-label="Clear query"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-text-muted hover:text-text-main bg-soft-beige hover:bg-muted transition-colors shrink-0 cursor-pointer"
+                  aria-label={tSearch("clearQueryLabel")}
+                  className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-text-muted hover:text-text-main bg-soft-beige hover:bg-muted transition-colors shrink-0 cursor-pointer"
                 >
-                  <i className="ph ph-x text-xs"></i>
+                  <i className="ph ph-x text-sm" aria-hidden="true"></i>
                 </button>
               )}
 
@@ -243,7 +261,7 @@ function SearchModalContent() {
               <button
                 type="button"
                 onClick={closeSearch}
-                aria-label="Close search"
+                aria-label={tSearch("closeSearchLabel")}
                 className="hidden md:flex items-center gap-1 text-[11px] font-semibold text-text-secondary hover:text-text-main bg-soft-beige border border-border-strong/70 px-2 py-1 rounded-lg transition-colors shrink-0 cursor-pointer"
               >
                 <span>Esc</span>
@@ -272,10 +290,11 @@ function SearchModalContent() {
                   onSelectCategory={handleCategorySelect}
                 />
               ) : results.length > 0 ? (
-                <div className="space-y-1" role="listbox" aria-label="Search results">
+                <div id={listboxId} className="space-y-1" role="listbox" aria-label="Search results">
                   {results.map((item, index) => (
                     <SearchResultItem
                       key={item.id}
+                      id={`search-result-${item.id}`}
                       item={item}
                       isSelected={index === selectedIndex}
                       query={query}

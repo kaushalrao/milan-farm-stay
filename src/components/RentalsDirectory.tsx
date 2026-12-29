@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { m, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import SubpageHeader from "./ui/SubpageHeader";
 import { RENTAL_VENDORS, RentalVendor } from "@/data/rentals";
@@ -10,6 +10,7 @@ import { buildWhatsAppUrl, copyToClipboard } from "@/utils/browser";
 
 export default function RentalsDirectory() {
   const t = useTranslations("Rentals");
+  const shouldReduceMotion = useReducedMotion();
 
   const [activeTab, setActiveTab] = useState<"all" | "chikmagalur" | "sakleshpur" | "taxi" | "tips">("all");
   const [copiedVendorId, setCopiedVendorId] = useState<string | null>(null);
@@ -54,9 +55,9 @@ export default function RentalsDirectory() {
       {/* Hero Header */}
       <section className="pt-10 md:pt-14 pb-8 md:pb-12 px-4 md:px-6">
         <m.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.4, ease: "easeOut" }}
           className="max-w-4xl mx-auto text-center"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-success-soft text-success border border-success-border text-xs font-semibold uppercase tracking-wider mb-4 shadow-xs">
@@ -83,7 +84,7 @@ export default function RentalsDirectory() {
               return (
                 <m.button
                   key={tab.id}
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
                   onClick={() => setActiveTab(tab.id)}
                   className={`relative px-4 py-2 rounded-full text-xs md:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success ${
                     isActive
@@ -95,7 +96,11 @@ export default function RentalsDirectory() {
                     <m.div
                       layoutId="activeRentalTabPill"
                       className="absolute inset-0 bg-inverted rounded-full shadow-sm"
-                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 450, damping: 32 }
+                      }
                     />
                   )}
                   <i className={`ph-fill ${tab.icon} relative z-10 text-xs`}></i>
@@ -112,9 +117,9 @@ export default function RentalsDirectory() {
 
         {/* Disclaimer Note */}
         <m.div
-          initial={{ opacity: 0 }}
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.3 }}
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.3 }}
           className="mb-6 p-4 rounded-2xl bg-warm-white border border-border flex items-start gap-3 text-xs text-text-secondary shadow-sm"
         >
           <i className="ph-fill ph-info text-base text-success shrink-0 mt-0.5"></i>
@@ -126,7 +131,7 @@ export default function RentalsDirectory() {
         {/* Vendors Grid with AnimatePresence & Layout Reordering */}
         {activeTab !== "tips" && (
           <m.div
-            layout
+            layout={!shouldReduceMotion}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-14"
           >
             <AnimatePresence mode="popLayout">
@@ -135,14 +140,14 @@ export default function RentalsDirectory() {
 
                 return (
                   <m.div
-                    layout
+                    layout={!shouldReduceMotion}
                     key={vendor.id}
                     id={vendor.id}
-                    initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                    whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+                    transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.25, ease: "easeOut" }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -5, transition: { duration: 0.2 } }}
                     className={`group relative overflow-hidden bg-warm-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-sm border flex flex-col justify-between transition-all hover:shadow-lg scroll-mt-28 ${
                       isTaxi
                         ? "border-info-border hover:border-info/50"
@@ -194,8 +199,12 @@ export default function RentalsDirectory() {
 
                         {/* Top-Right Decorative Icon with Hover Spring */}
                         <m.div
-                          whileHover={{ scale: 1.12, rotate: 6 }}
-                          transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                          whileHover={shouldReduceMotion ? undefined : { scale: 1.12, rotate: 6 }}
+                          transition={
+                            shouldReduceMotion
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 400, damping: 17 }
+                          }
                           className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 transition-transform ${
                             isTaxi
                               ? "bg-info-soft text-info border border-info-border"
@@ -255,8 +264,8 @@ export default function RentalsDirectory() {
                             {vendor.vehicles.map((v, idx) => (
                               <m.span
                                 key={idx}
-                                whileHover={{ scale: 1.05 }}
-                                transition={{ duration: 0.15 }}
+                                whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+                                transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.15 }}
                                 className="text-[11px] bg-soft-beige/80 border border-border hover:border-success/40 text-text-secondary px-2 py-0.5 rounded-md font-medium transition-colors cursor-default select-none"
                               >
                                 {v}
@@ -288,23 +297,23 @@ export default function RentalsDirectory() {
                       {isTaxi && vendor.phone ? (
                         <div className="w-full flex items-center gap-2">
                           <m.a
-                            whileTap={{ scale: 0.98 }}
-                            whileHover={{ scale: 1.01 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                            whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
                             href={`tel:${vendor.phone}`}
                             className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold bg-info-solid hover:bg-info-solid-hover text-white transition-all shadow-sm group/btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
                           >
-                            <i className="ph-fill ph-phone-call text-sm group-hover/btn:animate-pulse"></i>
+                            <i className="ph-fill ph-phone-call text-sm group-hover/btn:animate-pulse motion-reduce:animate-none" aria-hidden="true"></i>
                             <span>{t("callDriver")}: {vendor.phone}</span>
                           </m.a>
 
                           {/* Quick Copy Number Button */}
                           <m.button
-                            whileTap={{ scale: 0.9 }}
-                            whileHover={{ scale: 1.08 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
+                            whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
                             onClick={(e) => handleCopyPhone(e, vendor.id, vendor.phone!)}
-                            className="w-10 h-10 flex items-center justify-center rounded-xl bg-info-soft hover:bg-muted text-info border border-info-border transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
-                            title="Copy phone number"
-                            aria-label="Copy phone number"
+                            className="w-11 h-11 flex items-center justify-center rounded-xl bg-info-soft hover:bg-muted text-info border border-info-border transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
+                            title={t("copyPhoneNumber")}
+                            aria-label={t("copyPhoneNumber")}
                           >
                             <AnimatePresence mode="wait" initial={false}>
                               {copiedVendorId === vendor.id ? (
@@ -334,20 +343,20 @@ export default function RentalsDirectory() {
                         <div className="w-full flex items-center gap-2">
                           {vendor.phone && (
                             <m.a
-                              whileTap={{ scale: 0.9 }}
-                              whileHover={{ scale: 1.08 }}
+                              whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
+                              whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
                               href={`tel:${vendor.phone}`}
-                              className="w-10 h-10 flex items-center justify-center rounded-xl bg-soft-beige hover:bg-muted text-dark border border-border-strong transition-all shrink-0 group/phone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success"
-                              title={`Call ${vendor.name} (${vendor.phone})`}
-                              aria-label={`Call ${vendor.name}`}
+                              className="w-11 h-11 flex items-center justify-center rounded-xl bg-soft-beige hover:bg-muted text-dark border border-border-strong transition-all shrink-0 group/phone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success"
+                              title={`${t("callVendor", { name: vendor.name })} (${vendor.phone})`}
+                              aria-label={t("callVendor", { name: vendor.name })}
                             >
-                              <i className="ph-fill ph-phone text-sm group-hover/phone:animate-bounce"></i>
+                              <i className="ph-fill ph-phone text-sm group-hover/phone:animate-bounce motion-reduce:animate-none" aria-hidden="true"></i>
                             </m.a>
                           )}
                           {vendor.websiteUrl && (
                             <m.a
-                              whileTap={{ scale: 0.98 }}
-                              whileHover={{ scale: 1.01 }}
+                              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                              whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
                               href={vendor.websiteUrl}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -374,59 +383,59 @@ export default function RentalsDirectory() {
               {t("tabTips")}
             </h2>
             <p className="text-sm md:text-base text-text-muted">
-              Essential advice for riding and driving through Malnad and the Western Ghats
+              {t("tipsSubtitle")}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <m.div
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
               <div className="w-10 h-10 rounded-xl bg-warning-soft text-warning border border-warning-border flex items-center justify-center text-xl shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                <i className="ph-fill ph-identification-card"></i>
+                <i className="ph-fill ph-identification-card" aria-hidden="true"></i>
               </div>
               <div>
-                <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip1Title")}</h4>
+                <h3 className="font-serif font-bold text-dark text-base mb-1">{t("tip1Title")}</h3>
                 <p className="text-xs md:text-sm text-text-secondary leading-relaxed">{t("tip1Desc")}</p>
               </div>
             </m.div>
 
             <m.div
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
               <div className="w-10 h-10 rounded-xl bg-success-soft text-success border border-success-border flex items-center justify-center text-xl shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                <i className="ph-fill ph-shield-check"></i>
+                <i className="ph-fill ph-shield-check" aria-hidden="true"></i>
               </div>
               <div>
-                <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip2Title")}</h4>
+                <h3 className="font-serif font-bold text-dark text-base mb-1">{t("tip2Title")}</h3>
                 <p className="text-xs md:text-sm text-text-secondary leading-relaxed">{t("tip2Desc")}</p>
               </div>
             </m.div>
 
             <m.div
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
               <div className="w-10 h-10 rounded-xl bg-info-soft text-info border border-info-border flex items-center justify-center text-xl shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                <i className="ph-fill ph-gas-pump"></i>
+                <i className="ph-fill ph-gas-pump" aria-hidden="true"></i>
               </div>
               <div>
-                <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip3Title")}</h4>
+                <h3 className="font-serif font-bold text-dark text-base mb-1">{t("tip3Title")}</h3>
                 <p className="text-xs md:text-sm text-text-secondary leading-relaxed">{t("tip3Desc")}</p>
               </div>
             </m.div>
 
             <m.div
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              whileHover={shouldReduceMotion ? undefined : { y: -4, transition: { duration: 0.2 } }}
               className="bg-warm-white rounded-2xl p-5 border border-border shadow-sm flex gap-4 items-start transition-shadow hover:shadow-md group"
             >
               <div className="w-10 h-10 rounded-xl bg-coffee-soft text-coffee border border-coffee-border flex items-center justify-center text-xl shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                <i className="ph-fill ph-map-pin"></i>
+                <i className="ph-fill ph-map-pin" aria-hidden="true"></i>
               </div>
               <div>
-                <h4 className="font-serif font-bold text-dark text-base mb-1">{t("tip4Title")}</h4>
+                <h3 className="font-serif font-bold text-dark text-base mb-1">{t("tip4Title")}</h3>
                 <p className="text-xs md:text-sm text-text-secondary leading-relaxed">{t("tip4Desc")}</p>
               </div>
             </m.div>
@@ -443,8 +452,8 @@ export default function RentalsDirectory() {
             {t("vendorCtaDesc")}
           </p>
           <m.a
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
             href={buildWhatsAppUrl(
               CONTACTS.hostAthula.whatsappNumber,
               "Hi Milan Farm Stay, I am a vehicle rental provider and would like to be listed."

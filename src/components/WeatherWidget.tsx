@@ -197,7 +197,7 @@ export default function WeatherWidget() {
           {(moonStatus.moonriseLabel || moonStatus.moonsetLabel) && (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-text-muted tabular-nums leading-snug">
               {moonStatus.moonriseLabel && (
-                <span className="inline-flex items-center gap-1" title="Moonrise">
+                <span className="inline-flex items-center gap-1" title={t("moonrise")}>
                   <MoonriseIcon className="w-3.5 h-3.5 text-forest-text shrink-0" />
                   <span>{moonStatus.moonriseLabel}</span>
                 </span>
@@ -206,7 +206,7 @@ export default function WeatherWidget() {
                 <span aria-hidden="true" className="text-border-strong">·</span>
               )}
               {moonStatus.moonsetLabel && (
-                <span className="inline-flex items-center gap-1" title="Moonset">
+                <span className="inline-flex items-center gap-1" title={t("moonset")}>
                   <MoonsetIcon className="w-3.5 h-3.5 text-text-secondary shrink-0" />
                   <span>{moonStatus.moonsetLabel}</span>
                 </span>
@@ -225,7 +225,7 @@ export default function WeatherWidget() {
       {loading ? (
         <div className="flex items-center gap-3 bg-warm-white/85 backdrop-blur-md px-5 py-2.5 rounded-full border border-border shadow-sm">
           <i className="ph ph-spinner-gap text-airbnb-coral text-xl animate-spin" aria-hidden="true"></i>
-          <span className="text-[13px] font-medium text-text-secondary">Fetching local weather...</span>
+          <span className="text-[13px] font-medium text-text-secondary">{t("fetchingWeather")}</span>
         </div>
       ) : forecast && details ? (
         <div className="flex flex-col items-center lg:items-start gap-2.5 w-full max-w-full sm:max-w-[480px] lg:max-w-[520px] min-w-0">
@@ -234,7 +234,7 @@ export default function WeatherWidget() {
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
             aria-expanded={isExpanded}
-            aria-label={isExpanded ? "Hide Chikmagalur hourly forecast" : "Show Chikmagalur hourly forecast"}
+            aria-label={isExpanded ? t("hideHourlyForecastAria") : t("showHourlyForecastAria")}
             className="group max-w-full inline-flex items-center gap-2.5 sm:gap-3.5 bg-warm-white/95 backdrop-blur-md pl-2.5 pr-2.5 py-2 sm:pl-3 sm:pr-3 sm:py-2 rounded-full shadow-sm border border-border hover:border-border-strong hover:shadow-md transition-all cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
           >
             {/* Condition Icon Badge (Consistent Amber/Info palette) */}
@@ -253,7 +253,7 @@ export default function WeatherWidget() {
                 {Math.round(forecast.current.temperature)}°C
               </span>
               <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-text-muted mt-1 whitespace-nowrap">
-                {details.label}
+                {t(details.labelKey)}
               </span>
             </div>
 
@@ -262,15 +262,15 @@ export default function WeatherWidget() {
             {/* Location & Sunrise/Sunset */}
             <div className="flex flex-col text-left min-w-0">
               <span className="text-[12px] sm:text-[13px] font-bold text-dark leading-none truncate">
-                Chikmagalur
+                {t("locationName")}
               </span>
               <span className="text-[9.5px] sm:text-[10.5px] text-text-muted mt-1 font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="inline-flex items-center gap-1" title="Sunrise">
+                <span className="inline-flex items-center gap-1" title={t("sunrise")}>
                   <Sunrise className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-warning shrink-0" aria-hidden="true" />
                   <span>{forecast.sunriseLabel}</span>
                 </span>
                 <span aria-hidden="true" className="text-border-strong">·</span>
-                <span className="inline-flex items-center gap-1" title="Sunset">
+                <span className="inline-flex items-center gap-1" title={t("sunset")}>
                   <Sunset className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-airbnb-coral shrink-0" aria-hidden="true" />
                   <span>{forecast.sunsetLabel}</span>
                 </span>
@@ -303,8 +303,8 @@ export default function WeatherWidget() {
                   {/* Header: Title + Quiet Inline Conditions Summary */}
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted truncate">
-                      <span className="sm:hidden">12-Hr Forecast</span>
-                      <span className="hidden sm:inline">Next 12 Hours • Chikmagalur</span>
+                      <span className="sm:hidden">{t("forecast12HrShort")}</span>
+                      <span className="hidden sm:inline">{t("forecast12HrFull")}</span>
                     </span>
 
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] font-semibold tabular-nums text-text-secondary">
@@ -347,10 +347,10 @@ export default function WeatherWidget() {
                           )}
                           <span>
                             {forecast.currentVisibility.level === "clear"
-                              ? "Clear"
+                              ? t("visibilityClearShort")
                               : forecast.currentVisibility.level === "misty"
-                                ? "Misty"
-                                : "Low Vis"}
+                                ? t("visibilityMistyShort")
+                                : t("visibilityLowShort")}
                           </span>
                         </span>
                       )}
@@ -384,7 +384,7 @@ export default function WeatherWidget() {
                               isNow ? "text-airbnb-coral font-bold" : "text-text-muted"
                             }`}
                           >
-                            {isNow ? "Now" : slot.hourLabel}
+                            {isNow ? t("nowLabel") : slot.hourLabel}
                           </span>
                           <i
                             className={`ph-fill ${slotDetails.icon} text-[17px] my-1.5 ${

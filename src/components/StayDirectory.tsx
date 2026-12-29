@@ -108,7 +108,7 @@ export default function StayDirectory() {
                     <i className="ph-fill ph-users text-airbnb-coral text-xs"></i>
                     <span>{s.maxGuests} {t("guests")}</span>
                     <span className="text-text-muted">•</span>
-                    <span>{s.bedrooms} Bed · {s.bathrooms} Bath</span>
+                    <span>{t("bedBathFormat", { bedrooms: s.bedrooms, bathrooms: s.bathrooms })}</span>
                   </span>
                   <a
                     href={s.airbnbUrl}
@@ -151,7 +151,7 @@ export default function StayDirectory() {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-text-secondary whitespace-nowrap">
-                      {s.maxGuests} {t("guests")} ({s.bedrooms} Bed · {s.bathrooms} Bath)
+                      {s.maxGuests} {t("guests")} ({t("bedBathFormat", { bedrooms: s.bedrooms, bathrooms: s.bathrooms })})
                     </td>
                     <td className="py-3.5 px-4 text-text-secondary">
                       {s.bhk === "4bhk" ? t("largeGroupsReunions") : t("couplesSmallFamilies")}
@@ -225,7 +225,7 @@ export default function StayDirectory() {
       <section className="container mx-auto px-4 sm:px-6 max-w-5xl">
         <div className="bg-chrome-dark text-white border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-lg">
           <div className="text-center sm:text-left min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#58C48B] mb-1 block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-success mb-1 block">
               {t("needAssistance")}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl font-bold text-white mb-1">

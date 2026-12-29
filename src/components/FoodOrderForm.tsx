@@ -43,6 +43,7 @@ import {
 import { useScrolled } from "@/hooks/useScrolled";
 import SubpageHeader from "./ui/SubpageHeader";
 import QuantityStepper from "./ui/QuantityStepper";
+import { Button, IconButton } from "./ui/Button";
 import Modal from "./ui/Modal";
 
 const ALL_MENU_ITEMS = Object.values(MENU_DATA).flat();
@@ -823,14 +824,14 @@ export default function FoodOrderForm() {
                 placeholder={t("searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-10 shadow-2xs border border-control-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-base sm:text-sm appearance-none [&::-webkit-search-cancel-button]:hidden"
+                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-12 shadow-2xs border border-control-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-base sm:text-sm appearance-none [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label={t("clearSearch")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-text-muted hover:text-text-main hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest-text"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-text-muted hover:text-text-main hover:bg-soft-beige transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest-text"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -1115,7 +1116,7 @@ export default function FoodOrderForm() {
                             type="button"
                             onClick={() => handleDecrement(name)}
                             aria-label={`Decrease quantity for ${name}`}
-                            className="w-9 h-9 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
+                            className="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1126,7 +1127,7 @@ export default function FoodOrderForm() {
                             type="button"
                             onClick={() => handleIncrement(name)}
                             aria-label={`Increase quantity for ${name}`}
-                            className="w-9 h-9 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
+                            className="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-muted hover:text-text-main transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1173,7 +1174,7 @@ export default function FoodOrderForm() {
             </div>
 
             {/* Bottom Bar (Always visible) */}
-            <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-center justify-between gap-2 sm:gap-3">
               {cartEntries.length > 0 ? (
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                   <button
@@ -1181,9 +1182,9 @@ export default function FoodOrderForm() {
                     onClick={() => setIsCartOpen(!isCartOpen)}
                     aria-expanded={isCartOpen}
                     aria-controls="food-cart-drawer"
-                    className="pl-1.5 pr-2 py-1 rounded-2xl text-left hover:bg-soft-beige/70 active:scale-[0.98] transition-all cursor-pointer touch-manipulation select-none shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+                    className="pl-1 pr-1.5 py-1 rounded-2xl text-left hover:bg-soft-beige/70 active:scale-[0.98] transition-all cursor-pointer touch-manipulation select-none shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
                   >
-                    <div className="flex items-center gap-1.5 mb-0.5 whitespace-nowrap">
+                    <div className="flex items-center gap-1 mb-0.5 leading-tight">
                       <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
                         {t("total")} ({totalItemsCount})
                       </span>
@@ -1196,7 +1197,7 @@ export default function FoodOrderForm() {
                       </span>
                     </div>
                     <div className="flex items-baseline gap-2 whitespace-nowrap">
-                      <span className="text-xl sm:text-2xl font-black text-forest-text tabular-nums">
+                      <span className="text-lg sm:text-2xl font-black text-forest-text tabular-nums">
                         ₹{totalAmount}
                       </span>
                       {deliveryFee === 0 && (
@@ -1208,44 +1209,45 @@ export default function FoodOrderForm() {
                   </button>
 
                   {!isCartOpen && (
-                    <button
-                      type="button"
+                    <IconButton
                       onClick={handleClearCart}
                       aria-label={t("clearCart")}
                       title={t("clearCart")}
-                      className="w-9 h-9 rounded-xl bg-danger-soft/50 hover:bg-danger-soft text-danger border border-danger/25 active:scale-[0.96] flex items-center justify-center transition-all cursor-pointer touch-manipulation shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+                      tone="danger"
+                      size="sm"
+                      className="rounded-xl border border-danger/25"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </IconButton>
                   )}
                 </div>
               ) : (
                 <div className="pl-2 flex items-baseline gap-2 min-w-0">
-                  <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider whitespace-nowrap">
+                  <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider leading-tight">
                     {t("total")}
                   </span>
                   <span className="text-base sm:text-lg font-black text-forest-text tabular-nums">₹0</span>
                 </div>
               )}
 
-              <button
-                type="button"
+              <Button
+                variant={isOrderValid ? "whatsapp" : "secondary"}
                 onClick={handleCheckoutClick}
-                className={`flex items-center justify-center gap-2 font-bold text-center leading-tight shrink-0 transition-all duration-200 active:scale-[0.98] touch-manipulation select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                leftIcon={<Send className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />}
+                className={`font-bold whitespace-nowrap shrink-0 ${
                   cartEntries.length === 0
-                    ? "py-2 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm"
-                    : "py-3 px-4 sm:px-5 rounded-2xl text-[13px] sm:text-sm flex-1 sm:flex-initial"
+                    ? "min-h-[38px] py-2 px-3 sm:px-4 rounded-xl text-xs sm:text-sm"
+                    : "min-h-[44px] py-2.5 px-3 sm:px-5 rounded-2xl text-xs sm:text-sm flex-1 sm:flex-initial"
                 } ${
                   isOrderValid
-                    ? `bg-whatsapp hover:bg-whatsapp-hover text-white shadow-lg shadow-whatsapp/25 hover:-translate-y-0.5 focus-visible:outline-whatsapp ${
+                    ? `shadow-lg shadow-whatsapp/25 hover:-translate-y-0.5 ${
                         isAnimating ? "scale-105" : "scale-100"
                       }`
-                    : "bg-soft-beige hover:bg-muted text-text-secondary border border-border-strong shadow-xs focus-visible:outline-forest-text"
+                    : "bg-soft-beige hover:bg-muted text-text-secondary border-border-strong shadow-xs"
                 }`}
               >
-                <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{getCheckoutButtonText()}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1274,23 +1276,23 @@ export default function FoodOrderForm() {
           </div>
         </div>
 
-        <div className="flex gap-3">
-          <button
-            type="button"
+        <Modal.Footer className="mt-0 flex-row gap-3">
+          <Button
+            variant="secondary"
             onClick={() => setIsClearModalOpen(false)}
-            className="btn-cta-secondary flex-1 py-3 rounded-xl font-bold text-sm"
+            className="flex-1 py-3 font-bold text-sm leading-tight"
           >
             {t("cancel")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="danger"
             onClick={handleConfirmClearCart}
-            className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl font-bold text-sm text-white bg-danger hover:opacity-90 active:scale-[0.98] shadow-sm transition-all cursor-pointer touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+            leftIcon={<Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />}
+            className="flex-1 py-3 font-bold text-sm shadow-sm touch-manipulation select-none leading-tight"
           >
-            <Trash2 className="w-4 h-4" aria-hidden="true" />
             <span>{t("clearCart")}</span>
-          </button>
-        </div>
+          </Button>
+        </Modal.Footer>
       </Modal>
 
       {/* Confirmation Modal */}
@@ -1306,14 +1308,14 @@ export default function FoodOrderForm() {
           <h2 id="food-confirm-title" className="text-xl font-black text-forest-text">
             {t("confirmOrderTitle")}
           </h2>
-          <button
-            type="button"
+          <IconButton
             onClick={() => setIsConfirmModalOpen(false)}
-            aria-label="Close confirmation dialog"
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-soft-beige text-text-secondary hover:text-text-main hover:bg-muted transition-colors cursor-pointer"
+            aria-label={t("closeConfirmationDialog")}
+            tone="subtle"
+            size="md"
           >
             <X className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
 
         <div className="space-y-4 mb-6">
@@ -1393,23 +1395,23 @@ export default function FoodOrderForm() {
           </div>
         </div>
 
-        <div className="flex gap-3">
-          <button
-            type="button"
+        <Modal.Footer className="mt-0 flex-row gap-3">
+          <Button
+            variant="secondary"
             onClick={() => setIsConfirmModalOpen(false)}
-            className="flex-1 py-3.5 rounded-xl font-bold text-text-main bg-control hover:bg-control-hover border border-control-border transition-colors cursor-pointer"
+            className="flex-1 py-3.5 font-bold leading-tight"
           >
             {t("cancel")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="whatsapp"
             onClick={handleConfirmOrder}
-            className="flex-[2] flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-white bg-whatsapp hover:bg-whatsapp-hover shadow-lg shadow-whatsapp/30 transition-all hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
+            leftIcon={<Send className="w-5 h-5 shrink-0" aria-hidden="true" />}
+            className="flex-[2] py-3.5 font-bold shadow-lg shadow-whatsapp/30 hover:-translate-y-0.5 leading-tight"
           >
-            <Send className="w-5 h-5" aria-hidden="true" />
             {t("confirmAndSend")}
-          </button>
-        </div>
+          </Button>
+        </Modal.Footer>
       </Modal>
 
       {/* Bottom Confetti Celebration when Free Delivery (₹600+) is Unlocked */}

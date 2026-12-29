@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
+import { IconButton } from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import BiodiversityCard, {
   GROUP_BADGE_STYLES,
@@ -112,14 +113,15 @@ function SpeciesDetailModalContent({
           </div>
         )}
 
-        <button
-          type="button"
+        <IconButton
           onClick={onClose}
           aria-label={t("closeModal")}
-          className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-full bg-warm-white/90 text-dark border border-border-strong backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-warm-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
+          tone="subtle"
+          size="md"
+          className="absolute top-3 right-3 bg-warm-white/90 text-dark border border-border-strong backdrop-blur-sm shadow-sm hover:bg-warm-white focus-visible:outline-forest-text"
         >
           <X className="w-5 h-5" aria-hidden="true" />
-        </button>
+        </IconButton>
       </div>
 
       {/* Modal Body */}

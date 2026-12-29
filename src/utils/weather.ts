@@ -7,10 +7,20 @@ export interface CurrentWeather {
   is_day: number;
 }
 
+export type WeatherConditionKey =
+  | "clearSky"
+  | "partlyCloudy"
+  | "foggy"
+  | "drizzle"
+  | "rainy"
+  | "snow"
+  | "heavyRain"
+  | "thunderstorm";
+
 export interface WeatherDetails {
-  label: string;
+  labelKey: `condition_${WeatherConditionKey}`;
   icon: string;
-  tips: string;
+  tipsKey: `weatherTip_${WeatherConditionKey}`;
 }
 
 export interface HourlyForecastPoint {
@@ -55,57 +65,57 @@ export interface ChikmagalurForecast {
 export function getWeatherDetails(code: number, isDay: number): WeatherDetails {
   if (code === 0) {
     return {
-      label: "Clear Sky",
+      labelKey: "condition_clearSky",
       icon: isDay ? "ph-sun" : "ph-moon",
-      tips: "Pack sunglasses, sunscreen, and a cap for the bright sun.",
+      tipsKey: "weatherTip_clearSky",
     };
   }
   if (code <= 3) {
     return {
-      label: "Partly Cloudy",
+      labelKey: "condition_partlyCloudy",
       icon: isDay ? "ph-cloud-sun" : "ph-cloud-moon",
-      tips: "Perfect weather! A light jacket and comfortable walking shoes.",
+      tipsKey: "weatherTip_partlyCloudy",
     };
   }
   if (code <= 48) {
     return {
-      label: "Foggy",
+      labelKey: "condition_foggy",
       icon: "ph-cloud-fog",
-      tips: "Visibility is low. Carry a windcheater and warm layers.",
+      tipsKey: "weatherTip_foggy",
     };
   }
   if (code <= 57) {
     return {
-      label: "Drizzle",
+      labelKey: "condition_drizzle",
       icon: "ph-cloud-rain",
-      tips: "Light drizzle. Carry an umbrella or a light raincoat.",
+      tipsKey: "weatherTip_drizzle",
     };
   }
   if (code <= 67) {
     return {
-      label: "Rainy",
+      labelKey: "condition_rainy",
       icon: "ph-cloud-rain",
-      tips: "It's raining! Pack a sturdy umbrella, raincoat, and waterproof shoes.",
+      tipsKey: "weatherTip_rainy",
     };
   }
   if (code <= 77) {
     return {
-      label: "Snow",
+      labelKey: "condition_snow",
       icon: "ph-snowflake",
-      tips: "Very cold. Pack heavy winter wear and gloves.",
+      tipsKey: "weatherTip_snow",
     };
   }
   if (code <= 82) {
     return {
-      label: "Heavy Rain",
+      labelKey: "condition_heavyRain",
       icon: "ph-cloud-lightning",
-      tips: "Heavy rains expected. Stay dry with full rain gear and waterproof bags.",
+      tipsKey: "weatherTip_heavyRain",
     };
   }
   return {
-    label: "Thunderstorm",
+    labelKey: "condition_thunderstorm",
     icon: "ph-cloud-lightning",
-    tips: "Thunderstorms ahead. Carry rain gear and try to avoid open areas.",
+    tipsKey: "weatherTip_thunderstorm",
   };
 }
 
@@ -422,28 +432,43 @@ export function readCachedForecast(): ChikmagalurForecast | null {
   return null;
 }
 
+let forecastInFlightPromise: Promise<ChikmagalurForecast | null> | null = null;
+
 export async function fetchChikmagalurForecast(
   signal?: AbortSignal
 ): Promise<ChikmagalurForecast | null> {
+  if (signal?.aborted) return null;
   const cached = readCachedForecast();
   if (cached) return cached;
 
-  const res = await fetch(WEATHER_CONFIG.forecastApiUrl, { signal });
-  if (!res.ok) return null;
-  const rawJson = (await res.json()) as RawOpenMeteoResponse;
-  if (!rawJson?.current) return null;
-
-  const payload = buildChikmagalurForecast(rawJson);
-
-  try {
-    window.sessionStorage.setItem(
-      WEATHER_CONFIG.forecastCacheKey,
-      JSON.stringify({ ts: Date.now(), data: payload })
-    );
-  } catch {
-    // Ignore storage errors
+  if (forecastInFlightPromise) {
+    return forecastInFlightPromise;
   }
-  return payload;
+
+  forecastInFlightPromise = (async () => {
+    const res = await fetch(WEATHER_CONFIG.forecastApiUrl);
+    if (!res.ok) return null;
+    const rawJson = (await res.json()) as RawOpenMeteoResponse;
+    if (!rawJson?.current) return null;
+
+    const payload = buildChikmagalurForecast(rawJson);
+
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(
+          WEATHER_CONFIG.forecastCacheKey,
+          JSON.stringify({ ts: Date.now(), data: payload })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return payload;
+  })().finally(() => {
+    forecastInFlightPromise = null;
+  });
+
+  return forecastInFlightPromise;
 }
 
 export function readCachedWeather(): CurrentWeather | null {
@@ -500,9 +525,12 @@ function classifyUsAqi(aqi: number): AirQualityStatus {
   return { aqi: rounded, label: "Unhealthy", tone: "danger" };
 }
 
+let aqiInFlightPromise: Promise<AirQualityStatus | null> | null = null;
+
 export async function fetchChikmagalurAqi(
   signal?: AbortSignal
 ): Promise<AirQualityStatus | null> {
+  if (signal?.aborted) return null;
   if (typeof window !== "undefined") {
     try {
       const raw = window.sessionStorage.getItem(WEATHER_CONFIG.airQualityCacheKey);
@@ -517,24 +545,34 @@ export async function fetchChikmagalurAqi(
     }
   }
 
-  const res = await fetch(WEATHER_CONFIG.airQualityApiUrl, { signal });
-  if (!res.ok) return null;
-  const json = (await res.json()) as { current?: { us_aqi?: number } };
-  const rawAqi = json?.current?.us_aqi;
-  if (typeof rawAqi !== "number" || !Number.isFinite(rawAqi)) return null;
-
-  const status = classifyUsAqi(rawAqi);
-  if (typeof window !== "undefined") {
-    try {
-      window.sessionStorage.setItem(
-        WEATHER_CONFIG.airQualityCacheKey,
-        JSON.stringify({ ts: Date.now(), data: status })
-      );
-    } catch {
-      // Ignore storage errors
-    }
+  if (aqiInFlightPromise) {
+    return aqiInFlightPromise;
   }
-  return status;
+
+  aqiInFlightPromise = (async () => {
+    const res = await fetch(WEATHER_CONFIG.airQualityApiUrl);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { current?: { us_aqi?: number } };
+    const rawAqi = json?.current?.us_aqi;
+    if (typeof rawAqi !== "number" || !Number.isFinite(rawAqi)) return null;
+
+    const status = classifyUsAqi(rawAqi);
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(
+          WEATHER_CONFIG.airQualityCacheKey,
+          JSON.stringify({ ts: Date.now(), data: status })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return status;
+  })().finally(() => {
+    aqiInFlightPromise = null;
+  });
+
+  return aqiInFlightPromise;
 }
 
 export interface ElevationPoint {

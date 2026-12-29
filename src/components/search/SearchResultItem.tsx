@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import { SearchItem } from "@/types/search";
 
 interface SearchResultItemProps {
+  id?: string;
   item: SearchItem;
   isSelected: boolean;
   query: string;
@@ -11,6 +12,7 @@ interface SearchResultItemProps {
 }
 
 export default function SearchResultItem({
+  id,
   item,
   isSelected,
   query,
@@ -55,6 +57,7 @@ export default function SearchResultItem({
 
   return (
     <div
+      id={id}
       role="option"
       aria-selected={isSelected}
       onClick={() => onSelect(item)}

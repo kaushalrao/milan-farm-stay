@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { Coffee, User, Sparkles, Check, X } from "lucide-react";
+import { Coffee, User, Sparkles, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Coffee3DHero from "./Coffee3DHero";
 import SubpageHeader from "./ui/SubpageHeader";
 import QuantityStepper from "./ui/QuantityStepper";
+import { Button } from "./ui/Button";
 import Modal from "./ui/Modal";
 import { STORAGE_KEYS } from "@/config/site";
 import { openWhatsApp, safeLocalStorageGet, safeLocalStorageSet } from "@/utils/browser";
@@ -258,7 +259,7 @@ export default function CoffeeOrderForm() {
               {t("guestDetailsTitle")}
             </h3>
             <p className="form-hint text-text-muted mb-3.5">
-              Enter your name so Host Athula Rao K can prepare your order.
+              {t("guestDetailsSubtitle")}
             </p>
 
             <div className="flex flex-col gap-1.5">
@@ -266,7 +267,7 @@ export default function CoffeeOrderForm() {
                 htmlFor="coffee-customer-name"
                 className="form-label flex items-center gap-1 whitespace-nowrap"
               >
-                Your Name <span className="text-accent" aria-hidden="true">*</span>
+                {t("yourNameFieldLabel")} <span className="text-accent" aria-hidden="true">*</span>
               </label>
               <div
                 className={`flex items-center bg-soft-beige/70 form-control border transition-all ${
@@ -329,7 +330,7 @@ export default function CoffeeOrderForm() {
             {selectedCoffeeType && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shrink-0">
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                <span>Selected</span>
+                <span>{t("selectedBadge")}</span>
               </span>
             )}
           </div>
@@ -407,7 +408,7 @@ export default function CoffeeOrderForm() {
             {selectedPowderType && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success-soft border border-success-border px-2.5 py-1 rounded-full shrink-0">
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                <span>Selected</span>
+                <span>{t("selectedBadge")}</span>
               </span>
             )}
           </div>
@@ -483,14 +484,14 @@ export default function CoffeeOrderForm() {
                       {selectedCoffeeType === "arabica" ? "Arabica 80/20" : "Robusta 80/20"} • {selectedPowderType === "filter" ? "Filter Grind" : "Nice Grind"}
                     </span>
                   ) : (
-                    <span>Select pack sizes for your order</span>
+                    <span>{t("selectPackSizesPrompt")}</span>
                   )}
                 </p>
               </div>
             </div>
             {totalItemsCount > 0 && (
               <span className="text-xs font-bold text-text-secondary bg-soft-beige px-2.5 py-1 rounded-full border border-border shrink-0">
-                {totalItemsCount} {totalItemsCount === 1 ? "pack" : "packs"}
+                {t("packCount", { count: totalItemsCount })}
               </span>
             )}
           </div>
@@ -575,19 +576,21 @@ export default function CoffeeOrderForm() {
             </div>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant={isOrderValid ? "whatsapp" : "secondary"}
             onClick={handleCheckoutClick}
-            className={`py-3 px-4 sm:px-5 rounded-2xl font-bold text-[13px] sm:text-sm flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp ${
+            leftIcon={
+              isOrderValid ? (
+                <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0" aria-hidden="true"></i>
+              ) : undefined
+            }
+            className={`py-3 px-3.5 sm:px-5 rounded-2xl font-bold text-xs sm:text-sm whitespace-nowrap shrink-0 ${
               isOrderValid
-                ? "bg-whatsapp hover:bg-whatsapp-hover text-white shadow-md shadow-whatsapp/30 active:scale-[0.98] cursor-pointer"
-                : "bg-soft-beige text-text-secondary border border-border-strong hover:bg-muted cursor-pointer shadow-xs"
+                ? "shadow-md shadow-whatsapp/30"
+                : "bg-soft-beige text-text-secondary border-border-strong hover:bg-muted shadow-xs"
             }`}
           >
-            {isOrderValid && (
-              <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0" aria-hidden="true"></i>
-            )}
-            <span className="whitespace-nowrap">
+            <span>
               {totalItemsCount === 0
                 ? t("addItemNotice")
                 : !selectedCoffeeType && !selectedPowderType
@@ -600,7 +603,7 @@ export default function CoffeeOrderForm() {
                 ? t("yourNameRequired")
                 : t("orderViaWhatsApp")}
             </span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -613,29 +616,19 @@ export default function CoffeeOrderForm() {
         maxWidthClass="max-w-lg"
         className="p-6"
       >
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <Modal.Header
+              title={t("confirmTitle")}
+              subtitle={`Host Athula Rao K (+91 ${HOST_PHONE_NUMBER})`}
+              titleId="coffee-confirm-title"
+              icon={
                 <div className="w-10 h-10 rounded-full bg-coffee-soft flex items-center justify-center text-coffee border border-coffee-border shrink-0">
                   <Coffee className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <div className="min-w-0">
-                  <h3 id="coffee-confirm-title" className="text-lg font-serif font-bold text-dark truncate">
-                    {t("confirmTitle")}
-                  </h3>
-                  <p className="text-xs text-text-muted truncate">
-                    Host Athula Rao K (+91 {HOST_PHONE_NUMBER})
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsConfirmModalOpen(false)}
-                aria-label="Close confirmation dialog"
-                className="p-1.5 rounded-full bg-soft-beige text-text-secondary hover:text-text-main hover:bg-muted transition-colors cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
+              }
+              onClose={() => setIsConfirmModalOpen(false)}
+              closeLabel={t("closeConfirmationDialog")}
+              className="mb-4"
+            />
 
             <p className="text-xs sm:text-sm text-text-secondary mb-4 leading-relaxed">
               {t("confirmSubtitle")}
@@ -644,8 +637,8 @@ export default function CoffeeOrderForm() {
             {/* Order Review List */}
             <div className="bg-soft-beige/65 rounded-2xl p-4 border border-border mb-4 flex flex-col gap-3">
               <div className="flex justify-between items-center pb-2.5 border-b border-border text-xs text-text-secondary gap-2">
-                <span className="truncate">Guest: <strong className="text-dark font-semibold">{customerName.trim()}</strong></span>
-                <span className="whitespace-nowrap">Total Weight: <strong className="text-dark font-semibold tabular-nums">{formattedWeight}</strong></span>
+                <span className="truncate">{t("guestLabel")} <strong className="text-dark font-semibold">{customerName.trim()}</strong></span>
+                <span className="whitespace-nowrap">{t("totalWeightColon")} <strong className="text-dark font-semibold tabular-nums">{formattedWeight}</strong></span>
               </div>
 
               {/* Selections Summary */}
@@ -703,23 +696,25 @@ export default function CoffeeOrderForm() {
               {t("packagingDisclaimer")}
             </p>
 
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
+            <Modal.Footer className="mt-0 flex-row items-center gap-3">
+              <Button
+                variant="secondary"
                 onClick={() => setIsConfirmModalOpen(false)}
-                className="flex-1 py-3 px-3 sm:px-4 rounded-xl border border-border-strong text-xs sm:text-sm font-semibold text-text-secondary hover:bg-soft-beige transition-colors whitespace-nowrap text-center cursor-pointer"
+                className="flex-1 py-3 px-3 sm:px-4 text-xs sm:text-sm leading-tight text-center"
               >
                 {t("cancelButton")}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="whatsapp"
                 onClick={handleConfirmOrder}
-                className="flex-1 py-3 px-3 sm:px-4 rounded-xl bg-whatsapp hover:bg-whatsapp-hover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 shadow-md shadow-whatsapp/25 transition-all active:scale-[0.98] whitespace-nowrap text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
+                leftIcon={
+                  <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0" aria-hidden="true"></i>
+                }
+                className="flex-1 py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold shadow-md shadow-whatsapp/25 leading-tight text-center"
               >
-                <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0" aria-hidden="true"></i>
-                <span className="whitespace-nowrap">{t("confirmButton")}</span>
-              </button>
-            </div>
+                <span className="leading-tight text-center">{t("confirmButton")}</span>
+              </Button>
+            </Modal.Footer>
       </Modal>
     </div>
   );

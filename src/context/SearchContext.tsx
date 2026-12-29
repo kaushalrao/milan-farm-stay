@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from "react";
 import { SearchCategory } from "@/types/search";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
@@ -70,22 +70,21 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
 
   useBodyScrollLock(isOpen);
 
-  return (
-    <SearchContext.Provider
-      value={{
-        isOpen,
-        openSearch,
-        closeSearch,
-        toggleSearch,
-        query,
-        setQuery,
-        activeCategory,
-        setActiveCategory,
-      }}
-    >
-      {children}
-    </SearchContext.Provider>
+  const value = useMemo(
+    () => ({
+      isOpen,
+      openSearch,
+      closeSearch,
+      toggleSearch,
+      query,
+      setQuery,
+      activeCategory,
+      setActiveCategory,
+    }),
+    [isOpen, openSearch, closeSearch, toggleSearch, query, activeCategory]
   );
+
+  return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;
 }
 
 export function useSearch() {

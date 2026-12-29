@@ -22,6 +22,14 @@ const serwist = new Serwist({
         cacheName: "travel-advisories-api",
         networkTimeoutSeconds: 3,
         plugins: [
+          {
+            fetchDidSucceed: async ({ response }) => {
+              if (!response.ok) {
+                throw new Error(`Travel advisories request failed with status ${response.status}`);
+              }
+              return response;
+            },
+          },
           new ExpirationPlugin({
             maxEntries: 4,
             maxAgeSeconds: 6 * 60 * 60, // 6 hours

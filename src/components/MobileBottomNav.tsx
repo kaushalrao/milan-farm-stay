@@ -38,7 +38,7 @@ export default function MobileBottomNav() {
     { id: "food", label: t("food"), icon: "ph-cooking-pot" },
     { id: "taxi", label: t("taxi"), icon: "ph-taxi" },
     { id: "stay", label: t("stays"), icon: "ph-house-line" },
-    { id: "help", label: "Help", icon: "ph-question" }
+    { id: "help", label: t("help"), icon: "ph-question" }
   ];
 
   // Scroll Spy: Use IntersectionObserver instead of per-frame getBoundingClientRect calls
@@ -162,7 +162,7 @@ export default function MobileBottomNav() {
                       isActive ? "text-airbnb-coral scale-110 drop-shadow-xs" : "text-text-muted group-hover:text-dark"
                     }`}
                   >
-                    <i className={`${isActive ? "ph-fill" : "ph"} ${item.icon}`}></i>
+                    <i className={`${isActive ? "ph-fill" : "ph"} ${item.icon}`} aria-hidden="true"></i>
                   </div>
                 </div>
 
@@ -195,9 +195,9 @@ export default function MobileBottomNav() {
               className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium w-full text-left cursor-pointer"
             >
               <div className="w-7 h-7 rounded-full bg-accent-soft text-airbnb-coral flex items-center justify-center shrink-0">
-                <i className="ph-bold ph-magnifying-glass text-sm"></i>
+                <i className="ph-bold ph-magnifying-glass text-sm" aria-hidden="true"></i>
               </div>
-              Search Places & Food
+              {tFab("searchPlacesAndFood")}
             </button>
             <div className="h-px bg-border my-0.5"></div>
             <a href={`tel:${CONTACTS.hostAthula.phoneE164}`} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-soft-beige transition-colors text-dark text-sm font-medium">

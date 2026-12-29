@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { IconButton } from "./Button";
 
 interface ModalProps {
   isOpen: boolean;
@@ -15,7 +18,11 @@ interface ModalProps {
   children: ReactNode;
 }
 
-export default function Modal({
+/**
+ * Accessible dialog Modal primitive with portal rendering, body scroll lock,
+ * keyboard focus trap, Escape dismissal, and compound Header/Body/Footer slots.
+ */
+function ModalRoot({
   isOpen,
   onClose,
   ariaLabel,
@@ -26,6 +33,7 @@ export default function Modal({
   children,
 }: ModalProps) {
   const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setMounted(true), 0);
@@ -33,6 +41,7 @@ export default function Modal({
   }, []);
 
   useBodyScrollLock(isOpen);
+  useFocusTrap(isOpen && mounted, dialogRef);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -68,7 +77,9 @@ export default function Modal({
       aria-labelledby={ariaLabelledBy}
     >
       <div
-        className={`w-full ${maxWidthClass} bg-warm-white border border-border ${cardShape} shadow-2xl relative max-h-[90dvh] overflow-y-auto overscroll-contain touch-auto ${className}`}
+        ref={dialogRef}
+        tabIndex={-1}
+        className={`w-full ${maxWidthClass} bg-warm-white border border-border ${cardShape} shadow-2xl relative max-h-[90dvh] overflow-y-auto overscroll-contain touch-auto focus:outline-none ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -78,3 +89,86 @@ export default function Modal({
   );
 }
 
+interface ModalHeaderProps {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  titleId?: string;
+  icon?: ReactNode;
+  onClose?: () => void;
+  closeLabel?: string;
+  className?: string;
+}
+
+export function ModalHeader({
+  title,
+  subtitle,
+  titleId,
+  icon,
+  onClose,
+  closeLabel = "Close",
+  className = "",
+}: ModalHeaderProps) {
+  return (
+    <div className={`flex items-start justify-between gap-3 ${className}`}>
+      <div className="flex items-center gap-2.5 min-w-0">
+        {icon}
+        <div className="min-w-0">
+          <h3
+            id={titleId}
+            className="font-serif text-lg sm:text-xl font-semibold text-dark leading-tight"
+          >
+            {title}
+          </h3>
+          {subtitle && (
+            <p className="text-xs sm:text-sm text-text-muted mt-0.5 leading-snug">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+      {onClose && (
+        <IconButton
+          onClick={onClose}
+          aria-label={closeLabel}
+          tone="subtle"
+          size="md"
+          className="-mt-1 -mr-1"
+        >
+          <X className="w-4 h-4" aria-hidden="true" />
+        </IconButton>
+      )}
+    </div>
+  );
+}
+
+export function ModalBody({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <div className={`mt-4 ${className}`}>{children}</div>;
+}
+
+export function ModalFooter({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`mt-5 flex flex-col sm:flex-row gap-2.5 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+const Modal = Object.assign(ModalRoot, {
+  Header: ModalHeader,
+  Body: ModalBody,
+  Footer: ModalFooter,
+});
+
+export default Modal;

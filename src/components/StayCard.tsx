@@ -4,6 +4,7 @@ import Image from "next/image";
 import { StayProperty } from "@/data/staysData";
 import { useTranslations } from "next-intl";
 import { buildWhatsAppUrl } from "@/utils/browser";
+import { ButtonLink, IconLink } from "./ui/Button";
 
 interface StayCardProps {
   property: StayProperty;
@@ -109,13 +110,13 @@ export default function StayCard({ property, preload, priority, minimal = false 
             rel="noopener noreferrer"
             className="block group/title mb-2"
           >
-            <h3 className="font-serif text-lg sm:text-xl font-bold text-dark group-hover/title:text-airbnb-coral transition-colors leading-tight line-clamp-1">
+            <h3 className="font-serif text-lg sm:text-xl font-bold text-dark group-hover/title:text-airbnb-coral transition-colors leading-tight line-clamp-2">
               {property.name}
             </h3>
           </a>
 
           {/* Specs Metabar with Icons */}
-          <div className="flex items-center gap-2.5 text-xs text-text-secondary font-medium">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-secondary font-medium">
             <span className="flex items-center gap-1 text-text-main">
               <i className="ph-fill ph-users text-airbnb-coral text-xs"></i>
               {property.maxGuests} {t("guests")}
@@ -148,28 +149,33 @@ export default function StayCard({ property, preload, priority, minimal = false 
         {/* Action Button Row */}
         <div className="pt-3 flex items-center gap-2 border-t border-border">
           {/* Direct WhatsApp Quick Inquiry */}
-          <a
+          <IconLink
             href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-soft-beige hover:bg-whatsapp text-success hover:text-white border border-border-strong transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
+            tone="subtle"
+            size="md"
+            className="hover:bg-whatsapp text-success hover:text-white border border-border-strong transition-all duration-200 active:scale-95 shadow-2xs focus-visible:outline-whatsapp"
             title={t("inquireOnWhatsapp")}
             aria-label={t("inquireOnWhatsapp")}
           >
-            <i className="ph-fill ph-whatsapp-logo text-lg"></i>
-          </a>
+            <i className="ph-fill ph-whatsapp-logo text-lg" aria-hidden="true"></i>
+          </IconLink>
 
           {/* Primary Pill Button: Book on Airbnb */}
-          <a
+          <ButtonLink
             href={property.airbnbUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] group/btn cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+            variant="primary"
+            shape="pill"
+            leftIcon={<i className="ph-fill ph-house text-sm" aria-hidden="true"></i>}
+            rightIcon={
+              <i
+                className="ph-bold ph-arrow-up-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                aria-hidden="true"
+              ></i>
+            }
+            className="flex-1 py-2.5 px-4 text-xs sm:text-sm shadow-md hover:shadow-lg group/btn leading-tight"
           >
-            <i className="ph-fill ph-house text-sm"></i>
             <span>{t("bookOnAirbnb")}</span>
-            <i className="ph-bold ph-arrow-up-right text-[11px] transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"></i>
-          </a>
+          </ButtonLink>
         </div>
       </div>
     </div>

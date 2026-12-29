@@ -1,18 +1,14 @@
 "use client";
-import { useState, useEffect } from "react";
 
-export function useScrolled(threshold = 40) {
-  const [isScrolled, setIsScrolled] = useState(false);
+import { useCallback, useSyncExternalStore } from "react";
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > threshold);
-    };
+export function useScrolled(threshold = 40): boolean {
+  const subscribe = useCallback((onStoreChange: () => void) => {
+    window.addEventListener("scroll", onStoreChange, { passive: true });
+    return () => window.removeEventListener("scroll", onStoreChange);
+  }, []);
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [threshold]);
+  const getSnapshot = useCallback(() => window.scrollY > threshold, [threshold]);
 
-  return isScrolled;
+  return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
