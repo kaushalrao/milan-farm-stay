@@ -433,19 +433,27 @@ function CompactStopCard({
               </span>
 
               {((liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0) ||
-                stop.drivingTime) && (
-                <span
-                  className="inline-flex items-center gap-1 font-medium whitespace-nowrap"
-                  title={stop.drivingTime || t("liveDriveLabel")}
-                >
-                  <i className="ph-bold ph-car text-[12px] text-text-muted shrink-0" aria-hidden="true"></i>
-                  <span>
-                    {liveLeg && liveLeg.distanceMeters > 0 && liveLeg.durationSeconds > 0
-                      ? `~${formatDistanceKm(liveLeg.distanceMeters)}, ${formatDurationShort(liveLeg.durationSeconds)}`
-                      : stop.drivingTime}
+                stop.drivingTime) && (() => {
+                const effectiveDurationSeconds =
+                  liveLeg && liveLeg.durationSeconds > 0
+                    ? schedule.driveMinutes > 0
+                      ? Math.max(schedule.driveMinutes * 60, Math.round(liveLeg.durationSeconds * 1.35))
+                      : liveLeg.durationSeconds
+                    : 0;
+                return (
+                  <span
+                    className="inline-flex items-center gap-1 font-medium whitespace-nowrap"
+                    title={stop.drivingTime || t("liveDriveLabel")}
+                  >
+                    <i className="ph-bold ph-car text-[12px] text-text-muted shrink-0" aria-hidden="true"></i>
+                    <span>
+                      {liveLeg && liveLeg.distanceMeters > 0 && effectiveDurationSeconds > 0
+                        ? `~${formatDistanceKm(liveLeg.distanceMeters)}, ${formatDurationShort(effectiveDurationSeconds)}`
+                        : stop.drivingTime}
+                    </span>
                   </span>
-                </span>
-              )}
+                );
+              })()}
 
               {schedule.isPastIdealWindow && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-soft text-warning border border-warning-border text-[10.5px] font-semibold">
@@ -1678,7 +1686,10 @@ export default function ItineraryTimeline({
             activeOsrmRoute
               ? {
                   distanceMeters: activeOsrmRoute.totalDistanceMeters,
-                  durationSeconds: activeOsrmRoute.totalDurationSeconds,
+                  durationSeconds: Math.max(
+                    daySchedule.totalDriveMinutes * 60,
+                    Math.round(activeOsrmRoute.totalDurationSeconds * 1.35)
+                  ),
                 }
               : null
           }
