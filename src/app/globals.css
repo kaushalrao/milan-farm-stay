@@ -547,22 +547,4 @@ select option {
   .search-highlight-target {
     animation: searchHighlightPulseReduced 1.8s ease-out forwards !important;
   }
-
-  @keyframes confettiBurstReduced {
-    0% {
-      opacity: 0;
-    }
-    20%,
-    70% {
-      opacity: 0.85;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-
-  .animate-confetti-burst {
-    animation: confettiBurstReduced 1s ease-out var(--confetti-delay, 0s) both;
-    will-change: opacity;
-  }
 }
