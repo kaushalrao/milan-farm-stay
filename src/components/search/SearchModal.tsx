@@ -238,7 +238,7 @@ function SearchModalContent() {
                 onChange={handleQueryChange}
                 onKeyDown={handleKeyDown}
                 placeholder={tSearch("inputPlaceholder")}
-                className="flex-1 bg-transparent text-text-main placeholder:text-text-muted text-base md:text-lg font-medium focus:outline-none min-w-0"
+                className="flex-1 bg-transparent text-text-main placeholder:text-text-muted text-sm md:text-base font-medium focus:outline-none min-w-0"
               />
 
               {/* Clear Button */}

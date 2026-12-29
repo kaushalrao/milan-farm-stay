@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { m, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
+import FloatingBottomBar from "./ui/FloatingBottomBar";
 import { MENU_DATA, CATEGORIES, VENDOR_PHONE_NUMBER, type MenuItem } from "@/data/foodMenu";
 import { CONTACTS, STORAGE_KEYS } from "@/config/site";
 import {
@@ -824,7 +825,7 @@ export default function FoodOrderForm() {
                 placeholder={t("searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-12 shadow-2xs border border-control-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-base sm:text-sm appearance-none [&::-webkit-search-cancel-button]:hidden"
+                className="w-full bg-warm-white rounded-xl py-2.5 pl-10 pr-12 shadow-2xs border border-control-border focus:outline-none focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 transition-all text-text-main placeholder:text-text-muted font-medium text-sm appearance-none [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
@@ -995,23 +996,11 @@ export default function FoodOrderForm() {
 
       {/* Sticky Checkout Footer / Bottom Sheet (uses sticky bottom-0 so iOS Safari never clips it below dynamic toolbars) */}
       </LayoutGroup>
-      <div
-        className={`sticky bottom-0 left-0 right-0 z-50 mt-auto pointer-events-none ${
-          isCartOpen && cartEntries.length > 0
-            ? "px-0 sm:px-4 pt-3 pb-0 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
-            : "px-3 sm:px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
-        }`}
+      <FloatingBottomBar
+        maxWidthClass="max-w-3xl"
+        expanded={isCartOpen && cartEntries.length > 0}
+        compact={cartEntries.length === 0}
       >
-        <div className="max-w-3xl mx-auto pointer-events-auto">
-          <div
-            className={`bg-warm-white/95 backdrop-blur-sm border border-border-strong shadow-[0_-8px_28px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.45)] transition-all duration-300 flex flex-col ${
-              cartEntries.length === 0
-                ? "rounded-3xl px-3 py-2 sm:px-4 sm:py-2.5 gap-0"
-                : isCartOpen
-                ? "rounded-t-3xl rounded-b-none sm:rounded-3xl p-3.5 sm:p-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-4 gap-2.5 sm:gap-3 max-h-[80dvh]"
-                : "rounded-3xl p-3.5 sm:p-4 gap-2.5"
-            }`}
-          >
             {/* Native drag-handle pill at the very top of the mobile bottom sheet */}
             {isCartOpen && cartEntries.length > 0 && (
               <button
@@ -1167,7 +1156,7 @@ export default function FoodOrderForm() {
                         el.scrollIntoView({ block: "nearest", behavior: "smooth" });
                       }, 250);
                     }}
-                    className="w-full bg-soft-beige/80 rounded-2xl p-3 text-base sm:text-sm border border-control-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
+                    className="w-full bg-soft-beige/80 rounded-2xl p-3 text-sm border border-control-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
                   />
                 </div>
               </div>
@@ -1249,9 +1238,7 @@ export default function FoodOrderForm() {
                 <span>{getCheckoutButtonText()}</span>
               </Button>
             </div>
-          </div>
-        </div>
-      </div>
+      </FloatingBottomBar>
 
       {/* Clear Cart Confirmation Modal */}
       <Modal

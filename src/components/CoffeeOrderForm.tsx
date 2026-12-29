@@ -6,6 +6,7 @@ import { Coffee, User, Sparkles, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Coffee3DHero from "./Coffee3DHero";
 import SubpageHeader from "./ui/SubpageHeader";
+import FloatingBottomBar from "./ui/FloatingBottomBar";
 import QuantityStepper from "./ui/QuantityStepper";
 import { Button } from "./ui/Button";
 import Modal from "./ui/Modal";
@@ -188,7 +189,7 @@ export default function CoffeeOrderForm() {
   });
 
   return (
-    <div className="min-h-screen bg-cream text-text-main font-sans pb-36 transition-colors duration-300">
+    <div className="min-h-dvh flex flex-col bg-cream text-text-main font-sans transition-colors duration-300">
       <SubpageHeader
         useHistoryBack
         backHref="/"
@@ -556,9 +557,9 @@ export default function CoffeeOrderForm() {
         </section>
       </div>
 
-      {/* Sticky Bottom Order Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-warm-white/95 backdrop-blur-xl border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_25px_rgba(0,0,0,0.08)]">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+      {/* Sticky Floating Bottom Order Bar */}
+      <FloatingBottomBar maxWidthClass="max-w-2xl" compact={totalItemsCount === 0}>
+        <div className="flex items-center justify-between gap-3">
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5 text-[11px] text-text-muted whitespace-nowrap">
               <span>{t("totalWeight")}:</span>
@@ -605,7 +606,7 @@ export default function CoffeeOrderForm() {
             </span>
           </Button>
         </div>
-      </div>
+      </FloatingBottomBar>
 
       {/* Order Confirmation Modal */}
       <Modal
