@@ -158,7 +158,7 @@ export default function MobileBottomNav() {
                   )}
                   
                   <div
-                    className={`relative z-10 text-[22px] transition-all duration-300 ${
+                    className={`relative z-10 text-[22px] transition-[transform,color] duration-200 ease-[var(--ease-out)] ${
                       isActive ? "text-airbnb-coral scale-110 drop-shadow-xs" : "text-text-muted group-hover:text-dark"
                     }`}
                   >
@@ -168,7 +168,7 @@ export default function MobileBottomNav() {
 
                 {/* Label */}
                 <span
-                  className={`text-[10px] font-bold tracking-wide transition-all duration-300 mt-0.5 ${
+                  className={`text-[10px] font-bold tracking-wide transition-[transform,color] duration-200 ease-[var(--ease-out)] mt-0.5 ${
                     isActive ? "text-airbnb-coral" : "text-text-muted group-hover:text-dark"
                   }`}
                 >
@@ -183,7 +183,9 @@ export default function MobileBottomNav() {
         <div
           id="mobile-help-popup"
           inert={!isHelpOpen}
-          className={"absolute bottom-[76px] right-2 w-56 bg-warm-white rounded-2xl shadow-xl border border-border p-2 transition-all duration-300 origin-bottom-right " + (isHelpOpen ? 'scale-100 opacity-100' : 'scale-75 opacity-0 pointer-events-none')}
+          className={`absolute bottom-[76px] right-2 w-56 bg-warm-white rounded-2xl shadow-xl border border-border p-2 transition-[transform,opacity,visibility] duration-150 ease-[var(--ease-out)] origin-bottom-right ${
+            isHelpOpen ? "scale-100 opacity-100 visible" : "scale-95 opacity-0 invisible pointer-events-none"
+          }`}
         >
           <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-1 px-3 pt-1">{tFab("askUs")}</h4>
           <div className="flex flex-col gap-0.5">

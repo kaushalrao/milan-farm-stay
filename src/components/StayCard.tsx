@@ -21,7 +21,7 @@ export default function StayCard({ property, preload, priority, minimal = false 
 
   return (
     <div
-      className="group relative overflow-hidden rounded-3xl bg-warm-white border border-border text-text-main flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-500 h-full"
+      className="group relative overflow-hidden rounded-3xl bg-warm-white border border-border text-text-main flex flex-col justify-between shadow-sm hover:shadow-xl transition-shadow duration-200 ease-[var(--ease-out)] h-full"
     >
       {/* TOP: Image with Floating Badges & Theme-Aware Color Bleed */}
       <div className="relative w-full aspect-16/11 sm:aspect-16/10 overflow-hidden shrink-0">
@@ -47,7 +47,7 @@ export default function StayCard({ property, preload, priority, minimal = false 
 
           {/* Hover Overlay Hint */}
           <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-white border border-white/20 text-xs font-semibold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-white border border-white/20 text-xs font-semibold shadow-lg transform [@media(hover:hover)_and_(pointer:fine)]:translate-y-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0 transition-[transform,opacity] duration-200 ease-[var(--ease-out)]">
               <i className="ph-fill ph-house text-[#FF6B70] text-xs"></i>
               {t("viewPhotosOnAirbnb")}
               <i className="ph-bold ph-arrow-up-right text-[10px]"></i>

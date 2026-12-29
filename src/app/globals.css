@@ -20,6 +20,11 @@ html {
 :root {
   color-scheme: light;
 
+  /* Shared Motion Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* Core Neutral Surfaces (Warm Limestone Paper) */
   --app-bg-canvas: #F5F2E9;
   --app-bg-surface: #FCFBF8;
@@ -361,16 +366,16 @@ html {
 
   /* Global CTA Button Variants */
   .btn-cta-primary {
-    @apply bg-forest-solid hover:bg-forest-solid-hover text-white active:scale-[0.98] shadow-sm hover:shadow-md transition-all cursor-pointer touch-manipulation select-none;
+    @apply bg-forest-solid hover:bg-forest-solid-hover text-white active:scale-[0.98] shadow-sm hover:shadow-md transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 ease-[var(--ease-out)] cursor-pointer touch-manipulation select-none;
   }
   .btn-cta-secondary {
-    @apply bg-control hover:bg-control-hover text-text-main border border-control-border active:scale-[0.98] shadow-2xs transition-all cursor-pointer touch-manipulation select-none;
+    @apply bg-control hover:bg-control-hover text-text-main border border-control-border active:scale-[0.98] shadow-2xs transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 ease-[var(--ease-out)] cursor-pointer touch-manipulation select-none;
   }
   .btn-cta-call {
-    @apply bg-inverted text-inverted-fg hover:opacity-90 active:scale-[0.98] shadow-sm transition-all cursor-pointer touch-manipulation select-none;
+    @apply bg-inverted text-inverted-fg hover:opacity-90 active:scale-[0.98] shadow-sm transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 ease-[var(--ease-out)] cursor-pointer touch-manipulation select-none;
   }
   .btn-cta-whatsapp {
-    @apply bg-whatsapp hover:bg-whatsapp-hover text-white active:scale-[0.98] shadow-sm hover:shadow-md transition-all cursor-pointer touch-manipulation select-none;
+    @apply bg-whatsapp hover:bg-whatsapp-hover text-white active:scale-[0.98] shadow-sm hover:shadow-md transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 ease-[var(--ease-out)] cursor-pointer touch-manipulation select-none;
   }
 }
 
@@ -520,4 +525,44 @@ select option {
 .animate-confetti-burst {
   animation: confettiBurst var(--confetti-duration, 1.35s) cubic-bezier(0.16, 1, 0.3, 1) var(--confetti-delay, 0s) both;
   will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes searchHighlightPulseReduced {
+    0%,
+    25% {
+      box-shadow: 0 0 0 4px rgba(var(--app-accent-rgb), 0.45);
+      outline: 2px solid rgba(var(--app-accent-rgb), 0.75);
+      outline-offset: 2px;
+      opacity: 1;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+      outline: 2px solid transparent;
+      outline-offset: 0;
+      opacity: 1;
+    }
+  }
+
+  .search-highlight-target {
+    animation: searchHighlightPulseReduced 1.8s ease-out forwards !important;
+  }
+
+  @keyframes confettiBurstReduced {
+    0% {
+      opacity: 0;
+    }
+    20%,
+    70% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .animate-confetti-burst {
+    animation: confettiBurstReduced 1s ease-out var(--confetti-delay, 0s) both;
+    will-change: opacity;
+  }
 }

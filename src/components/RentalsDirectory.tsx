@@ -128,27 +128,22 @@ export default function RentalsDirectory() {
           </p>
         </m.div>
 
-        {/* Vendors Grid with AnimatePresence & Layout Reordering */}
+        {/* Vendors Grid with AnimatePresence */}
         {activeTab !== "tips" && (
-          <m.div
-            layout={!shouldReduceMotion}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-14"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-14">
             <AnimatePresence mode="popLayout">
               {filteredVendors.map((vendor: RentalVendor) => {
                 const isTaxi = vendor.category === "taxi";
 
                 return (
                   <m.div
-                    layout={!shouldReduceMotion}
                     key={vendor.id}
                     id={vendor.id}
                     initial={shouldReduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
                     transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.25, ease: "easeOut" }}
-                    whileHover={shouldReduceMotion ? undefined : { y: -5, transition: { duration: 0.2 } }}
-                    className={`group relative overflow-hidden bg-warm-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-sm border flex flex-col justify-between transition-all hover:shadow-lg scroll-mt-28 ${
+                    className={`group relative overflow-hidden bg-warm-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-sm border flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1 hover:shadow-lg scroll-mt-28 ${
                       isTaxi
                         ? "border-info-border hover:border-info/50"
                         : "border-success-border hover:border-success/50"
@@ -373,7 +368,7 @@ export default function RentalsDirectory() {
                 );
               })}
             </AnimatePresence>
-          </m.div>
+          </div>
         )}
 
         {/* Travel Tips & Riding Guidelines Section */}

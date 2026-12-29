@@ -91,7 +91,7 @@ export default function Navbar() {
 
   return (
     <m.nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full z-50 transition-[background-color,border-color,box-shadow,padding] duration-200 ease-[var(--ease-out)] ${
         isScrolled 
           ? "py-3 bg-warm-white/95 backdrop-blur-md shadow-sm border-b border-border" 
           : "py-3 sm:py-3.5 bg-transparent border-b border-transparent"

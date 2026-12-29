@@ -1053,14 +1053,21 @@ export default function FoodOrderForm() {
             {/* Expandable Cart Drawer */}
             <div
               id="food-cart-drawer"
-              className={`transition-all duration-300 ${
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[var(--ease-out)] ${
                 isCartOpen && cartEntries.length > 0
-                  ? "max-h-[540px] opacity-100 overflow-y-auto overscroll-contain"
-                  : "max-h-0 opacity-0 overflow-hidden"
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0 pointer-events-none"
               }`}
               aria-hidden={!(isCartOpen && cartEntries.length > 0)}
             >
-              <div className="pt-0.5 pb-3 border-b border-border">
+              <div className="overflow-hidden min-h-0">
+                <div
+                  className={`pt-0.5 pb-3 border-b border-border ${
+                    isCartOpen && cartEntries.length > 0
+                      ? "max-h-[540px] overflow-y-auto overscroll-contain"
+                      : ""
+                  }`}
+                >
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div className="flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-forest-text" aria-hidden="true" />
@@ -1159,6 +1166,7 @@ export default function FoodOrderForm() {
                     className="w-full bg-soft-beige/80 rounded-2xl p-3 text-sm border border-control-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
                   />
                 </div>
+              </div>
               </div>
             </div>
 

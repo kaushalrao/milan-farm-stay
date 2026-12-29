@@ -201,10 +201,10 @@ function SearchModalContent() {
           <m.div
             ref={modalRef}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ type: "spring", stiffness: 350, damping: 30 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.08 }}
             className="relative w-full h-[100dvh] md:h-auto md:max-h-[80vh] md:max-w-2xl bg-warm-white md:rounded-3xl shadow-2xl border-0 md:border md:border-border flex flex-col overflow-hidden z-10 focus:outline-none"
             role="dialog"
             aria-modal="true"
@@ -217,7 +217,7 @@ function SearchModalContent() {
                 type="button"
                 onClick={closeSearch}
                 aria-label={tSearch("backLabel")}
-                className="md:hidden min-w-[44px] min-h-[44px] -ml-2 rounded-full flex items-center justify-center text-text-muted hover:text-text-main active:scale-90 transition-all shrink-0 cursor-pointer"
+                className="md:hidden min-w-[44px] min-h-[44px] -ml-2 rounded-full flex items-center justify-center text-text-muted hover:text-text-main active:scale-90 transition-[transform,color] duration-150 shrink-0 cursor-pointer"
               >
                 <i className="ph-bold ph-arrow-left text-lg" aria-hidden="true"></i>
               </button>

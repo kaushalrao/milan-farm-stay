@@ -37,7 +37,7 @@ export default function FloatingBottomBar({
     <div className={`sticky bottom-0 left-0 right-0 z-50 mt-auto pointer-events-none ${outerPadding}`}>
       <div className={`${maxWidthClass} mx-auto pointer-events-auto`}>
         <div
-          className={`bg-warm-white/95 backdrop-blur-sm border border-border-strong shadow-[0_-8px_28px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.45)] transition-all duration-300 flex flex-col ${surfaceLayout} ${cardClassName}`}
+          className={`bg-warm-white/95 backdrop-blur-sm border border-border-strong shadow-[0_-8px_28px_rgba(0,0,0,0.10)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.45)] transition-[padding,border-radius,box-shadow] duration-200 ease-[var(--ease-out)] flex flex-col ${surfaceLayout} ${cardClassName}`}
         >
           {children}
         </div>

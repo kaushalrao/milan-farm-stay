@@ -22,7 +22,7 @@ export default function QuantityStepper({
   if (tone === "forest") {
     return (
       <div
-        className={`flex items-center rounded-2xl p-1 transition-all duration-300 border shadow-sm ${
+        className={`flex items-center rounded-2xl p-1 transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] border shadow-sm ${
           isActive
             ? "bg-forest-solid text-white border-forest-solid dark:ring-1 dark:ring-forest-text/50"
             : "bg-soft-beige text-text-secondary border-border-strong/70"
@@ -70,7 +70,7 @@ export default function QuantityStepper({
         onClick={onDecrement}
         disabled={!isActive}
         aria-label={`Decrease ${itemLabel}`}
-        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
           isActive
             ? "bg-soft-beige hover:bg-muted text-dark border border-border-strong active:scale-95 shadow-2xs cursor-pointer"
             : "bg-muted text-text-muted/60 border border-border opacity-65 cursor-not-allowed"
@@ -87,7 +87,7 @@ export default function QuantityStepper({
         type="button"
         onClick={onIncrement}
         aria-label={`Increase ${itemLabel}`}
-        className="w-9 h-9 rounded-xl flex items-center justify-center bg-coffee-solid hover:bg-coffee-solid-hover text-coffee-solid-fg shadow-xs active:scale-95 transition-all cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
+        className="w-9 h-9 rounded-xl flex items-center justify-center bg-coffee-solid hover:bg-coffee-solid-hover text-coffee-solid-fg shadow-xs active:scale-95 transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
       >
         <Plus className="w-4 h-4 stroke-[2.5]" />
       </button>

@@ -21,7 +21,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonShape = "rounded" | "pill";
 
 const BASE_INTERACTIVE =
-  "inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex items-center justify-center gap-2 font-semibold transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 ease-[var(--ease-out)] cursor-pointer disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:

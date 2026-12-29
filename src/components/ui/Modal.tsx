@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
@@ -34,6 +35,7 @@ function ModalRoot({
 }: ModalProps) {
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setMounted(true), 0);
@@ -55,7 +57,7 @@ function ModalRoot({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen || !mounted || typeof document === "undefined") return null;
+  if (!mounted || typeof document === "undefined") return null;
 
   const containerAlign =
     align === "bottom-sheet"
@@ -68,23 +70,46 @@ function ModalRoot({
       : "rounded-3xl";
 
   return createPortal(
-    <div
-      className={`fixed inset-0 z-[100] flex justify-center bg-black/60 backdrop-blur-xs overscroll-contain touch-none ${containerAlign}`}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
-    >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className={`w-full ${maxWidthClass} bg-warm-white border border-border ${cardShape} shadow-2xl relative max-h-[90dvh] overflow-y-auto overscroll-contain touch-auto focus:outline-none ${className}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {children}
-      </div>
-    </div>,
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className={`fixed inset-0 z-[100] flex justify-center overscroll-contain touch-none ${containerAlign}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+        >
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            aria-hidden="true"
+          />
+          <m.div
+            ref={dialogRef}
+            tabIndex={-1}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0, transition: { duration: 0 } }
+                : { opacity: 0, scale: 0.96, transition: { duration: 0.14, ease: [0.23, 1, 0.32, 1] } }
+            }
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.18,
+              ease: [0.23, 1, 0.32, 1],
+            }}
+            className={`relative z-10 w-full ${maxWidthClass} bg-warm-white border border-border ${cardShape} shadow-2xl max-h-[90dvh] overflow-y-auto overscroll-contain touch-auto focus:outline-none ${className}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {children}
+          </m.div>
+        </div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 }

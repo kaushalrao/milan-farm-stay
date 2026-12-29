@@ -111,7 +111,7 @@ export function Drawer({
             exit={shouldReduceMotion ? { opacity: 0 } : hiddenTransform}
             transition={{
               duration: shouldReduceMotion ? 0.1 : 0.24,
-              ease: [0.22, 1, 0.36, 1],
+              ease: [0.32, 0.72, 0, 1],
             }}
             className={`relative z-10 flex flex-col bg-warm-white border border-border shadow-2xl overflow-hidden overscroll-contain touch-auto focus:outline-none ${maxWidthClass} ${PLACEMENT_PANEL[placement]} ${className}`}
             onClick={(e) => e.stopPropagation()}
