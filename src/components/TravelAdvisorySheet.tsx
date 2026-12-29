@@ -6,7 +6,9 @@ import { m, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
+  CloudLightning,
   ExternalLink,
+  Footprints,
   MessageCircle,
   RefreshCw,
   Route,
@@ -17,10 +19,15 @@ import Drawer from "@/components/ui/Drawer";
 import { IconButton } from "@/components/ui/Button";
 import { CONTACTS } from "@/config/site";
 import { CORRIDOR_RULES } from "@/data/advisoryCorridors";
-import type { AdvisoryFeedStatus, AdvisorySeverity, TravelAdvisory } from "@/types/advisory";
+import type {
+  AdvisoryCategory,
+  AdvisoryFeedStatus,
+  AdvisorySeverity,
+  TravelAdvisory,
+} from "@/types/advisory";
 import { decodeHtmlEntities, formatRelativeAge } from "@/utils/advisories";
 
-type SheetFilter = "all" | "trip" | "ghats";
+type SheetFilter = "all" | "trip" | "ghats" | "trek-safari" | "weather";
 
 interface TravelAdvisorySheetProps {
   isOpen: boolean;
@@ -64,6 +71,12 @@ export default function TravelAdvisorySheet({
         (item) => item.corridorId === "ghat-roads" || item.corridorId === "day1-approach"
       );
     }
+    if (filter === "trek-safari") {
+      return advisories.filter((item) => item.category === "trek-safari");
+    }
+    if (filter === "weather") {
+      return advisories.filter((item) => item.category === "weather");
+    }
     // "trip": match activeDay if provided, otherwise any Day 1-5 corridor
     if (typeof activeDay === "number") {
       return advisories.filter((item) => item.affectedDays.includes(activeDay));
@@ -83,6 +96,16 @@ export default function TravelAdvisorySheet({
       advisories.filter(
         (item) => item.corridorId === "ghat-roads" || item.corridorId === "day1-approach"
       ).length,
+    [advisories]
+  );
+
+  const trekSafariCount = useMemo(
+    () => advisories.filter((item) => item.category === "trek-safari").length,
+    [advisories]
+  );
+
+  const weatherCount = useMemo(
+    () => advisories.filter((item) => item.category === "weather").length,
     [advisories]
   );
 
@@ -188,6 +211,8 @@ export default function TravelAdvisorySheet({
                   ]
                 : []),
               { id: "ghats" as const, label: t("filterGhats"), count: ghatCount },
+              { id: "trek-safari" as const, label: t("filterTreksSafari"), count: trekSafariCount },
+              { id: "weather" as const, label: t("filterWeather"), count: weatherCount },
             ]
           ).map((chip) => {
             const active = filter === chip.id;
@@ -198,7 +223,7 @@ export default function TravelAdvisorySheet({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(chip.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer border ${
+                className={`inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer border ${
                   active
                     ? "bg-inverted text-inverted-fg border-transparent shadow-xs"
                     : "bg-control text-text-secondary border-control-border hover:bg-control-hover hover:text-dark"
@@ -207,7 +232,7 @@ export default function TravelAdvisorySheet({
                 <span>{chip.label}</span>
                 {chip.count > 0 && (
                   <span
-                    className={`text-[10.5px] font-bold px-1.5 py-0.2 rounded-full ${
+                    className={`text-[10.5px] font-bold px-1.5 py-0.5 leading-none tabular-nums rounded-full ${
                       active ? "bg-warm-white/20 text-inverted-fg" : "bg-soft-beige text-text-muted"
                     }`}
                   >
@@ -307,6 +332,14 @@ export default function TravelAdvisorySheet({
                   ? t("severityWarning")
                   : t("severityInfo");
 
+            const category: AdvisoryCategory = item.category ?? "roads";
+            const categoryLabel =
+              category === "trek-safari"
+                ? t("categoryTrekSafari")
+                : category === "weather"
+                  ? t("categoryWeather")
+                  : t("categoryRoads");
+
             return (
               <article
                 key={item.id}
@@ -319,6 +352,17 @@ export default function TravelAdvisorySheet({
                   >
                     <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
                     <span>{severityLabel}</span>
+                  </span>
+
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-soft-beige text-text-secondary border border-border/70">
+                    {category === "trek-safari" ? (
+                      <Footprints className="w-3 h-3 text-forest-text shrink-0" aria-hidden="true" />
+                    ) : category === "weather" ? (
+                      <CloudLightning className="w-3 h-3 text-info shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Route className="w-3 h-3 text-text-muted shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{categoryLabel}</span>
                   </span>
 
                   <span className="text-[12px] font-medium text-text-secondary">
@@ -366,7 +410,7 @@ export default function TravelAdvisorySheet({
                     href={buildWhatsAppUrl(item)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-white text-[12px] font-semibold transition-colors shadow-xs"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-white text-[12px] font-semibold transition-colors shadow-xs"
                   >
                     <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{t("confirmWithHost")}</span>
@@ -377,7 +421,7 @@ export default function TravelAdvisorySheet({
                       href={item.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12px] font-medium text-text-secondary hover:text-dark hover:bg-soft-beige/70 transition-colors"
+                      className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-full text-[12px] font-medium text-text-secondary hover:text-dark hover:bg-soft-beige/70 transition-colors"
                     >
                       <span>{t("readSource")}</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

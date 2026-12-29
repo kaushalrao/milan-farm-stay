@@ -82,7 +82,25 @@
     "weatherTip_rainy": "It's raining! Pack a sturdy umbrella, raincoat, and waterproof shoes.",
     "weatherTip_snow": "Very cold. Pack heavy winter wear and gloves.",
     "weatherTip_heavyRain": "Heavy rains expected. Stay dry with full rain gear and waterproof bags.",
-    "weatherTip_thunderstorm": "Thunderstorms ahead. Carry rain gear and try to avoid open areas."
+    "weatherTip_thunderstorm": "Thunderstorms ahead. Carry rain gear and try to avoid open areas.",
+    "cloudCoverLabel": "Cloud {pct}%",
+    "seeingSteady": "Steady Seeing",
+    "seeingModerate": "Fair Seeing",
+    "seeingTurbulent": "Turbulent Sky",
+    "transparencyCrisp": "Crisp Air",
+    "transparencyHazy": "Mildly Hazy",
+    "transparencyOpaque": "Clouded / Hazy",
+    "morningMistTitle": "Morning Mist & Viewpoints",
+    "mistOutlook_cloudSea": "Cloud-Sea Likely",
+    "mistOutlook_clearSunrise": "Clear Sunrise",
+    "mistOutlook_denseFog": "Dense Peak Fog",
+    "mistChanceLabel": "Mist {pct}%",
+    "mistHint_cloudSea": "Valley mist with clearer upper skies—great morning for Mullayanagiri or Baba Budangiri.",
+    "mistHint_clearSunrise": "Crisp visibility expected at sunrise. Ideal for early-morning peak viewpoints.",
+    "mistHint_denseFog": "Thick fog may limit peak views early on; carry a warm windcheater and drive carefully.",
+    "tabForecast": "12-Hr",
+    "tabNightSky": "Night Sky",
+    "tabMorningMist": "Sun & Mist"
   },
   "Data": {
     "faqs": [
@@ -1205,6 +1223,13 @@
     "altDay4": "Alternative: Switch to Day 3 Mudigere local viewpoints or visit Hirekolale Lake closer to town.",
     "altDay5": "Alternative: If forest treks are restricted, explore Devaramane View Point or Kelagur Tea Estate.",
     "altGhats": "Alternative: If Charmadi or Shiradi Ghat is restricted, ask your host for the Belur–Mudigere or Bisle route status.",
-    "altDistrict": "Alternative: Confirm district-wide tourist entry rules with your host before heading to hill viewpoints."
+    "altDistrict": "Alternative: Confirm district-wide tourist entry rules with your host before heading to hill viewpoints.",
+    "filterTreksSafari": "Treks & Safari",
+    "filterWeather": "IMD Weather",
+    "categoryRoads": "Roads & Ghats",
+    "categoryTrekSafari": "Treks & Safari",
+    "categoryWeather": "IMD Weather",
+    "corridorSafari": "Bhadra & Muthodi Safari",
+    "altSafari": "Alternative: If safari or reserve entry is restricted, explore Hirekolale Lake, Mullayanagiri foothills, or a coffee estate walk."
   }
 }

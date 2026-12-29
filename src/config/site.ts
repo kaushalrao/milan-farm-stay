@@ -61,14 +61,17 @@ export const WEATHER_CONFIG = {
   apiUrl:
     "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current_weather=true",
   forecastApiUrl:
-    "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day,visibility,cloud_cover,relative_humidity_2m&daily=sunrise,sunset,uv_index_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=5",
+    "https://api.open-meteo.com/v1/forecast?latitude=13.3161&longitude=75.7720&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day,visibility,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,relative_humidity_2m,dew_point_2m,wind_speed_10m&daily=sunrise,sunset,uv_index_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=5",
   airQualityApiUrl:
     "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.3161&longitude=75.7720&current=us_aqi&timezone=Asia%2FKolkata",
   elevationApiUrl: "https://api.open-meteo.com/v1/elevation",
+  stargazingApiUrl:
+    "https://www.7timer.info/bin/api.pl?lon=75.7720&lat=13.3161&product=astro&output=json",
   cacheKey: "milan_weather_cache_v1",
-  forecastCacheKey: "milan_weather_forecast_v2",
+  forecastCacheKey: "milan_weather_forecast_v3",
   airQualityCacheKey: "milan_aqi_cache_v1",
   elevationCacheKey: "milan_elevation_cache_v1",
+  stargazingCacheKey: "milan_stargazing_cache_v1",
   cacheTtlMs: 15 * 60 * 1000,
 } as const;
 
@@ -80,7 +83,7 @@ export const STORAGE_KEYS = {
   itineraryCustomization: "mfs_itinerary_custom_v1",
   recentSearches: "milan_recent_searches",
   biodiversityCache: "milan_biodiversity_cache_v2",
-  travelAdvisories: "milan_travel_advisories_v4",
+  travelAdvisories: "milan_travel_advisories_v5",
 } as const;
 
 export const ADVISORY_CONFIG = {
@@ -105,6 +108,16 @@ export const ADVISORY_CONFIG = {
       id: "treks-en",
       lang: "en" as const,
       url: "https://news.google.com/rss/search?q=(%22Netravati+Peak%22+OR+%22Netravati+Trek%22+OR+%22Netravathi+Peak%22+OR+Bandaje+OR+%22Ettina+Bhuja%22+OR+Ettinabhuja+OR+Kudremukh+OR+%22Aranya+Vihaara%22)+(trek+OR+trekking+OR+closed+OR+banned+OR+ban+OR+suspended+OR+restricted+OR+landslide)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+    },
+    {
+      id: "safari-permits-en",
+      lang: "en" as const,
+      url: "https://news.google.com/rss/search?q=(%22Bhadra+Tiger+Reserve%22+OR+%22Muthodi+Safari%22+OR+Muthodi+OR+Kudremukh+OR+%22Aranya+Vihaara%22)+(safari+OR+permit+OR+%22slot+booking%22+OR+closed+OR+banned+OR+suspended+OR+restricted+OR+fire)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+    },
+    {
+      id: "imd-weather-en",
+      lang: "en" as const,
+      url: "https://news.google.com/rss/search?q=(Chikkamagaluru+OR+Chikmagalur+OR+Malnad)+(IMD+OR+%22yellow+alert%22+OR+%22orange+alert%22+OR+%22red+alert%22+OR+%22heavy+rain%22+OR+thunderstorm+OR+%22gusty+winds%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
     },
     {
       id: "local-kn",

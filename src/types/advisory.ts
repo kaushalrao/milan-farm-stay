@@ -1,5 +1,7 @@
 export type AdvisorySeverity = "closed" | "warning" | "info";
 
+export type AdvisoryCategory = "roads" | "trek-safari" | "weather";
+
 export type AdvisoryFeedStatus = "alerts" | "clear" | "unavailable";
 
 export type AdvisoryLang = "en" | "kn";
@@ -10,6 +12,7 @@ export type AdvisoryCorridorId =
   | "day3-mudigere"
   | "day4-kalasa"
   | "day5-treks"
+  | "wildlife-safari"
   | "ghat-roads"
   | "district-wide";
 
@@ -22,6 +25,7 @@ export interface TravelAdvisory {
   publishedAt: string;
   lang: AdvisoryLang;
   severity: AdvisorySeverity;
+  category: AdvisoryCategory;
   affectedDays: number[];
   corridorId: AdvisoryCorridorId;
   corridorLabelKey: string;
@@ -48,6 +52,7 @@ export interface AdvisoryOverrideEntry {
   validUntil: string;
   lang: AdvisoryLang;
   severity: AdvisorySeverity;
+  category?: AdvisoryCategory;
   affectedDays: number[];
   corridorId: AdvisoryCorridorId;
   corridorLabelKey: string;

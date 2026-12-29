@@ -569,13 +569,13 @@ function CompactStopCard({
                     onClick={onLocate}
                     aria-label={t("locateOnMap")}
                     title={t("locateOnMap")}
-                    className={`relative inline-flex items-center justify-center w-9 h-9 sm:w-auto sm:px-3 sm:min-h-[36px] after:absolute after:-inset-1 after:content-[''] sm:after:hidden border rounded-full text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                    className={`relative inline-flex items-center justify-center w-8 h-8 sm:w-auto sm:px-3 sm:min-h-[34px] after:absolute after:-inset-1.5 after:content-[''] sm:after:hidden border rounded-full text-[11.5px] sm:text-[12px] font-semibold transition-colors gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                       isActive
                         ? "border-airbnb-coral bg-accent-soft text-airbnb-coral shadow-xs"
                         : "border-control-border bg-control text-dark hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
                     }`}
                   >
-                    <i className="ph-bold ph-crosshair text-[14px] sm:text-[13px]" aria-hidden="true"></i>
+                    <i className="ph-bold ph-crosshair text-[13px]" aria-hidden="true"></i>
                     <span className="hidden sm:inline">{t("locateOnMap")}</span>
                   </button>
                 )}
@@ -586,9 +586,9 @@ function CompactStopCard({
                     href={stop.mapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center px-3.5 min-h-[36px] rounded-full text-[12px] font-semibold transition-colors gap-1.5 whitespace-nowrap border border-control-border bg-control text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] hover:bg-control-hover hover:border-dark/40 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                    className="relative inline-flex items-center justify-center px-3 sm:px-3.5 min-h-[32px] sm:min-h-[34px] after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] sm:after:hidden rounded-full text-[11.5px] sm:text-[12px] font-semibold transition-colors gap-1.5 whitespace-nowrap border border-control-border bg-control text-dark shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] hover:bg-control-hover hover:border-dark/40 focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
                   >
-                    <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
+                    <GoogleMapsIcon className="h-3 sm:h-3.5 w-auto shrink-0" />
                     <span>{t("maps")}</span>
                   </m.a>
                 )}
@@ -1109,23 +1109,25 @@ function RestaurantCard({
             <button
               type="button"
               onClick={onLocate}
-              className={`inline-flex items-center justify-center px-3 min-h-[32px] rounded-full text-[11.5px] font-semibold gap-1.5 border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-success focus-visible:outline-offset-2 ${
+              aria-label={t("locateOnMap")}
+              title={t("locateOnMap")}
+              className={`relative inline-flex items-center justify-center w-8 h-8 sm:w-auto sm:px-3 sm:min-h-[34px] after:absolute after:-inset-1.5 after:content-[''] sm:after:hidden rounded-full text-[11.5px] sm:text-[12px] font-semibold gap-1.5 border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-success focus-visible:outline-offset-2 ${
                 isActive
                   ? "border-success bg-success-soft text-success"
                   : "border-control-border bg-control text-dark hover:bg-control-hover hover:border-dark/40 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
               }`}
             >
-              <i className="ph-bold ph-crosshair text-[12px]" aria-hidden="true"></i>
-              <span>{t("locateOnMap")}</span>
+              <i className="ph-bold ph-crosshair text-[13px]" aria-hidden="true"></i>
+              <span className="hidden sm:inline">{t("locateOnMap")}</span>
             </button>
           )}
           <a
             href={stop.mapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center px-3 min-h-[32px] bg-control text-dark hover:bg-control-hover hover:border-dark/40 rounded-full text-[11.5px] font-semibold gap-1.5 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-colors border border-control-border focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+            className="relative inline-flex items-center justify-center px-3 sm:px-3.5 min-h-[32px] sm:min-h-[34px] after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] sm:after:hidden bg-control text-dark hover:bg-control-hover hover:border-dark/40 rounded-full text-[11.5px] sm:text-[12px] font-semibold gap-1.5 shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-colors border border-control-border focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
           >
-            <GoogleMapsIcon className="h-3.5 w-auto shrink-0" />
+            <GoogleMapsIcon className="h-3 sm:h-3.5 w-auto shrink-0" />
             <span>{t("maps")}</span>
           </a>
         </footer>

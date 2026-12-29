@@ -12,6 +12,7 @@ import {
   EyeOff,
   Sun,
   MoonStar,
+  Clock,
   Info,
   Lightbulb,
   Sparkles,
@@ -60,18 +61,23 @@ import { useTranslations } from "next-intl";
 import {
   fetchChikmagalurForecast,
   fetchChikmagalurAqi,
+  fetch7TimerStargazing,
+  deriveStargazingConditions,
   getEstateConciergeTips,
   getWeatherDetails,
   type ChikmagalurForecast,
   type AirQualityStatus,
+  type SevenTimerAstroData,
 } from "@/utils/weather";
 import { getEstateMoonStatus, getEstateSunWindows } from "@/utils/astronomy";
 
 export default function WeatherWidget() {
   const [forecast, setForecast] = useState<ChikmagalurForecast | null>(null);
   const [aqi, setAqi] = useState<AirQualityStatus | null>(null);
+  const [sevenTimer, setSevenTimer] = useState<SevenTimerAstroData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [activeTab, setActiveTab] = useState<"forecast" | "sky" | "mist">("forecast");
   const [tipIndex, setTipIndex] = useState(0);
   const [isTipPaused, setIsTipPaused] = useState(false);
   const shouldReduceMotion = useReducedMotion();
@@ -81,9 +87,11 @@ export default function WeatherWidget() {
     Promise.all([
       fetchChikmagalurForecast(controller.signal).catch(() => null),
       fetchChikmagalurAqi(controller.signal).catch(() => null),
-    ]).then(([forecastData, aqiData]) => {
+      fetch7TimerStargazing(controller.signal).catch(() => null),
+    ]).then(([forecastData, aqiData, astroData]) => {
       if (forecastData) setForecast(forecastData);
       if (aqiData) setAqi(aqiData);
+      if (astroData) setSevenTimer(astroData);
       setLoading(false);
     });
 
@@ -101,10 +109,19 @@ export default function WeatherWidget() {
     [forecast?.currentVisibility?.cloudCover]
   );
 
+  const stargazingConditions = useMemo(
+    () =>
+      forecast
+        ? deriveStargazingConditions(moonStatus.illuminationPct, forecast, sevenTimer)
+        : null,
+    [moonStatus.illuminationPct, forecast, sevenTimer]
+  );
+
+  const activeStargazing = stargazingConditions?.quality ?? moonStatus.stargazing;
   const stargazingLabel =
-    moonStatus.stargazing === "great"
+    activeStargazing === "great"
       ? t("stargazingGreat")
-      : moonStatus.stargazing === "fair"
+      : activeStargazing === "fair"
         ? t("stargazingFair")
         : t("stargazingBright");
   const moonPhaseLabel = t(`phase_${moonStatus.phaseKey}`);
@@ -114,10 +131,10 @@ export default function WeatherWidget() {
         ? getEstateConciergeTips({
             forecast,
             aqi,
-            stargazing: moonStatus.stargazing,
+            stargazing: activeStargazing,
           })
         : [],
-    [forecast, aqi, moonStatus.stargazing]
+    [forecast, aqi, activeStargazing]
   );
 
   useEffect(() => {
@@ -132,89 +149,108 @@ export default function WeatherWidget() {
     conciergeTips.length > 0 ? tipIndex % conciergeTips.length : 0;
   const activeTip = conciergeTips[activeTipIndex] ?? null;
 
-  const astronomySection = (
-    <div className="flex flex-col gap-3 min-w-0">
-      {/* Golden Hour */}
-      <div className="flex flex-col gap-2 min-w-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Sun className="w-3.5 h-3.5 text-warning shrink-0" aria-hidden="true" />
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted truncate">
-            {t("goldenHour")}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 text-[11.5px] tabular-nums">
-          <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="inline-flex items-center gap-1 text-[10.5px] text-text-muted font-medium">
-              <Sunrise className="w-3 h-3 text-warning shrink-0" aria-hidden="true" />
-              <span>{t("morningLabel")}</span>
-            </span>
-            <span className="font-semibold text-dark whitespace-nowrap">
-              {sunWindows.morningGoldenWindow}
-            </span>
-          </div>
-          <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="inline-flex items-center gap-1 text-[10.5px] text-text-muted font-medium">
-              <Sunset className="w-3 h-3 text-airbnb-coral shrink-0" aria-hidden="true" />
-              <span>{t("eveningLabel")}</span>
-            </span>
-            <span className="font-semibold text-dark whitespace-nowrap">
-              {sunWindows.eveningGoldenWindow}
-            </span>
-          </div>
-        </div>
+  const goldenHourBlock = (
+    <div className="flex flex-col gap-2.5 min-w-0">
+      <div className="flex items-center gap-1.5 min-w-0">
+        <Sun className="w-3.5 h-3.5 text-warning shrink-0" aria-hidden="true" />
+        <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted truncate">
+          {t("goldenHour")}
+        </span>
       </div>
 
-      <div className="h-px bg-border/60" aria-hidden="true" />
-
-      {/* Tonight's Sky / Moon & Stargazing */}
-      <div className="flex flex-col gap-1 min-w-0">
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <MoonStar className="w-3.5 h-3.5 text-forest-text shrink-0" aria-hidden="true" />
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted truncate">
-              {t("tonightsSky")}
-            </span>
-          </div>
-
-          <span
-            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full leading-tight shrink-0 ${
-              moonStatus.stargazing === "great"
-                ? "bg-success-soft/80 text-success"
-                : moonStatus.stargazing === "fair"
-                  ? "bg-soft-beige text-text-secondary"
-                  : "bg-warning-soft/80 text-warning"
-            }`}
-          >
-            {stargazingLabel}
+      <div className="grid grid-cols-2 gap-3 tabular-nums">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="inline-flex items-center gap-1 text-[10.5px] text-text-muted font-medium">
+            <Sunrise className="w-3 h-3 text-warning shrink-0" aria-hidden="true" />
+            <span>{t("morningLabel")}</span>
+          </span>
+          <span className="text-[12px] sm:text-[12.5px] font-semibold text-dark whitespace-nowrap">
+            {sunWindows.morningGoldenWindow}
           </span>
         </div>
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="inline-flex items-center gap-1 text-[10.5px] text-text-muted font-medium">
+            <Sunset className="w-3 h-3 text-airbnb-coral shrink-0" aria-hidden="true" />
+            <span>{t("eveningLabel")}</span>
+          </span>
+          <span className="text-[12px] sm:text-[12.5px] font-semibold text-dark whitespace-nowrap">
+            {sunWindows.eveningGoldenWindow}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 min-w-0">
-          <span className="text-[12.5px] font-bold text-dark tabular-nums leading-snug">
+  const nightSkyBlock = (
+    <div className="flex flex-col gap-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-dark tabular-nums leading-snug min-w-0 truncate">
+          <MoonStar className="w-3.5 h-3.5 text-forest-text shrink-0" aria-hidden="true" />
+          <span className="truncate">
             {moonPhaseLabel} · {moonStatus.illuminationPct}%
           </span>
-          {(moonStatus.moonriseLabel || moonStatus.moonsetLabel) && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-text-muted tabular-nums leading-snug">
-              {moonStatus.moonriseLabel && (
-                <span className="inline-flex items-center gap-1" title={t("moonrise")}>
-                  <MoonriseIcon className="w-3.5 h-3.5 text-forest-text shrink-0" />
-                  <span>{moonStatus.moonriseLabel}</span>
-                </span>
-              )}
-              {moonStatus.moonriseLabel && moonStatus.moonsetLabel && (
-                <span aria-hidden="true" className="text-border-strong">·</span>
-              )}
-              {moonStatus.moonsetLabel && (
-                <span className="inline-flex items-center gap-1" title={t("moonset")}>
-                  <MoonsetIcon className="w-3.5 h-3.5 text-text-secondary shrink-0" />
-                  <span>{moonStatus.moonsetLabel}</span>
-                </span>
-              )}
+        </span>
+
+        <span
+          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full leading-tight shrink-0 ${
+            activeStargazing === "great"
+              ? "bg-success-soft/80 text-success"
+              : activeStargazing === "fair"
+                ? "bg-soft-beige text-text-secondary"
+                : "bg-warning-soft/80 text-warning"
+          }`}
+        >
+          {stargazingLabel}
+        </span>
+      </div>
+
+      {(moonStatus.moonriseLabel || moonStatus.moonsetLabel) && (
+        <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-text-muted tabular-nums leading-snug">
+          {moonStatus.moonriseLabel && (
+            <span className="inline-flex items-center gap-1" title={t("moonrise")}>
+              <MoonriseIcon className="w-3.5 h-3.5 text-forest-text shrink-0" />
+              <span>{moonStatus.moonriseLabel}</span>
+            </span>
+          )}
+          {moonStatus.moonriseLabel && moonStatus.moonsetLabel && (
+            <span aria-hidden="true" className="text-border-strong">·</span>
+          )}
+          {moonStatus.moonsetLabel && (
+            <span className="inline-flex items-center gap-1" title={t("moonset")}>
+              <MoonsetIcon className="w-3.5 h-3.5 text-text-secondary shrink-0" />
+              <span>{moonStatus.moonsetLabel}</span>
             </span>
           )}
         </div>
-      </div>
+      )}
+
+      {stargazingConditions && (
+        <div className="grid grid-cols-3 divide-x divide-border/60 rounded-xl bg-soft-beige/65 border border-border/60 py-2 text-center tabular-nums">
+          <div className="flex items-center justify-center min-w-0 px-1.5">
+            <span className="text-[11px] font-semibold text-dark truncate">
+              {t("cloudCoverLabel", { pct: stargazingConditions.cloudCoverPct })}
+            </span>
+          </div>
+          <div className="flex items-center justify-center min-w-0 px-1.5">
+            <span className="text-[11px] font-semibold text-dark truncate">
+              {t(stargazingConditions.seeingKey)}
+            </span>
+          </div>
+          <div className="flex items-center justify-center min-w-0 px-1.5">
+            <span className="text-[11px] font-semibold text-dark truncate">
+              {t(stargazingConditions.transparencyKey)}
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const astronomySection = (
+    <div className="flex flex-col gap-3.5 min-w-0">
+      {goldenHourBlock}
+      <div className="h-px bg-border/70" aria-hidden="true" />
+      {nightSkyBlock}
     </div>
   );
 
@@ -298,131 +334,257 @@ export default function WeatherWidget() {
                 transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
                 className="w-full max-w-full min-w-0 overflow-hidden bg-warm-white/95 backdrop-blur-md border border-border rounded-2xl p-3.5 sm:p-4 shadow-sm text-left flex flex-col gap-3"
               >
-                {/* 12-Hr Forecast Section */}
-                <div className="flex flex-col gap-2.5 min-w-0">
-                  {/* Header: Title + Quiet Inline Conditions Summary */}
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted truncate">
-                      <span className="sm:hidden">{t("forecast12HrShort")}</span>
-                      <span className="hidden sm:inline">{t("forecast12HrFull")}</span>
-                    </span>
+                {/* Segmented Tab Switcher */}
+                {(() => {
+                  const tabs = [
+                    { id: "forecast" as const, label: t("tabForecast"), icon: Clock },
+                    { id: "mist" as const, label: t("tabMorningMist"), icon: Sunrise },
+                    { id: "sky" as const, label: t("tabNightSky"), icon: MoonStar },
+                  ];
+                  const resolvedTab = activeTab;
 
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] font-semibold tabular-nums text-text-secondary">
-                      {aqi && (
-                        <span
-                          className={`inline-flex items-center gap-1 ${
-                            aqi.tone === "success"
-                              ? "text-success"
-                              : aqi.tone === "warning"
+                  return (
+                    <>
+                      <div
+                        role="tablist"
+                        aria-label={t("forecast12HrShort")}
+                        className="grid grid-cols-3 gap-1 rounded-xl bg-soft-beige/85 p-1 border border-border/60"
+                      >
+                        {tabs.map((tab) => {
+                          const selected = resolvedTab === tab.id;
+                          const TabIcon = tab.icon;
+                          const activeIconTone =
+                            tab.id === "forecast"
+                              ? "text-airbnb-coral"
+                              : tab.id === "mist"
                                 ? "text-warning"
-                                : "text-danger"
-                          }`}
-                          title={`US Air Quality Index: ${aqi.aqi} (${aqi.label})`}
+                                : "text-forest-text";
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={selected}
+                              onClick={() => setActiveTab(tab.id)}
+                              className={`relative flex items-center justify-center gap-1.5 min-h-[34px] px-2 py-1.5 rounded-lg text-[11px] sm:text-[11.5px] font-semibold transition-colors active:scale-[0.98] cursor-pointer truncate focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-1 ${
+                                selected ? "text-dark" : "text-text-muted hover:text-dark"
+                              }`}
+                            >
+                              {selected && (
+                                <m.span
+                                  layoutId="weather-widget-tab-pill"
+                                  transition={
+                                    shouldReduceMotion
+                                      ? { duration: 0 }
+                                      : { type: "spring", duration: 0.28, bounce: 0.15 }
+                                  }
+                                  className="absolute inset-0 rounded-lg bg-warm-white shadow-xs border border-border/70"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <TabIcon
+                                className={`relative z-10 w-3.5 h-3.5 shrink-0 ${
+                                  selected ? activeIconTone : "text-text-muted"
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span className="relative z-10 truncate">{tab.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <AnimatePresence mode="wait" initial={false}>
+                        <m.div
+                          key={resolvedTab}
+                          initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                          transition={{
+                            duration: shouldReduceMotion ? 0 : 0.16,
+                            ease: [0.23, 1, 0.32, 1],
+                          }}
+                          className="min-w-0"
                         >
-                          <Wind className="w-3 h-3 shrink-0" aria-hidden="true" />
-                          <span>AQI {aqi.aqi}</span>
-                        </span>
-                      )}
-                      {forecast.currentVisibility && (
-                        <span
-                          className={`inline-flex items-center gap-1 ${
-                            forecast.currentVisibility.level === "clear"
-                              ? "text-success"
-                              : forecast.currentVisibility.level === "misty"
-                                ? "text-warning"
-                                : "text-danger"
-                          }`}
-                          title={
-                            forecast.currentVisibility.visibilityKm !== null
-                              ? `Visibility ${forecast.currentVisibility.visibilityKm} km`
-                              : "Hillside visibility"
-                          }
-                        >
-                          {forecast.currentVisibility.level === "clear" ? (
-                            <Binoculars className="w-3 h-3 shrink-0" aria-hidden="true" />
-                          ) : forecast.currentVisibility.level === "misty" ? (
-                            <CloudFog className="w-3 h-3 shrink-0" aria-hidden="true" />
-                          ) : (
-                            <EyeOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          {/* Tab 1: 12-Hr Forecast Section */}
+                          {resolvedTab === "forecast" && (
+                            <div className="flex flex-col gap-2.5 min-w-0">
+                              {/* Header: Title + Quiet Inline Conditions Summary */}
+                              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                                <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted truncate">
+                                  <span className="sm:hidden">{t("forecast12HrShort")}</span>
+                                  <span className="hidden sm:inline">{t("forecast12HrFull")}</span>
+                                </span>
+
+                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] font-semibold tabular-nums text-text-secondary">
+                                  {aqi && (
+                                    <span
+                                      className={`inline-flex items-center gap-1 ${
+                                        aqi.tone === "success"
+                                          ? "text-success"
+                                          : aqi.tone === "warning"
+                                            ? "text-warning"
+                                            : "text-danger"
+                                      }`}
+                                      title={`US Air Quality Index: ${aqi.aqi} (${aqi.label})`}
+                                    >
+                                      <Wind className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                      <span>AQI {aqi.aqi}</span>
+                                    </span>
+                                  )}
+                                  {forecast.currentVisibility && (
+                                    <span
+                                      className={`inline-flex items-center gap-1 ${
+                                        forecast.currentVisibility.level === "clear"
+                                          ? "text-success"
+                                          : forecast.currentVisibility.level === "misty"
+                                            ? "text-warning"
+                                            : "text-danger"
+                                      }`}
+                                      title={
+                                        forecast.currentVisibility.visibilityKm !== null
+                                          ? `Visibility ${forecast.currentVisibility.visibilityKm} km`
+                                          : "Hillside visibility"
+                                      }
+                                    >
+                                      {forecast.currentVisibility.level === "clear" ? (
+                                        <Binoculars className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                      ) : forecast.currentVisibility.level === "misty" ? (
+                                        <CloudFog className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                      ) : (
+                                        <EyeOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                      )}
+                                      <span>
+                                        {forecast.currentVisibility.level === "clear"
+                                          ? t("visibilityClearShort")
+                                          : forecast.currentVisibility.level === "misty"
+                                            ? t("visibilityMistyShort")
+                                            : t("visibilityLowShort")}
+                                      </span>
+                                    </span>
+                                  )}
+                                  {forecast.uvIndexMax !== null && (
+                                    <span className="inline-flex items-center gap-1 text-text-muted">
+                                      <i className="ph-fill ph-sun text-warning text-[11px]" aria-hidden="true"></i>
+                                      <span>UV {forecast.uvIndexMax}</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* 7-Slot Minimalist Forecast Strip */}
+                              <div className="flex sm:grid sm:grid-cols-7 gap-1 overflow-x-auto no-scrollbar snap-x">
+                                {forecast.hourly.map((slot, idx) => {
+                                  const slotDetails = getWeatherDetails(slot.weathercode, slot.isDay);
+                                  const hasRain = slot.precipProb > 0;
+                                  const highRain = slot.precipProb >= 30;
+                                  const isNow = idx === 0;
+                                  return (
+                                    <div
+                                      key={slot.timeIso}
+                                      className={`shrink-0 w-[56px] sm:w-auto snap-start flex flex-col items-center justify-between rounded-xl px-1.5 py-2 border text-center tabular-nums transition-colors ${
+                                        isNow
+                                          ? "bg-accent-soft/75 border-airbnb-coral/35"
+                                          : "bg-transparent border-transparent"
+                                      }`}
+                                    >
+                                      <span
+                                        className={`text-[10px] font-semibold whitespace-nowrap ${
+                                          isNow ? "text-airbnb-coral font-bold" : "text-text-muted"
+                                        }`}
+                                      >
+                                        {isNow ? t("nowLabel") : slot.hourLabel}
+                                      </span>
+                                      <i
+                                        className={`ph-fill ${slotDetails.icon} text-[17px] my-1.5 ${
+                                          isRainy(slot.weathercode) ? "text-info" : "text-warning"
+                                        }`}
+                                        aria-hidden="true"
+                                      />
+                                      <span className="text-[12.5px] font-bold text-dark leading-none">
+                                        {slot.temperature}°
+                                      </span>
+                                      <span
+                                        className={`mt-1.5 inline-flex items-center gap-0.5 text-[10px] ${
+                                          highRain
+                                            ? "text-info font-bold"
+                                            : hasRain
+                                              ? "text-info/85 font-medium"
+                                              : "text-text-muted/50 font-normal"
+                                        }`}
+                                      >
+                                        {hasRain ? (
+                                          <>
+                                            <Droplets className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                                            {slot.precipProb}%
+                                          </>
+                                        ) : (
+                                          "—"
+                                        )}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           )}
-                          <span>
-                            {forecast.currentVisibility.level === "clear"
-                              ? t("visibilityClearShort")
-                              : forecast.currentVisibility.level === "misty"
-                                ? t("visibilityMistyShort")
-                                : t("visibilityLowShort")}
-                          </span>
-                        </span>
-                      )}
-                      {forecast.uvIndexMax !== null && (
-                        <span className="inline-flex items-center gap-1 text-text-muted">
-                          <i className="ph-fill ph-sun text-warning text-[11px]" aria-hidden="true"></i>
-                          <span>UV {forecast.uvIndexMax}</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
 
-                  {/* 7-Slot Minimalist Forecast Strip */}
-                  <div className="flex sm:grid sm:grid-cols-7 gap-1 overflow-x-auto no-scrollbar snap-x">
-                    {forecast.hourly.map((slot, idx) => {
-                      const slotDetails = getWeatherDetails(slot.weathercode, slot.isDay);
-                      const hasRain = slot.precipProb > 0;
-                      const highRain = slot.precipProb >= 30;
-                      const isNow = idx === 0;
-                      return (
-                        <div
-                          key={slot.timeIso}
-                          className={`shrink-0 w-[56px] sm:w-auto snap-start flex flex-col items-center justify-between rounded-xl px-1.5 py-2 border text-center tabular-nums transition-colors ${
-                            isNow
-                              ? "bg-accent-soft/75 border-airbnb-coral/35"
-                              : "bg-transparent border-transparent"
-                          }`}
-                        >
-                          <span
-                            className={`text-[10px] font-semibold whitespace-nowrap ${
-                              isNow ? "text-airbnb-coral font-bold" : "text-text-muted"
-                            }`}
-                          >
-                            {isNow ? t("nowLabel") : slot.hourLabel}
-                          </span>
-                          <i
-                            className={`ph-fill ${slotDetails.icon} text-[17px] my-1.5 ${
-                              isRainy(slot.weathercode) ? "text-info" : "text-warning"
-                            }`}
-                            aria-hidden="true"
-                          />
-                          <span className="text-[12.5px] font-bold text-dark leading-none">
-                            {slot.temperature}°
-                          </span>
-                          <span
-                            className={`mt-1.5 inline-flex items-center gap-0.5 text-[10px] ${
-                              highRain
-                                ? "text-info font-bold"
-                                : hasRain
-                                  ? "text-info/85 font-medium"
-                                  : "text-text-muted/50 font-normal"
-                            }`}
-                          >
-                            {hasRain ? (
-                              <>
-                                <Droplets className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                                {slot.precipProb}%
-                              </>
-                            ) : (
-                              "—"
-                            )}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                          {/* Tab 2: Night Sky (Moon & Stargazing only) */}
+                          {resolvedTab === "sky" && nightSkyBlock}
 
-                <div className="h-px bg-border/60" aria-hidden="true" />
+                          {/* Tab 3: Morning Mist, Viewpoints & Golden Hour */}
+                          {resolvedTab === "mist" && (
+                            <div className="flex flex-col gap-3 min-w-0">
+                              {forecast.morningMist && (
+                                <>
+                                  <div className="flex flex-col gap-2.5 min-w-0">
+                                    <div className="flex items-center justify-between gap-2 min-w-0">
+                                      <div className="flex items-center gap-1.5 min-w-0">
+                                        <CloudFog className="w-3.5 h-3.5 text-info shrink-0" aria-hidden="true" />
+                                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted truncate">
+                                          {t("morningMistTitle")}
+                                        </span>
+                                      </div>
 
-                {/* Offline-Capable Golden Hour & Tonight's Sky */}
-                {astronomySection}
+                                      <span
+                                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full leading-tight shrink-0 ${
+                                          forecast.morningMist.outlook === "clearSunrise"
+                                            ? "bg-success-soft/80 text-success"
+                                            : forecast.morningMist.outlook === "cloudSea"
+                                              ? "bg-info-soft text-info"
+                                              : "bg-warning-soft/80 text-warning"
+                                        }`}
+                                      >
+                                        {t(`mistOutlook_${forecast.morningMist.outlook}`)}
+                                      </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2 rounded-xl bg-soft-beige/65 border border-border/60 px-3 py-2 text-[11.5px] font-semibold text-dark tabular-nums">
+                                      <span>
+                                        {forecast.morningMist.windowLabel} · {forecast.morningMist.morningTemp}°C
+                                      </span>
+                                      <span className="text-right text-text-secondary">
+                                        {t("mistChanceLabel", { pct: forecast.morningMist.mistChancePct })}
+                                      </span>
+                                    </div>
+
+                                    <p className="text-[11.5px] text-text-secondary leading-relaxed">
+                                      {t(`mistHint_${forecast.morningMist.outlook}`)}
+                                    </p>
+                                  </div>
+
+                                  <div className="h-px bg-border/70" aria-hidden="true" />
+                                </>
+                              )}
+
+                              {goldenHourBlock}
+                            </div>
+                          )}
+                        </m.div>
+                      </AnimatePresence>
+                    </>
+                  );
+                })()}
               </m.div>
             )}
           </AnimatePresence>
@@ -544,7 +706,7 @@ export default function WeatherWidget() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" }}
-                className="w-full max-w-full min-w-0 overflow-hidden bg-warm-white/95 backdrop-blur-md border border-border rounded-2xl p-2.5 sm:p-3 shadow-sm text-left"
+                className="w-full max-w-full min-w-0 overflow-hidden bg-warm-white/95 backdrop-blur-md border border-border rounded-2xl p-3.5 sm:p-4 shadow-sm text-left"
               >
                 {astronomySection}
               </m.div>

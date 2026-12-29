@@ -7,11 +7,14 @@ import {
   EXCLUSION_KEYWORDS,
   INFO_KEYWORDS,
   STOP_KEYWORD_MAP,
+  TREK_SAFARI_KEYWORDS,
   UNRELATED_TALUK_KEYWORDS,
   WARNING_KEYWORDS,
+  WEATHER_ALERT_KEYWORDS,
 } from "@/data/advisoryCorridors";
 import { ADVISORY_OVERRIDES } from "@/data/advisoryOverrides";
 import type {
+  AdvisoryCategory,
   AdvisoryLang,
   AdvisoryResponse,
   AdvisorySeverity,
@@ -162,6 +165,23 @@ function classifySeverity(haystack: string): AdvisorySeverity | null {
   return null;
 }
 
+function classifyCategory(
+  haystack: string,
+  corridorId: TravelAdvisory["corridorId"]
+): AdvisoryCategory {
+  if (
+    corridorId === "day5-treks" ||
+    corridorId === "wildlife-safari" ||
+    matchesAnyKeyword(haystack, TREK_SAFARI_KEYWORDS)
+  ) {
+    return "trek-safari";
+  }
+  if (matchesAnyKeyword(haystack, WEATHER_ALERT_KEYWORDS)) {
+    return "weather";
+  }
+  return "roads";
+}
+
 function createStableId(title: string, link: string): string {
   const base = `${title.toLowerCase().replace(/[^a-z0-9\u0c80-\u0cff]/g, "")}:${link}`;
   let hash = 0;
@@ -204,8 +224,9 @@ export function evaluateAdvisoryRelevance(
   const specificCorridors = matchedCorridors.filter((c) => c.id !== "district-wide");
   const primaryCorridor = specificCorridors[0] ?? matchedCorridors[0];
 
-  // If only "district-wide" matched, require explicit tourist/road/DC ban context
-  if (specificCorridors.length === 0 && !hasDcBanOverride && severity === "info") {
+  // If only "district-wide" matched, require explicit tourist/road/DC ban or IMD weather alert context
+  const isWeatherAlert = matchesAnyKeyword(haystack, WEATHER_ALERT_KEYWORDS);
+  if (specificCorridors.length === 0 && !hasDcBanOverride && !isWeatherAlert && severity === "info") {
     return null;
   }
 
@@ -238,6 +259,8 @@ export function evaluateAdvisoryRelevance(
     }
   }
 
+  const category = classifyCategory(haystack, primaryCorridor.id);
+
   return {
     id: createStableId(item.title, item.link),
     title: item.title,
@@ -247,6 +270,7 @@ export function evaluateAdvisoryRelevance(
     publishedAt: new Date(publishedMs).toISOString(),
     lang: item.lang,
     severity,
+    category,
     affectedDays: Array.from(affectedDaysSet).sort((a, b) => a - b),
     corridorId: primaryCorridor.id,
     corridorLabelKey: primaryCorridor.corridorLabelKey,
@@ -325,6 +349,7 @@ export function getActiveOverrides(nowMs = Date.now()): TravelAdvisory[] {
     publishedAt: entry.publishedAt,
     lang: entry.lang,
     severity: entry.severity,
+    category: entry.category ?? "roads",
     affectedDays: entry.affectedDays,
     corridorId: entry.corridorId,
     corridorLabelKey: entry.corridorLabelKey,

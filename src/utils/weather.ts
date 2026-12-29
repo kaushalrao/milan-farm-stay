@@ -50,6 +50,41 @@ export interface VisibilityStatus {
   humidity: number | null;
 }
 
+export interface TonightSkySummary {
+  cloudCoverPct: number;
+  lowCloudPct: number;
+  highCloudPct: number;
+  windKmh: number;
+  humidityPct: number;
+}
+
+export type MistOutlook = "cloudSea" | "clearSunrise" | "denseFog";
+
+export interface MorningMistForecast {
+  outlook: MistOutlook;
+  mistChancePct: number;
+  morningTemp: number;
+  lowCloudPct: number;
+  visibilityKm: number | null;
+  windowLabel: string;
+}
+
+export interface StargazingConditions {
+  quality: StargazingQuality;
+  cloudCoverPct: number;
+  seeingKey: "seeingSteady" | "seeingModerate" | "seeingTurbulent";
+  transparencyKey: "transparencyCrisp" | "transparencyHazy" | "transparencyOpaque";
+  source: "7timer" | "open-meteo";
+}
+
+export interface SevenTimerAstroData {
+  available: boolean;
+  source: "7timer" | "none";
+  cloudCoverPct?: number;
+  seeing?: number;
+  transparency?: number;
+}
+
 export interface ChikmagalurForecast {
   current: CurrentWeather;
   sunriseLabel: string;
@@ -60,6 +95,8 @@ export interface ChikmagalurForecast {
   hourly: HourlyForecastPoint[];
   daily: DailyForecastPoint[];
   currentVisibility: VisibilityStatus | null;
+  tonightSky: TonightSkySummary | null;
+  morningMist: MorningMistForecast | null;
 }
 
 export function getWeatherDetails(code: number, isDay: number): WeatherDetails {
@@ -291,7 +328,12 @@ interface RawOpenMeteoResponse {
     is_day?: number[];
     visibility?: number[];
     cloud_cover?: number[];
+    cloud_cover_low?: number[];
+    cloud_cover_mid?: number[];
+    cloud_cover_high?: number[];
     relative_humidity_2m?: number[];
+    dew_point_2m?: number[];
+    wind_speed_10m?: number[];
   };
   daily?: {
     time?: string[];
@@ -359,7 +401,12 @@ function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecas
   const isDays = raw.hourly?.is_day ?? [];
   const visibilities = raw.hourly?.visibility ?? [];
   const cloudCovers = raw.hourly?.cloud_cover ?? [];
+  const lowClouds = raw.hourly?.cloud_cover_low ?? [];
+  const midClouds = raw.hourly?.cloud_cover_mid ?? [];
+  const highClouds = raw.hourly?.cloud_cover_high ?? [];
   const humidities = raw.hourly?.relative_humidity_2m ?? [];
+  const dewPoints = raw.hourly?.dew_point_2m ?? [];
+  const windSpeeds = raw.hourly?.wind_speed_10m ?? [];
 
   const now = new Date();
   const currentHourKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
@@ -374,6 +421,82 @@ function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecas
     cloudCovers[startIndex],
     humidities[startIndex]
   );
+
+  // Tonight's Stargazing window (20:00 – 02:00 IST from startIndex onwards, first 24h)
+  const tonightIndices: number[] = [];
+  for (let i = startIndex; i < Math.min(times.length, startIndex + 24); i++) {
+    const hour = Number((times[i].split("T")[1] ?? "").split(":")[0]);
+    if (Number.isFinite(hour) && (hour >= 20 || hour <= 2)) {
+      tonightIndices.push(i);
+    }
+  }
+  const avgAt = (arr: number[], idxs: number[], fallback: number): number => {
+    const vals = idxs
+      .map((i) => arr[i])
+      .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+    if (vals.length === 0) return fallback;
+    return vals.reduce((sum, v) => sum + v, 0) / vals.length;
+  };
+
+  const tonightSky: TonightSkySummary | null =
+    tonightIndices.length > 0
+      ? {
+          cloudCoverPct: Math.round(avgAt(cloudCovers, tonightIndices, 0)),
+          lowCloudPct: Math.round(avgAt(lowClouds, tonightIndices, 0)),
+          highCloudPct: Math.round(avgAt(highClouds, tonightIndices, 0)),
+          windKmh: Math.round(avgAt(windSpeeds, tonightIndices, 8)),
+          humidityPct: Math.round(avgAt(humidities, tonightIndices, 75)),
+        }
+      : null;
+
+  // Next morning Mist & Viewpoints window (05:00 – 08:00 IST)
+  const morningIndices: number[] = [];
+  for (let i = startIndex + 1; i < Math.min(times.length, startIndex + 30); i++) {
+    const hour = Number((times[i].split("T")[1] ?? "").split(":")[0]);
+    if (Number.isFinite(hour) && hour >= 5 && hour <= 8) {
+      morningIndices.push(i);
+      if (morningIndices.length >= 4) break;
+    }
+  }
+
+  let morningMist: MorningMistForecast | null = null;
+  if (morningIndices.length > 0) {
+    const mTemp = avgAt(temps, morningIndices, current.temperature - 3);
+    const mDew = avgAt(dewPoints, morningIndices, mTemp - 2);
+    const mHum = avgAt(humidities, morningIndices, 85);
+    const mLowCloud = avgAt(lowClouds, morningIndices, 40);
+    const mMidHighCloud =
+      (avgAt(midClouds, morningIndices, 20) + avgAt(highClouds, morningIndices, 20)) / 2;
+    const mTotalCloud = avgAt(cloudCovers, morningIndices, 45);
+    const mWind = avgAt(windSpeeds, morningIndices, 8);
+    const mVisM = avgAt(visibilities, morningIndices, 10000);
+    const dewSpread = Math.max(0, mTemp - mDew);
+
+    const spreadScore = Math.max(0, Math.min(100, Math.round((1 - dewSpread / 5) * 100)));
+    const mistChancePct = Math.min(
+      98,
+      Math.max(10, Math.round(spreadScore * 0.45 + mLowCloud * 0.35 + mHum * 0.2))
+    );
+
+    let outlook: MistOutlook = "clearSunrise";
+    if (mVisM < 1800 || (mHum >= 93 && mTotalCloud >= 78)) {
+      outlook = "denseFog";
+    } else if (
+      (mLowCloud >= 50 && mMidHighCloud < 55) ||
+      (mHum >= 86 && dewSpread <= 2.4 && mWind <= 16)
+    ) {
+      outlook = "cloudSea";
+    }
+
+    morningMist = {
+      outlook,
+      mistChancePct,
+      morningTemp: Math.round(mTemp),
+      lowCloudPct: Math.round(mLowCloud),
+      visibilityKm: Number.isFinite(mVisM) ? Math.round((mVisM / 1000) * 10) / 10 : null,
+      windowLabel: "5:30 – 8:30 AM",
+    };
+  }
 
   const hourly: HourlyForecastPoint[] = [];
   for (let i = startIndex; i < times.length && hourly.length < 7; i += 2) {
@@ -414,6 +537,107 @@ function buildChikmagalurForecast(raw: RawOpenMeteoResponse): ChikmagalurForecas
     hourly,
     daily,
     currentVisibility,
+    tonightSky,
+    morningMist,
+  };
+}
+
+export async function fetch7TimerStargazing(
+  signal?: AbortSignal
+): Promise<SevenTimerAstroData | null> {
+  if (signal?.aborted) return null;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(WEATHER_CONFIG.stargazingCacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { ts: number; data: SevenTimerAstroData };
+        if (Date.now() - parsed.ts < WEATHER_CONFIG.cacheTtlMs * 2 && parsed.data) {
+          return parsed.data;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  try {
+    const res = await fetch("/api/stargazing", { signal });
+    if (!res.ok) return null;
+    const data = (await res.json()) as SevenTimerAstroData;
+    if (typeof window !== "undefined" && data) {
+      try {
+        window.sessionStorage.setItem(
+          WEATHER_CONFIG.stargazingCacheKey,
+          JSON.stringify({ ts: Date.now(), data })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export function deriveStargazingConditions(
+  illuminationPct: number,
+  forecast: ChikmagalurForecast | null,
+  sevenTimer: SevenTimerAstroData | null
+): StargazingConditions {
+  const use7Timer = Boolean(sevenTimer?.available && typeof sevenTimer.cloudCoverPct === "number");
+  const cloudCoverPct = use7Timer
+    ? (sevenTimer!.cloudCoverPct as number)
+    : forecast?.tonightSky?.cloudCoverPct ?? forecast?.currentVisibility?.cloudCover ?? 30;
+
+  let seeingKey: StargazingConditions["seeingKey"] = "seeingModerate";
+  if (use7Timer && typeof sevenTimer?.seeing === "number") {
+    seeingKey =
+      sevenTimer.seeing <= 3
+        ? "seeingSteady"
+        : sevenTimer.seeing <= 5
+          ? "seeingModerate"
+          : "seeingTurbulent";
+  } else {
+    const wind = forecast?.tonightSky?.windKmh ?? 10;
+    seeingKey = wind <= 10 ? "seeingSteady" : wind <= 18 ? "seeingModerate" : "seeingTurbulent";
+  }
+
+  let transparencyKey: StargazingConditions["transparencyKey"] = "transparencyHazy";
+  if (use7Timer && typeof sevenTimer?.transparency === "number") {
+    transparencyKey =
+      sevenTimer.transparency <= 3
+        ? "transparencyCrisp"
+        : sevenTimer.transparency <= 5
+          ? "transparencyHazy"
+          : "transparencyOpaque";
+  } else {
+    const hum = forecast?.tonightSky?.humidityPct ?? 75;
+    transparencyKey =
+      cloudCoverPct <= 25 && hum <= 82
+        ? "transparencyCrisp"
+        : cloudCoverPct <= 60
+          ? "transparencyHazy"
+          : "transparencyOpaque";
+  }
+
+  let quality: StargazingQuality = "fair";
+  if (cloudCoverPct >= 65) {
+    quality = "bright";
+  } else if (illuminationPct <= 35 && cloudCoverPct <= 35) {
+    quality = "great";
+  } else if (illuminationPct <= 65 && cloudCoverPct < 65) {
+    quality = "fair";
+  } else {
+    quality = "bright";
+  }
+
+  return {
+    quality,
+    cloudCoverPct,
+    seeingKey,
+    transparencyKey,
+    source: use7Timer ? "7timer" : "open-meteo",
   };
 }
 
