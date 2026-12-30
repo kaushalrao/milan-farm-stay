@@ -583,7 +583,7 @@ export default function CoffeeOrderForm() {
                                                   )}
                                                 </div>
 
-                                                <p className="text-xs sm:text-sm text-text-secondary mt-1 line-clamp-1">
+                                                <p className="text-xs sm:text-sm text-text-secondary mt-1 leading-snug">
                                                   {desc}
                                                 </p>
                                               </div>
@@ -660,25 +660,47 @@ export default function CoffeeOrderForm() {
                                   ariaLabelledBy="coffee-confirm-title"
                                   align="bottom-sheet"
                                   maxWidthClass="max-w-lg"
-                                  className="p-6"
+                                  className="p-5 sm:p-6"
                                 >
+                                  {/* Mobile bottom-sheet drag handle */}
+                                  <div
+                                    className="w-10 h-1 rounded-full bg-border-strong mx-auto -mt-1.5 mb-3 sm:hidden"
+                                    aria-hidden="true"
+                                  />
+
                                   <Modal.Header
                                     title={t("confirmTitle")}
-                                    subtitle={`Host Athula Rao K (+91 ${HOST_PHONE_NUMBER})`}
+                                    subtitle="WhatsApp · Athula Rao K"
                                     titleId="coffee-confirm-title"
                                     icon={
-                                      <div className="w-10 h-10 rounded-full bg-coffee-soft flex items-center justify-center text-coffee border border-coffee-border shrink-0">
-                                        <Coffee className="w-5 h-5" aria-hidden="true" />
-                                      </div>
+                                      selectedCoffeeType ? (
+                                        <div className="relative w-10 h-10 rounded-full overflow-hidden bg-coffee-soft border border-coffee-border shrink-0 shadow-2xs">
+                                          <Image
+                                            src={
+                                              selectedCoffeeType === "arabica"
+                                                ? "/images/coffee/arabica-branded.jpg"
+                                                : "/images/coffee/robusta-branded.jpg"
+                                            }
+                                            alt={
+                                              selectedCoffeeType === "arabica"
+                                                ? t("arabicaTitle")
+                                                : t("robustaTitle")
+                                            }
+                                            fill
+                                            sizes="40px"
+                                            className="object-cover object-[38%_50%]"
+                                          />
+                                        </div>
+                                      ) : (
+                                        <div className="w-10 h-10 rounded-full bg-coffee-soft flex items-center justify-center text-coffee border border-coffee-border shrink-0">
+                                          <Coffee className="w-5 h-5" aria-hidden="true" />
+                                        </div>
+                                      )
                                     }
                                     onClose={() => setIsConfirmModalOpen(false)}
                                     closeLabel={t("closeConfirmationDialog")}
                                     className="mb-4"
                                   />
-
-                                  <p className="text-xs sm:text-sm text-text-secondary mb-4 leading-relaxed">
-                                    {t("confirmSubtitle")}
-                                  </p>
 
                                   {/* Order Review List */}
                                   <div className="bg-soft-beige/65 rounded-2xl p-4 border border-border mb-4 flex flex-col gap-3">
@@ -688,29 +710,71 @@ export default function CoffeeOrderForm() {
                                     </div>
 
                                     {/* Selections Summary */}
-                                    <div className="grid grid-cols-2 gap-2 pb-2.5 border-b border-border">
-                                      <div className="bg-warm-white rounded-xl p-2.5 border border-border shadow-2xs">
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-0.5">
-                                          {t("coffeeTypeLabel")}
-                                        </span>
-                                        <span className="text-xs font-bold text-coffee block truncate">
-                                          {selectedCoffeeType === "arabica" ? t("arabicaTitle") : t("robustaTitle")}
-                                        </span>
-                                        <span className="text-[10px] text-text-muted block">
-                                          {selectedCoffeeType === "arabica" ? t("arabicaRatio") : t("robustaRatio")}
-                                        </span>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pb-2.5 border-b border-border">
+                                      <div className="bg-warm-white rounded-xl p-2.5 border border-border shadow-2xs flex items-center gap-2.5 min-w-0">
+                                        {selectedCoffeeType && (
+                                          <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-border/80 bg-soft-beige">
+                                            <Image
+                                              src={
+                                                selectedCoffeeType === "arabica"
+                                                  ? "/images/coffee/arabica-branded.jpg"
+                                                  : "/images/coffee/robusta-branded.jpg"
+                                              }
+                                              alt={
+                                                selectedCoffeeType === "arabica"
+                                                  ? t("arabicaTitle")
+                                                  : t("robustaTitle")
+                                              }
+                                              fill
+                                              sizes="40px"
+                                              className="object-cover object-[38%_50%]"
+                                            />
+                                          </div>
+                                        )}
+                                        <div className="min-w-0">
+                                          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-0.5">
+                                            {t("coffeeTypeLabel")}
+                                          </span>
+                                          <span className="text-xs font-bold text-coffee block truncate">
+                                            {selectedCoffeeType === "arabica" ? t("arabicaTitle") : t("robustaTitle")}
+                                          </span>
+                                          <span className="text-[10px] text-text-muted block truncate">
+                                            {selectedCoffeeType === "arabica" ? t("arabicaRatio") : t("robustaRatio")}
+                                          </span>
+                                        </div>
                                       </div>
 
-                                      <div className="bg-warm-white rounded-xl p-2.5 border border-border shadow-2xs">
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-0.5">
-                                          {t("powderTypeLabel")}
-                                        </span>
-                                        <span className="text-xs font-bold text-coffee block truncate">
-                                          {selectedPowderType === "filter" ? t("filterPowderTitle") : t("nicePowderTitle")}
-                                        </span>
-                                        <span className="text-[10px] text-text-muted block">
-                                          {selectedPowderType === "filter" ? t("filterPowderSubtitle") : t("nicePowderSubtitle")}
-                                        </span>
+                                      <div className="bg-warm-white rounded-xl p-2.5 border border-border shadow-2xs flex items-center gap-2.5 min-w-0">
+                                        {selectedPowderType && (
+                                          <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-border/80 bg-soft-beige">
+                                            <Image
+                                              src={
+                                                selectedPowderType === "filter"
+                                                  ? "/images/coffee/filter-powder-branded.jpg"
+                                                  : "/images/coffee/nice-powder-branded.jpg"
+                                              }
+                                              alt={
+                                                selectedPowderType === "filter"
+                                                  ? t("filterPowderTitle")
+                                                  : t("nicePowderTitle")
+                                              }
+                                              fill
+                                              sizes="40px"
+                                              className="object-cover"
+                                            />
+                                          </div>
+                                        )}
+                                        <div className="min-w-0">
+                                          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block mb-0.5">
+                                            {t("powderTypeLabel")}
+                                          </span>
+                                          <span className="text-xs font-bold text-coffee block truncate">
+                                            {selectedPowderType === "filter" ? t("filterPowderTitle") : t("nicePowderTitle")}
+                                          </span>
+                                          <span className="text-[10px] text-text-muted block truncate">
+                                            {selectedPowderType === "filter" ? t("filterPowderSubtitle") : t("nicePowderSubtitle")}
+                                          </span>
+                                        </div>
                                       </div>
                                     </div>
 
@@ -738,10 +802,6 @@ export default function CoffeeOrderForm() {
                                     </div>
                                   </div>
 
-                                  <p className="text-[11px] text-text-muted italic text-center mb-4 tracking-wide">
-                                    {t("packagingDisclaimer")}
-                                  </p>
-
                                   <Modal.Footer className="mt-0 flex-row items-center gap-3">
                                     <Button
                                       variant="secondary"
@@ -756,7 +816,7 @@ export default function CoffeeOrderForm() {
                                       leftIcon={
                                         <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg shrink-0" aria-hidden="true"></i>
                                       }
-                                      className="flex-1 py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold shadow-md shadow-whatsapp/25 leading-tight text-center"
+                                      className="flex-[1.5] py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold shadow-md shadow-whatsapp/25 leading-tight text-center"
                                     >
                                       <span className="leading-tight text-center">{t("confirmButton")}</span>
                                     </Button>
