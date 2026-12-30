@@ -549,7 +549,7 @@ select option {
   }
 }
 
-/* Whole-page circular reveal for View Transitions API (ThemeToggle) */
+/* Whole-page circular reveal for View Transitions API (Desktop & Android Chrome) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -563,8 +563,14 @@ select option {
   }
 }
 
-/* Fallback smooth theme crossfade for browsers without View Transitions API */
+/* Scoped smooth theme crossfade fallback (iOS WebKit & browsers without View Transitions) */
 html.theme-transitioning,
-html.theme-transitioning * {
-  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out), border-color 220ms var(--ease-out) !important;
+html.theme-transitioning body,
+html.theme-transitioning header,
+html.theme-transitioning main,
+html.theme-transitioning section,
+html.theme-transitioning article,
+html.theme-transitioning nav,
+html.theme-transitioning footer {
+  transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out), border-color 240ms var(--ease-out) !important;
 }

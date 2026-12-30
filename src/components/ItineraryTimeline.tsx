@@ -212,9 +212,21 @@ function CompactStopCard({
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAdvisoryExpanded, setIsAdvisoryExpanded] = useState(false);
+  const [cardHeight, setCardHeight] = useState<number | null>(null);
+  const cardBodyRef = useRef<HTMLDivElement>(null);
   const t = useTranslations("ItineraryTimeline");
   const tAdv = useTranslations("TravelAdvisory");
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const el = cardBodyRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      setCardHeight(el.offsetHeight);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const stopId = stop.title ? `stop-${slugify(stop.title)}` : `stop-${index}`;
 
   const detailItems = [
@@ -321,71 +333,60 @@ function CompactStopCard({
               : "bg-warm-white border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
         }`}
       >
-        {/* Skipped compact row — CSS grid-template-rows works smoothly on iOS Safari & Android Chrome */}
-        <div
-          aria-hidden={!isSkipped}
-          inert={!isSkipped}
-          className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[var(--ease-out)] motion-reduce:transition-opacity motion-reduce:duration-100 ${
-            isSkipped ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
-          }`}
+        {/* Monotonic ResizeObserver-driven height animation (60fps on Mac Chrome, iOS WebKit & Android) */}
+        <m.div
+          animate={cardHeight !== null && !shouldReduceMotion ? { height: cardHeight } : undefined}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: [0.23, 1, 0.32, 1] }}
+          className="overflow-hidden"
         >
-          <div className="overflow-hidden min-h-0">
-            <div className="relative p-3 sm:p-3.5 pr-10 flex items-center gap-3">
-              <div className="min-w-0 flex items-center gap-3">
-                {stop.img ? (
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 border border-border/80 bg-soft-beige">
-                    <Image
-                      src={stop.img}
-                      alt={stop.title || ""}
-                      fill
-                      sizes="56px"
-                      loading="lazy"
-                      className="object-cover grayscale opacity-75"
-                    />
+          <div ref={cardBodyRef}>
+            {isSkipped ? (
+              <div className="relative p-3 sm:p-3.5 pr-10 flex items-center gap-3">
+                <div className="min-w-0 flex items-center gap-3">
+                  {stop.img ? (
+                    <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 border border-border/80 bg-soft-beige">
+                      <Image
+                        src={stop.img}
+                        alt={stop.title || ""}
+                        fill
+                        sizes="56px"
+                        loading="lazy"
+                        className="object-cover grayscale opacity-75"
+                      />
+                    </div>
+                  ) : (
+                    <span
+                      className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-soft-beige border border-border/80 text-text-muted flex items-center justify-center shrink-0"
+                      aria-hidden="true"
+                    >
+                      <MapPin className="w-4 h-4" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <h4 className="font-serif text-[15px] sm:text-[16px] leading-snug font-bold line-through text-text-muted">
+                      {stop.title}
+                    </h4>
+                    <p className="text-[11px] sm:text-[11.5px] font-medium text-text-muted mt-0.5 leading-snug">
+                      {t("skippedBadge")}
+                    </p>
                   </div>
-                ) : (
-                  <span
-                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-soft-beige border border-border/80 text-text-muted flex items-center justify-center shrink-0"
-                    aria-hidden="true"
-                  >
-                    <MapPin className="w-4 h-4" />
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <h4 className="font-serif text-[15px] sm:text-[16px] leading-snug font-bold line-through text-text-muted">
-                    {stop.title}
-                  </h4>
-                  <p className="text-[11px] sm:text-[11.5px] font-medium text-text-muted mt-0.5 leading-snug">
-                    {t("skippedBadge")}
-                  </p>
                 </div>
+
+                {canSkip && onToggleSkip && (
+                  <button
+                    type="button"
+                    onClick={onToggleSkip}
+                    aria-pressed={true}
+                    aria-label={t("includeStop")}
+                    title={t("includeStopHint")}
+                    className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white shadow-sm flex items-center justify-center transition-[transform,background-color] duration-150 active:scale-90 cursor-pointer touch-manipulation after:absolute after:-inset-2.5 after:content-[''] focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
+                  </button>
+                )}
               </div>
-
-              {canSkip && onToggleSkip && (
-                <button
-                  type="button"
-                  onClick={onToggleSkip}
-                  aria-pressed={true}
-                  aria-label={t("includeStop")}
-                  title={t("includeStopHint")}
-                  className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-forest-solid hover:bg-forest-solid-hover text-white shadow-sm flex items-center justify-center transition-[transform,background-color] duration-150 active:scale-90 cursor-pointer touch-manipulation after:absolute after:-inset-2.5 after:content-[''] focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
-                >
-                  <Plus className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Active full stop card */}
-        <div
-          aria-hidden={isSkipped}
-          inert={isSkipped}
-          className={`grid transition-[grid-template-rows,opacity] duration-[240ms] ease-[var(--ease-out)] motion-reduce:transition-opacity motion-reduce:duration-100 ${
-            !isSkipped ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
-          }`}
-        >
-          <div className="overflow-hidden min-h-0">
+            ) : (
+              <>
             <div className="relative h-[136px] sm:h-[152px] w-full overflow-hidden bg-soft-beige/40">
               {hasDetails ? (
                 <button
@@ -669,8 +670,10 @@ function CompactStopCard({
             )}
           </AnimatePresence>
         </div>
+              </>
+            )}
           </div>
-        </div>
+        </m.div>
       </article>
     </div>
   );

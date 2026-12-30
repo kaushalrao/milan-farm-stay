@@ -29,56 +29,98 @@ export default function ThemeToggle() {
 
   const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     const nextTheme = isDark ? "light" : "dark";
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const doc = document as Document & {
       startViewTransition?: (cb: () => void) => { ready: Promise<void> };
     };
 
-    if (!doc.startViewTransition) {
-      // Fallback for browsers without View Transitions API
-      if (!shouldReduceMotion) {
-        document.documentElement.classList.add("theme-transitioning");
-        window.setTimeout(() => {
-          document.documentElement.classList.remove("theme-transitioning");
-        }, 250);
+    // Use native View Transitions API on Desktop & Android Chrome for zero-jank GPU circular reveal
+    if (!isIOS && doc.startViewTransition) {
+      if (shouldReduceMotion) {
+        doc.startViewTransition(() => {
+          flushSync(() => setTheme(nextTheme));
+        });
+        return;
       }
-      setTheme(nextTheme);
-      return;
-    }
 
-    if (shouldReduceMotion) {
-      doc.startViewTransition(() => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const maxRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = doc.startViewTransition(() => {
         flushSync(() => setTheme(nextTheme));
+      });
+
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 420,
+            easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
       });
       return;
     }
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
+    // iOS WebKit & legacy browser fallback: scoped crossfade + GPU radial ripple
+    if (!shouldReduceMotion) {
+      document.documentElement.classList.add("theme-transitioning");
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("theme-transitioning");
+      }, 260);
 
-    const transition = doc.startViewTransition(() => {
-      flushSync(() => setTheme(nextTheme));
-    });
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const maxRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      const size = maxRadius * 2;
+      const ripple = document.createElement("div");
+      ripple.setAttribute("aria-hidden", "true");
+      ripple.style.position = "fixed";
+      ripple.style.left = `${x - maxRadius}px`;
+      ripple.style.top = `${y - maxRadius}px`;
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.borderRadius = "9999px";
+      ripple.style.pointerEvents = "none";
+      ripple.style.zIndex = "9999";
+      ripple.style.background =
+        nextTheme === "dark"
+          ? "radial-gradient(circle, rgba(19, 21, 18, 0.28) 0%, rgba(19, 21, 18, 0.08) 60%, transparent 100%)"
+          : "radial-gradient(circle, rgba(245, 242, 233, 0.38) 0%, rgba(245, 242, 233, 0.1) 60%, transparent 100%)";
+      document.body.appendChild(ripple);
 
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${maxRadius}px at ${x}px ${y}px)`,
-          ],
-        },
+      const anim = ripple.animate(
+        [
+          { transform: "scale(0.02)", opacity: 0.9 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
         {
           duration: 420,
           easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-          pseudoElement: "::view-transition-new(root)",
+          fill: "forwards",
         }
       );
-    });
+      anim.onfinish = () => ripple.remove();
+    }
+
+    setTheme(nextTheme);
   };
 
   return (
