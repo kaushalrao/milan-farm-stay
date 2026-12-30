@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   title: "Order Estate Coffee Powder | Milan Farm Stays",
   description:
     "Order authentic, shade-grown Arabica + Chicory filter coffee powder freshly roasted from Milan Farm Stay plantation in Mudigere / Chikmagalur.",
+  openGraph: {
+    title: "Estate Coffee Powder | Milan Farm Stays",
+    description:
+      "Shade-grown Arabica & Robusta filter coffee powder freshly roasted at Milan Farm Stay, Chikmagalur.",
+  },
 };
 
 export default async function OrderCoffeePage() {
