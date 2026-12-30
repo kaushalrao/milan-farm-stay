@@ -77,6 +77,8 @@ export const WEATHER_CONFIG = {
 
 export const STORAGE_KEYS = {
   customerName: "mfs_customerName",
+  coffeeType: "mfs_coffee_type",
+  powderType: "mfs_powder_type",
   meal: "mfs_meal",
   instructions: "mfs_instructions",
   foodCart: "mfs_food_cart_v1",

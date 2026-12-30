@@ -70,7 +70,7 @@ export default function QuantityStepper({
         onClick={onDecrement}
         disabled={!isActive}
         aria-label={`Decrease ${itemLabel}`}
-        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+        className={`relative w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] after:absolute after:-inset-1 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
           isActive
             ? "bg-soft-beige hover:bg-muted text-dark border border-border-strong active:scale-95 shadow-2xs cursor-pointer"
             : "bg-muted text-text-muted/60 border border-border opacity-65 cursor-not-allowed"
@@ -87,7 +87,7 @@ export default function QuantityStepper({
         type="button"
         onClick={onIncrement}
         aria-label={`Increase ${itemLabel}`}
-        className="w-9 h-9 rounded-xl flex items-center justify-center bg-coffee-solid hover:bg-coffee-solid-hover text-coffee-solid-fg shadow-xs active:scale-95 transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
+        className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center bg-coffee-solid hover:bg-coffee-solid-hover text-coffee-solid-fg shadow-xs active:scale-95 transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] cursor-pointer font-bold after:absolute after:-inset-1 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
       >
         <Plus className="w-4 h-4 stroke-[2.5]" />
       </button>
