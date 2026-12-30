@@ -338,22 +338,18 @@ export default function CoffeeOrderForm() {
               }`}
             aria-label="Select Coffee Type"
           >
-            <div className="flex items-start justify-between gap-3 mb-3.5">
-              <div className="flex items-start gap-2.5 min-w-0">
-                <span className="mt-0.5 w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="mb-3.5">
+            <div className="flex items-center justify-between gap-2 min-h-[28px]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
                   1
                 </span>
-                <div className="min-w-0">
-                  <h3 className="text-lg sm:text-xl font-serif font-bold text-dark leading-tight">
-                    {t("selectCoffeeType")}
-                  </h3>
-                  <p className="text-xs text-text-muted mt-0.5 leading-snug">
-                    {t("selectCoffeeTypeSubtitle")}
-                  </p>
-                </div>
+                <h3 className="text-[17px] sm:text-xl font-serif font-bold text-dark leading-tight truncate">
+                  {t("selectCoffeeType")}
+                </h3>
               </div>
               {selectedCoffeeType && (
-                <span className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-success bg-success-soft/80 border border-success-border px-2.5 py-1 rounded-full shrink-0 max-w-[145px] truncate">
+                <span className="inline-flex items-center gap-1 text-[11px] sm:text-[11.5px] font-semibold text-success bg-success-soft/80 border border-success-border px-2 sm:px-2.5 py-0.5 rounded-full shrink-0 max-w-[135px] sm:max-w-[185px]">
                   <Check className="w-3 h-3 stroke-[2.75] shrink-0" aria-hidden="true" />
                   <span className="truncate">
                     {coffeeOptionCards.find((c) => c.id === selectedCoffeeType)?.title}
@@ -361,6 +357,10 @@ export default function CoffeeOrderForm() {
                 </span>
               )}
             </div>
+            <p className="text-xs text-text-muted mt-0.5 pl-[34px] leading-snug">
+              {t("selectCoffeeTypeSubtitle")}
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Coffee Blend Type">
             {coffeeOptionCards.map((card) => {
@@ -427,28 +427,28 @@ export default function CoffeeOrderForm() {
                         }`}
                       aria-label="Select Powder Type"
                     >
-                      <div className="flex items-start justify-between gap-3 mb-3.5">
-                        <div className="flex items-start gap-2.5 min-w-0">
-                          <span className="mt-0.5 w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
-                            2
-                          </span>
-                          <div className="min-w-0">
-                            <h3 className="text-lg sm:text-xl font-serif font-bold text-dark leading-tight">
+                      <div className="mb-3.5">
+                        <div className="flex items-center justify-between gap-2 min-h-[28px]">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
+                              2
+                            </span>
+                            <h3 className="text-[17px] sm:text-xl font-serif font-bold text-dark leading-tight truncate">
                               {t("selectPowderType")}
                             </h3>
-                            <p className="text-xs text-text-muted mt-0.5 leading-snug">
-                              {t("selectPowderTypeSubtitle")}
-                            </p>
                           </div>
-                        </div>
-                        {selectedPowderType && (
-                          <span className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-success bg-success-soft/80 border border-success-border px-2.5 py-1 rounded-full shrink-0 max-w-[155px] truncate">
-                            <Check className="w-3 h-3 stroke-[2.75] shrink-0" aria-hidden="true" />
-                            <span className="truncate">
-                              {powderOptionCards.find((c) => c.id === selectedPowderType)?.title}
+                          {selectedPowderType && (
+                            <span className="inline-flex items-center gap-1 text-[11px] sm:text-[11.5px] font-semibold text-success bg-success-soft/80 border border-success-border px-2 sm:px-2.5 py-0.5 rounded-full shrink-0 max-w-[135px] sm:max-w-[185px]">
+                              <Check className="w-3 h-3 stroke-[2.75] shrink-0" aria-hidden="true" />
+                              <span className="truncate">
+                                {powderOptionCards.find((c) => c.id === selectedPowderType)?.title}
+                              </span>
                             </span>
-                          </span>
-                        )}
+                          )}
+                        </div>
+                        <p className="text-xs text-text-muted mt-0.5 pl-[34px] leading-snug">
+                          {t("selectPowderTypeSubtitle")}
+                        </p>
                       </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5" role="radiogroup" aria-label="Powder Grind Type">
@@ -516,31 +516,31 @@ export default function CoffeeOrderForm() {
                                   }`}
                                 aria-label="Pack size and quantity selection"
                               >
-                                <div className="flex items-start justify-between gap-3 mb-4">
-                                  <div className="flex items-start gap-2.5 min-w-0">
-                                    <span className="mt-0.5 w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
-                                      3
-                                    </span>
-                                    <div className="min-w-0">
-                                      <h3 className="text-lg sm:text-xl font-serif font-bold text-dark leading-tight">
+                                <div className="mb-4">
+                                  <div className="flex items-center justify-between gap-2 min-h-[28px]">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <span className="w-6 h-6 rounded-full bg-coffee-solid text-coffee-solid-fg text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
+                                        3
+                                      </span>
+                                      <h3 className="text-[17px] sm:text-xl font-serif font-bold text-dark leading-tight truncate">
                                         {t("selectQuantity")}
                                       </h3>
-                                      <p className="text-xs text-text-muted mt-0.5">
-                                        {selectedCoffeeType && selectedPowderType ? (
-                                          <span className="inline-flex items-center gap-1.5 bg-coffee-soft text-coffee border border-coffee-border px-2 py-0.5 rounded-md font-semibold text-[11px]">
-                                            {selectedCoffeeType === "arabica" ? "Arabica 80/20" : "Robusta 80/20"} • {selectedPowderType === "filter" ? "Filter Grind" : "Nice Grind"}
-                                          </span>
-                                        ) : (
-                                          <span>{t("selectPackSizesPrompt")}</span>
-                                        )}
-                                      </p>
                                     </div>
+                                    {totalItemsCount > 0 && (
+                                      <span className="text-[11px] sm:text-xs font-bold text-text-secondary bg-soft-beige px-2.5 py-0.5 rounded-full border border-border shrink-0">
+                                        {t("packCount", { count: totalItemsCount })}
+                                      </span>
+                                    )}
                                   </div>
-                                  {totalItemsCount > 0 && (
-                                    <span className="mt-0.5 text-xs font-bold text-text-secondary bg-soft-beige px-2.5 py-1 rounded-full border border-border shrink-0">
-                                      {t("packCount", { count: totalItemsCount })}
-                                    </span>
-                                  )}
+                                  <p className="text-xs text-text-muted mt-0.5 pl-[34px] leading-snug">
+                                    {selectedCoffeeType && selectedPowderType ? (
+                                      <span className="inline-flex items-center gap-1.5 bg-coffee-soft text-coffee border border-coffee-border px-2 py-0.5 rounded-md font-semibold text-[11px]">
+                                        {selectedCoffeeType === "arabica" ? "Arabica 80/20" : "Robusta 80/20"} • {selectedPowderType === "filter" ? "Filter Grind" : "Nice Grind"}
+                                      </span>
+                                    ) : (
+                                      <span>{t("selectPackSizesPrompt")}</span>
+                                    )}
+                                  </p>
                                 </div>
 
                                       <div className="grid grid-cols-1 gap-3.5">
