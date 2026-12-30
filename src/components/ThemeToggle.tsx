@@ -75,12 +75,12 @@ export default function ThemeToggle() {
       return;
     }
 
-    // iOS WebKit & legacy browser fallback: scoped crossfade + GPU radial ripple
+    // iOS WebKit & legacy browser fallback: flush transition class before toggling .dark so WebKit interpolates
     if (!shouldReduceMotion) {
       document.documentElement.classList.add("theme-transitioning");
       window.setTimeout(() => {
         document.documentElement.classList.remove("theme-transitioning");
-      }, 260);
+      }, 320);
 
       const rect = e.currentTarget.getBoundingClientRect();
       const x = rect.left + rect.width / 2;
@@ -100,24 +100,26 @@ export default function ThemeToggle() {
       ripple.style.borderRadius = "9999px";
       ripple.style.pointerEvents = "none";
       ripple.style.zIndex = "9999";
+      ripple.style.willChange = "transform, opacity";
+      ripple.style.transform = "scale(0.02)";
+      ripple.style.opacity = "0.95";
       ripple.style.background =
         nextTheme === "dark"
-          ? "radial-gradient(circle, rgba(19, 21, 18, 0.28) 0%, rgba(19, 21, 18, 0.08) 60%, transparent 100%)"
-          : "radial-gradient(circle, rgba(245, 242, 233, 0.38) 0%, rgba(245, 242, 233, 0.1) 60%, transparent 100%)";
+          ? "radial-gradient(circle, rgba(19, 21, 18, 0.48) 0%, rgba(19, 21, 18, 0.18) 60%, transparent 100%)"
+          : "radial-gradient(circle, rgba(245, 242, 233, 0.58) 0%, rgba(245, 242, 233, 0.22) 60%, transparent 100%)";
       document.body.appendChild(ripple);
 
-      const anim = ripple.animate(
-        [
-          { transform: "scale(0.02)", opacity: 0.9 },
-          { transform: "scale(1)", opacity: 0 },
-        ],
-        {
-          duration: 420,
-          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-          fill: "forwards",
-        }
-      );
-      anim.onfinish = () => ripple.remove();
+      // Flush layout & switch theme on next frame so iOS WebKit has a "before" frame to transition from
+      void ripple.offsetWidth;
+      window.requestAnimationFrame(() => {
+        setTheme(nextTheme);
+        ripple.style.transition =
+          "transform 420ms cubic-bezier(0.23, 1, 0.32, 1), opacity 420ms cubic-bezier(0.23, 1, 0.32, 1)";
+        ripple.style.transform = "scale(1)";
+        ripple.style.opacity = "0";
+      });
+      window.setTimeout(() => ripple.remove(), 460);
+      return;
     }
 
     setTheme(nextTheme);
