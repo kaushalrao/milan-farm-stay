@@ -548,3 +548,23 @@ select option {
     animation: searchHighlightPulseReduced 1.8s ease-out forwards !important;
   }
 }
+
+/* Whole-page circular reveal for View Transitions API (ThemeToggle) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+}
+
+/* Fallback smooth theme crossfade for browsers without View Transitions API */
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out), border-color 220ms var(--ease-out) !important;
+}
