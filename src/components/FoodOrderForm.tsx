@@ -1051,23 +1051,17 @@ export default function FoodOrderForm() {
             )}
 
             {/* Expandable Cart Drawer */}
-            <div
-              id="food-cart-drawer"
-              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[var(--ease-out)] ${
-                isCartOpen && cartEntries.length > 0
-                  ? "grid-rows-[1fr] opacity-100"
-                  : "grid-rows-[0fr] opacity-0 pointer-events-none"
-              }`}
-              aria-hidden={!(isCartOpen && cartEntries.length > 0)}
-            >
-              <div className="overflow-hidden min-h-0">
-                <div
-                  className={`pt-0.5 pb-3 border-b border-border ${
-                    isCartOpen && cartEntries.length > 0
-                      ? "max-h-[540px] overflow-y-auto overscroll-contain"
-                      : ""
-                  }`}
+            <AnimatePresence initial={false}>
+              {isCartOpen && cartEntries.length > 0 && (
+                <m.div
+                  id="food-cart-drawer"
+                  initial={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  animate={shouldReduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  transition={{ duration: shouldReduceMotion ? 0.08 : 0.22, ease: [0.23, 1, 0.32, 1] }}
+                  className="overflow-hidden"
                 >
+                  <div className="pt-0.5 pb-3 border-b border-border max-h-[540px] overflow-y-auto overscroll-contain">
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div className="flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-forest-text" aria-hidden="true" />
@@ -1166,9 +1160,10 @@ export default function FoodOrderForm() {
                     className="w-full bg-soft-beige/80 rounded-2xl p-3 text-sm border border-control-border focus:outline-none focus:bg-warm-white focus:border-forest-text focus:ring-2 focus:ring-forest-text/15 resize-none text-text-main placeholder:text-text-muted transition-all"
                   />
                 </div>
-              </div>
-              </div>
-            </div>
+                  </div>
+                </m.div>
+              )}
+            </AnimatePresence>
 
             {/* Bottom Bar (Always visible) */}
             <div className="flex items-center justify-between gap-2 sm:gap-3">

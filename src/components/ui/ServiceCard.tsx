@@ -225,11 +225,13 @@ export default function ServiceCard({
           <AnimatePresence initial={false}>
             {isExpanded && (
               <m.div
-                initial={{ height: 0, opacity: 0, marginTop: 0 }}
-                animate={{ height: "auto", opacity: 1, marginTop: 12 }}
-                exit={{ height: 0, opacity: 0, marginTop: 0 }}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                 className="relative z-10 overflow-hidden w-full"
               >
+                <div className="pt-3">
                 {mobileContent || (
                   <div className={`${styles.mobilePanel} p-3.5 rounded-xl mb-1 backdrop-blur-sm`}>
                     <ul className="space-y-2.5">
@@ -264,6 +266,7 @@ export default function ServiceCard({
                     </ul>
                   </div>
                 )}
+                </div>
               </m.div>
             )}
           </AnimatePresence>
