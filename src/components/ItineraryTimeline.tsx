@@ -312,11 +312,7 @@ function CompactStopCard({
       className="relative mb-4 group stop-card scroll-mt-40"
       data-stop-title={stop.title}
     >
-      <m.article
-        layout={shouldReduceMotion ? false : "size"}
-        transition={{
-          layout: { duration: shouldReduceMotion ? 0 : 0.24, ease: [0.23, 1, 0.32, 1] },
-        }}
+      <article
         className={`relative @container rounded-2xl overflow-hidden transition-[box-shadow,border-color,background-color] duration-200 border ${
           isSkipped
             ? "bg-subtle/80 border-dashed border-border-strong shadow-none"
@@ -325,16 +321,16 @@ function CompactStopCard({
               : "bg-warm-white border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-border-strong hover:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.09)]"
         }`}
       >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {isSkipped ? (
-            <m.div
-              key="skipped"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-              transition={{ duration: shouldReduceMotion ? 0.08 : 0.18, ease: [0.23, 1, 0.32, 1] }}
-              className="relative p-3 sm:p-3.5 pr-10 flex items-center gap-3"
-            >
+        {/* Skipped compact row — CSS grid-template-rows works smoothly on iOS Safari & Android Chrome */}
+        <div
+          aria-hidden={!isSkipped}
+          inert={!isSkipped}
+          className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[var(--ease-out)] motion-reduce:transition-opacity motion-reduce:duration-100 ${
+            isSkipped ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+          }`}
+        >
+          <div className="overflow-hidden min-h-0">
+            <div className="relative p-3 sm:p-3.5 pr-10 flex items-center gap-3">
               <div className="min-w-0 flex items-center gap-3">
                 {stop.img ? (
                   <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 border border-border/80 bg-soft-beige">
@@ -377,15 +373,19 @@ function CompactStopCard({
                   <Plus className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
                 </button>
               )}
-            </m.div>
-          ) : (
-            <m.div
-              key="active"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-              transition={{ duration: shouldReduceMotion ? 0.08 : 0.2, ease: [0.23, 1, 0.32, 1] }}
-            >
+            </div>
+          </div>
+        </div>
+
+        {/* Active full stop card */}
+        <div
+          aria-hidden={isSkipped}
+          inert={isSkipped}
+          className={`grid transition-[grid-template-rows,opacity] duration-[240ms] ease-[var(--ease-out)] motion-reduce:transition-opacity motion-reduce:duration-100 ${
+            !isSkipped ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+          }`}
+        >
+          <div className="overflow-hidden min-h-0">
             <div className="relative h-[136px] sm:h-[152px] w-full overflow-hidden bg-soft-beige/40">
               {hasDetails ? (
                 <button
@@ -669,10 +669,9 @@ function CompactStopCard({
             )}
           </AnimatePresence>
         </div>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </m.article>
+          </div>
+        </div>
+      </article>
     </div>
   );
 }
