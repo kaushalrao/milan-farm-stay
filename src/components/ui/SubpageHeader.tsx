@@ -44,11 +44,34 @@ export default function SubpageHeader({
   const router = useRouter();
 
   const handleBack = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push(backHref);
+    if (typeof window !== "undefined") {
+      let hasSameOriginReferrer = false;
+      try {
+        hasSameOriginReferrer =
+          Boolean(document.referrer) &&
+          new URL(document.referrer).origin === window.location.origin;
+      } catch {
+        hasSameOriginReferrer = false;
+      }
+
+      const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0] as
+        | PerformanceNavigationTiming
+        | undefined;
+      let navigatedWithinSpa = false;
+      if (navEntry?.name) {
+        try {
+          navigatedWithinSpa = new URL(navEntry.name).pathname !== window.location.pathname;
+        } catch {
+          navigatedWithinSpa = false;
+        }
+      }
+
+      if (window.history.length > 1 && (hasSameOriginReferrer || navigatedWithinSpa)) {
+        router.back();
+        return;
+      }
     }
+    router.push(backHref);
   };
 
   return (
