@@ -372,43 +372,44 @@ export default function CoffeeOrderForm() {
                   onClick={() => setSelectedCoffeeType(card.id)}
                   role="radio"
                   aria-checked={isSelected}
-                  className={`group relative overflow-hidden rounded-2xl text-left cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] active:scale-[0.99] border flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                  className={`group relative overflow-hidden rounded-2xl text-left cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] active:scale-[0.99] border flex flex-row sm:flex-col items-stretch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                     isSelected
                       ? "bg-warm-white border-2 border-coffee shadow-md ring-2 ring-coffee/15"
                       : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-soft-beige border-b border-border/60">
+                  <div className="relative w-28 sm:w-full shrink-0 min-h-[108px] sm:min-h-0 sm:aspect-[4/3] overflow-hidden bg-soft-beige border-r sm:border-r-0 sm:border-b border-border/60">
                     <Image
                       src={card.image}
                       alt={card.title}
                       fill
-                      sizes="(max-width: 640px) 100vw, 320px"
-                      className="object-cover transition-transform duration-300 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
+                      sizes="(max-width: 640px) 112px, 320px"
+                      className="object-cover object-[38%_50%] sm:object-center transition-transform duration-300 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
                     />
-                    <div
-                      aria-hidden="true"
-                      className={`absolute top-2.5 right-2.5 w-6 h-6 rounded-full flex items-center justify-center transition-[transform,background-color,border-color,box-shadow] duration-150 ${
-                        isSelected
-                          ? "bg-coffee-solid text-coffee-solid-fg ring-2 ring-warm-white shadow-md scale-105"
-                          : "bg-black/25 border-2 border-white/85 backdrop-blur-xs group-hover:bg-black/35"
-                      }`}
-                    >
-                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                    </div>
                   </div>
 
-                  <div className="p-4 flex flex-col gap-1.5 w-full">
+                  <div
+                    aria-hidden="true"
+                    className={`absolute top-2.5 right-2.5 z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center transition-[transform,background-color,border-color,box-shadow] duration-150 ${
+                      isSelected
+                        ? "bg-coffee-solid text-coffee-solid-fg sm:ring-2 sm:ring-warm-white shadow-sm sm:shadow-md scale-105"
+                        : "border-2 border-border-strong sm:bg-black/25 sm:border-white/85 sm:backdrop-blur-xs sm:group-hover:bg-black/35"
+                    }`}
+                  >
+                    {isSelected && <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[3]" />}
+                  </div>
+
+                  <div className="p-3 sm:p-4 pr-9 sm:pr-4 flex flex-col justify-center gap-1 sm:gap-1.5 min-w-0 flex-1 w-full">
                     <div>
-                      <h4 className="text-lg sm:text-xl font-serif font-bold text-dark leading-snug">
+                      <h4 className="text-[16px] sm:text-xl font-serif font-bold text-dark leading-snug">
                         {card.title}
                       </h4>
-                      <p className="text-xs font-semibold text-coffee mt-0.5 tabular-nums">
+                      <p className="text-[11.5px] sm:text-xs font-semibold text-coffee mt-0.5 tabular-nums">
                         {card.ratio} · {t("fromPrice", { price: card.startingPrice })}
                       </p>
                     </div>
 
-                    <p className="text-xs text-text-secondary leading-relaxed">
+                    <p className="text-[11.5px] sm:text-xs text-text-secondary leading-snug sm:leading-relaxed">
                       {card.desc}
                     </p>
                   </div>
@@ -461,43 +462,44 @@ export default function CoffeeOrderForm() {
                   onClick={() => setSelectedPowderType(card.id)}
                   role="radio"
                   aria-checked={isSelected}
-                  className={`group relative overflow-hidden rounded-2xl text-left cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] active:scale-[0.99] border flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
+                  className={`group relative overflow-hidden rounded-2xl text-left cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] active:scale-[0.99] border flex flex-row sm:flex-col items-stretch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee ${
                     isSelected
                       ? "bg-warm-white border-2 border-coffee shadow-md ring-2 ring-coffee/15"
                       : "bg-warm-white border border-border hover:border-coffee/50 hover:shadow-sm"
                   }`}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-soft-beige border-b border-border/60">
+                  <div className="relative w-28 sm:w-full shrink-0 min-h-[108px] sm:min-h-0 sm:aspect-[4/3] overflow-hidden bg-soft-beige border-r sm:border-r-0 sm:border-b border-border/60">
                     <Image
                       src={card.image}
                       alt={card.title}
                       fill
-                      sizes="(max-width: 640px) 100vw, 320px"
+                      sizes="(max-width: 640px) 112px, 320px"
                       className="object-cover transition-transform duration-300 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
                     />
-                    <div
-                      aria-hidden="true"
-                      className={`absolute top-2.5 right-2.5 w-6 h-6 rounded-full flex items-center justify-center transition-[transform,background-color,border-color,box-shadow] duration-150 ${
-                        isSelected
-                          ? "bg-coffee-solid text-coffee-solid-fg ring-2 ring-warm-white shadow-md scale-105"
-                          : "bg-black/25 border-2 border-white/85 backdrop-blur-xs group-hover:bg-black/35"
-                      }`}
-                    >
-                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                    </div>
                   </div>
 
-                  <div className="p-4 flex flex-col gap-1.5 w-full">
+                  <div
+                    aria-hidden="true"
+                    className={`absolute top-2.5 right-2.5 z-10 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center transition-[transform,background-color,border-color,box-shadow] duration-150 ${
+                      isSelected
+                        ? "bg-coffee-solid text-coffee-solid-fg sm:ring-2 sm:ring-warm-white shadow-sm sm:shadow-md scale-105"
+                        : "border-2 border-border-strong sm:bg-black/25 sm:border-white/85 sm:backdrop-blur-xs sm:group-hover:bg-black/35"
+                    }`}
+                  >
+                    {isSelected && <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[3]" />}
+                  </div>
+
+                  <div className="p-3 sm:p-4 pr-9 sm:pr-4 flex flex-col justify-center gap-1 sm:gap-1.5 min-w-0 flex-1 w-full">
                     <div>
-                      <h4 className="text-base sm:text-lg font-serif font-bold text-dark leading-snug">
+                      <h4 className="text-[15px] sm:text-lg font-serif font-bold text-dark leading-snug">
                         {card.title}
                       </h4>
-                      <p className="text-xs font-semibold text-coffee mt-0.5">
+                      <p className="text-[11.5px] sm:text-xs font-semibold text-coffee mt-0.5">
                         {card.subtitle}
                       </p>
                     </div>
 
-                    <p className="text-xs text-text-secondary leading-relaxed">
+                    <p className="text-[11.5px] sm:text-xs text-text-secondary leading-snug sm:leading-relaxed">
                       {card.desc}
                     </p>
                   </div>
