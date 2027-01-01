@@ -115,7 +115,7 @@ export default function PageShareButton({
       try {
         await navigator.share({
           title: pageInfo.title,
-          text: pageInfo.shareText(activeUrl),
+          text: pageInfo.shareText("").trim(),
           url: activeUrl,
         });
         setIsOpen(false);
