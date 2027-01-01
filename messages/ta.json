@@ -1220,7 +1220,7 @@
     "pillClear": "பாதைகள் தெளிவாக உள்ளன",
     "pillOffline": "ஆஃப்லைன்",
     "stopNoticeTap": "அறிவிப்பிற்கு தட்டவும்",
-    "severityClosed": "மூடப்பட்டது / தடைசெய்யப்பட்டது",
+    "severityClosed": "பயண எச்சரிக்கை",
     "severityWarning": "எச்சரிக்கை / தாமதம்",
     "severityInfo": "பயண அறிவிப்பு",
     "dayBadge": "நாள் {day}",

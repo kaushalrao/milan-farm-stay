@@ -53,17 +53,17 @@ export default function StayDirectory() {
               aria-hidden="true"
             />
 
-            {/* Top-Center Brand Emblem Overlay */}
-            <div className="absolute top-4 sm:top-6 inset-x-0 flex justify-center z-10 pointer-events-none">
-              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-black/45 backdrop-blur-md border border-white/15 shadow-md">
+            {/* Full-Width Top Gradient Header with Centered Brand Logo */}
+            <div className="absolute inset-x-0 top-0 z-10 pointer-events-none bg-gradient-to-b from-black/80 via-black/45 to-transparent pt-5 pb-12 px-5 flex items-center justify-center">
+              <div className="flex items-center gap-2.5">
                 <Image
                   src="/images/logo-emblem-dark.png"
                   alt="Milan Farm Stay"
-                  width={32}
-                  height={32}
-                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+                  width={36}
+                  height={36}
+                  className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 drop-shadow-sm"
                 />
-                <span className="font-serif text-xs sm:text-sm font-semibold text-white tracking-tight pr-0.5">
+                <span className="font-serif text-sm sm:text-base font-semibold text-white tracking-wide drop-shadow-sm">
                   Milan Farm Stay
                 </span>
               </div>
