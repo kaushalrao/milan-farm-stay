@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Plus_Jakarta_Sans, Newsreader } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
 import { SerwistProvider } from "@serwist/turbopack/react";
@@ -13,14 +13,16 @@ import { omitMessages } from "@/i18n/messages";
 import "../styles/phosphor.css";
 import "./globals.css";
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const playfair = Playfair_Display({
+const newsreader = Newsreader({
   variable: "--font-serif",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -63,7 +65,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${playfair.variable} scroll-smooth antialiased`}
+      className={`${plusJakarta.variable} ${newsreader.variable} scroll-smooth antialiased`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import TripCards from "@/components/TripCards";
@@ -15,6 +16,70 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { CONTACTS } from "@/config/site";
 import { useTranslations } from "next-intl";
+
+const ITINERARY_META: Record<string, { title: string; description: string }> = {
+  "1": {
+    title: "Day 1: The Road Trip | Milan Farm Stays",
+    description: "8 Stops · 265 km · ~6 hrs — Bangalore to Milan Farm Stays scenic NH75 drive, Belur & Yagachi stops.",
+  },
+  "2": {
+    title: "Day 2: Chikmagalur Adventure | Milan Farm Stays",
+    description: "6 Stops · 90 km · 8 hrs — Mullayanagiri Peak, Baba Budangiri, Jhari Waterfalls & Hirekolale Lake.",
+  },
+  "3": {
+    title: "Day 3: Mudigere Exploration | Milan Farm Stays",
+    description: "3 Stops · 70 km — Devaramane Viewpoint, Bettada Bhairaveshwara & heritage Malnad coffee trails.",
+  },
+  "4": {
+    title: "Day 4: Kalasa & Kelagur Route | Milan Farm Stays",
+    description: "5 Stops · 110 km — Kelagur Tea Estate, Horanadu Annapoorneshwari Temple & hanging bridge.",
+  },
+  "5": {
+    title: "Chikmagalur Treks | Milan Farm Stays",
+    description: "3 Curated Trails — Netravati Peak, Kudremukh & Bandaje Falls with trailheads, permits & elevation.",
+  },
+};
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ day?: string; trip?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const dayId = params.day || params.trip;
+  const meta = dayId ? ITINERARY_META[dayId] : undefined;
+
+  if (!meta || !dayId) {
+    return {};
+  }
+
+  const ogImageUrl = `/api/og/itinerary?day=${dayId}`;
+  return {
+    title: meta.title,
+    description: meta.description,
+    openGraph: {
+      title: meta.title,
+      description: meta.description,
+      url: `/?day=${dayId}`,
+      type: "website",
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: meta.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: meta.title,
+      description: meta.description,
+      images: [ogImageUrl],
+    },
+  };
+}
 
 export default function Home() {
   const t = useTranslations("Page");

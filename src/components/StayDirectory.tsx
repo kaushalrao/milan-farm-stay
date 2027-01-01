@@ -53,6 +53,22 @@ export default function StayDirectory() {
               aria-hidden="true"
             />
 
+            {/* Top-Right Brand Emblem Overlay */}
+            <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 pointer-events-none">
+              <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-black/45 backdrop-blur-md border border-white/15 shadow-md">
+                <Image
+                  src="/images/logo-emblem-dark.png"
+                  alt="Milan Farm Stays"
+                  width={32}
+                  height={32}
+                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+                />
+                <span className="font-serif text-xs sm:text-sm font-semibold text-white tracking-tight pr-0.5">
+                  Milan Farm Stays
+                </span>
+              </div>
+            </div>
+
             <div className="relative z-10 p-5 sm:p-8 lg:p-10 mt-auto">
               <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold text-white mb-2 tracking-tight max-w-2xl">
                 {t("heroTitle")}

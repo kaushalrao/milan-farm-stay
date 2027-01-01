@@ -343,18 +343,18 @@ export default function TravelAdvisorySheet({
             return (
               <article
                 key={item.id}
-                className="rounded-2xl border border-border/80 bg-warm-white p-4 sm:p-5 space-y-3 shadow-[0_1px_3px_rgba(30,29,26,0.04)]"
+                className="rounded-2xl border border-border bg-warm-white p-4 sm:p-5 space-y-3.5 shadow-xs"
               >
-                {/* Clean Status & Route Header */}
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                {/* Top Meta Row: Severity Pill & Category Chip */}
+                <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${SEVERITY_BADGE_CLASSES[item.severity]}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${SEVERITY_BADGE_CLASSES[item.severity]}`}
                   >
                     <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
                     <span>{severityLabel}</span>
                   </span>
 
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-soft-beige text-text-secondary border border-border/70">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-soft-beige text-text-secondary border border-border/70">
                     {category === "trek-safari" ? (
                       <Footprints className="w-3 h-3 text-forest-text shrink-0" aria-hidden="true" />
                     ) : category === "weather" ? (
@@ -364,22 +364,22 @@ export default function TravelAdvisorySheet({
                     )}
                     <span>{categoryLabel}</span>
                   </span>
-
-                  <span className="text-[12px] font-medium text-text-secondary">
-                    {item.affectedDays.length > 0 && item.affectedDays.length <= 3 && (
-                      <span className="text-text-muted">
-                        {item.affectedDays.map((d) => t("dayBadge", { day: d })).join(" · ")} ·{" "}
-                      </span>
-                    )}
-                    <span className="text-dark font-semibold">{t(item.corridorLabelKey)}</span>
-                  </span>
                 </div>
 
-                {/* Headline & Non-Redundant Summary */}
+                {/* Corridor Eyebrow, Headline & Source Meta */}
                 <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="font-semibold text-dark">{t(item.corridorLabelKey)}</span>
+                    {item.affectedDays.length > 0 && item.affectedDays.length <= 3 && (
+                      <span className="text-text-muted">
+                        · {item.affectedDays.map((d) => t("dayBadge", { day: d })).join(" · ")}
+                      </span>
+                    )}
+                  </div>
+
                   <h3
                     lang={item.lang}
-                    className="font-serif text-[16px] sm:text-[17px] font-semibold text-dark leading-[1.35] tracking-[-0.01em]"
+                    className="font-serif text-[17px] sm:text-[18px] font-semibold text-dark leading-[1.35] tracking-[-0.01em]"
                   >
                     {cleanTitle}
                   </h3>
@@ -390,7 +390,7 @@ export default function TravelAdvisorySheet({
                     </p>
                   )}
 
-                  <p className="text-[11.5px] text-text-muted">
+                  <p className="text-xs text-text-muted pt-0.5">
                     {item.sourceName}
                     {age ? ` · ${t("ageAgo", { age })}` : ""}
                     {" · "}
@@ -398,21 +398,21 @@ export default function TravelAdvisorySheet({
                   </p>
                 </div>
 
-                {/* Quiet Alternative Suggestion */}
-                <div className="rounded-xl bg-soft-beige/60 px-3.5 py-2.5 flex items-start gap-2.5 text-[12px] text-text-secondary leading-relaxed">
-                  <Route className="w-3.5 h-3.5 text-forest-text shrink-0 mt-0.5" aria-hidden="true" />
+                {/* Alternative Suggestion Callout */}
+                <div className="rounded-xl bg-soft-beige/75 border border-border/70 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-text-secondary leading-relaxed">
+                  <Route className="w-4 h-4 text-forest-text shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{t(getAlternativeHintKey(item.corridorId))}</span>
                 </div>
 
-                {/* Action Footer */}
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+                {/* Balanced Action Footer */}
+                <div className="pt-1 flex items-center gap-2.5">
                   <a
                     href={buildWhatsAppUrl(item)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-white text-[12px] font-semibold transition-colors shadow-xs"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl bg-whatsapp hover:bg-whatsapp-hover text-white text-xs sm:text-[13px] font-semibold transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
                   >
-                    <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{t("confirmWithHost")}</span>
                   </a>
 
@@ -421,10 +421,10 @@ export default function TravelAdvisorySheet({
                       href={item.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-full text-[12px] font-medium text-text-secondary hover:text-dark hover:bg-soft-beige/70 transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-dark bg-soft-beige hover:bg-muted border border-border transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-text"
                     >
                       <span>{t("readSource")}</span>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <ExternalLink className="w-3.5 h-3.5 text-text-muted shrink-0" aria-hidden="true" />
                     </a>
                   )}
                 </div>
