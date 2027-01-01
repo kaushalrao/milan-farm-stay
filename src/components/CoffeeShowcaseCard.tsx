@@ -10,8 +10,7 @@ export default function CoffeeShowcaseCard() {
   return (
     <ServiceCard
       id="coffee-showcase-card"
-      tone="coffee"
-      watermarkIcon="ph-coffee"
+      tone="default"
       icon={<i className="ph-fill ph-coffee" aria-hidden="true" />}
       title={t("coffeeCardTitle")}
       subtitleIcon="ph-plant"

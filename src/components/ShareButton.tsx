@@ -13,26 +13,25 @@ export default function ShareButton() {
       <div className="container mx-auto max-w-5xl lg:max-w-7xl relative">
         <SectionHeading title={t("shareGuide")} as="h3" size="md" className="mb-4 md:mb-5" />
 
-        <div className="bg-warm-white/95 backdrop-blur-md border border-success-border rounded-[1.5rem] p-5 md:p-6 shadow-md relative overflow-hidden flex flex-col md:flex-row items-center gap-4 md:gap-6">
-          <i className="ph-fill ph-paper-plane-tilt absolute -top-4 -right-4 text-[120px] text-success/[0.04] rotate-[-15deg] pointer-events-none"></i>
-          
-          <div className="hidden md:flex w-14 h-14 shrink-0 bg-success-soft rounded-2xl items-center justify-center text-success text-2xl shadow-sm border border-success-border">
-            <i className="ph-fill ph-share-network"></i>
-          </div>
+        <div className="bg-warm-white border border-border rounded-2xl md:rounded-3xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3.5 md:gap-5">
+          <div className="flex items-center gap-3.5 min-w-0 flex-1">
+            <div className="w-10 h-10 md:w-12 md:h-12 shrink-0 bg-soft-beige rounded-full flex items-center justify-center text-dark text-lg md:text-xl border border-border">
+              <i className="ph-fill ph-share-network" aria-hidden="true"></i>
+            </div>
 
-          <div className="flex-1 text-center md:text-left relative z-10">
-            <p className="text-text-secondary text-[15px] md:text-base leading-snug">
+            <p className="text-text-secondary text-xs sm:text-sm leading-relaxed">
               {t("description")}
             </p>
           </div>
-          
+
           <a
             href={whatsappLink}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center justify-center gap-2 w-full md:w-auto px-6 md:px-8 py-3.5 bg-whatsapp text-white rounded-xl font-semibold text-[17px] transition-all hover:bg-whatsapp-hover hover:-translate-y-0.5 shadow-md shadow-whatsapp/25 hover:shadow-lg relative z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
+            className="inline-flex shrink-0 items-center justify-center gap-2 w-full md:w-auto min-h-[44px] px-5 py-2.5 bg-whatsapp hover:bg-whatsapp-hover text-white rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
           >
-            <i className="ph-fill ph-whatsapp-logo text-[22px]"></i> {t("shareOnWhatsapp")}
+            <i className="ph-fill ph-whatsapp-logo text-base sm:text-lg" aria-hidden="true"></i>
+            <span>{t("shareOnWhatsapp")}</span>
           </a>
         </div>
       </div>
