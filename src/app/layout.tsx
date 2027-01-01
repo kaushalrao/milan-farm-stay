@@ -31,8 +31,8 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Milan Farm Stays | Guest Itinerary",
-  description: "Curated road trips, hidden gems & unforgettable coffee estate experiences at Milan Farm Stays.",
+  title: "Milan Farm Stay | Guest Itinerary",
+  description: "Curated road trips, hidden gems & unforgettable coffee estate experiences at Milan Farm Stay.",
   manifest: "/manifest.json",
   icons: {
     icon: [

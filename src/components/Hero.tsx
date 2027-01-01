@@ -52,7 +52,7 @@ export default function Hero() {
                   {/* Light mode: Charcoal logo emblem */}
                   <Image
                     src="/images/logo-emblem.png"
-                    alt="Milan Farm Stays Logo"
+                    alt="Milan Farm Stay Logo"
                     width={80}
                     height={80}
                     className="w-full h-full object-contain dark:hidden"
@@ -60,7 +60,7 @@ export default function Hero() {
                   {/* Dark mode: White logo emblem */}
                   <Image
                     src="/images/logo-emblem-dark.png"
-                    alt="Milan Farm Stays Logo"
+                    alt="Milan Farm Stay Logo"
                     width={80}
                     height={80}
                     className="w-full h-full object-contain hidden dark:block"

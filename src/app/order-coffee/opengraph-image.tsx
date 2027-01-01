@@ -3,7 +3,7 @@ import path from "path";
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Estate Coffee Powder — Milan Farm Stays";
+export const alt = "Estate Coffee Powder — Milan Farm Stay";
 export const size = {
   width: 1200,
   height: 630,
@@ -106,7 +106,7 @@ export default function OrderCoffeeOpenGraphImage() {
             >
               <img
                 src={logoSrc}
-                alt="Milan Farm Stays Logo"
+                alt="Milan Farm Stay Logo"
                 width={54}
                 height={54}
                 style={{

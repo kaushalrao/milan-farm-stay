@@ -7,13 +7,13 @@ import BiodiversityDirectory from "@/components/nature/BiodiversityDirectory";
 import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
-  title: "Western Ghats Biodiversity | Milan Farm Stays",
+  title: "Western Ghats Biodiversity | Milan Farm Stay",
   description:
-    "Explore verified birds, butterflies, flora, and wildlife spotted within 15 km of Milan Farm Stays in Mudigere, Western Ghats.",
+    "Explore verified birds, butterflies, flora, and wildlife spotted within 15 km of Milan Farm Stay in Mudigere, Western Ghats.",
   openGraph: {
-    title: "Western Ghats Biodiversity | Milan Farm Stays",
+    title: "Western Ghats Biodiversity | Milan Farm Stay",
     description:
-      "Verified iNaturalist wildlife, bird, butterfly, and flora sightings within 15 km of Milan Farm Stays in the Western Ghats.",
+      "Verified iNaturalist wildlife, bird, butterfly, and flora sightings within 15 km of Milan Farm Stay in the Western Ghats.",
   },
 };
 

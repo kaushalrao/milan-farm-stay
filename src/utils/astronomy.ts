@@ -72,7 +72,7 @@ function deriveStargazingQuality(
 
 /**
  * Computes offline sunrise, sunset, golden hour, and blue hour windows
- * for Milan Farm Stays in Asia/Kolkata time.
+ * for Milan Farm Stay in Asia/Kolkata time.
  */
 export function getEstateSunWindows(date: Date = new Date()): EstateSunWindows {
   const [lat, lng] = MAP_CONFIG.stayCoords;

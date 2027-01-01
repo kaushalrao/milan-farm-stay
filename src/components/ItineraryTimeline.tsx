@@ -772,8 +772,8 @@ function DaySummaryCard({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Day ${dayNum}: ${summary.title} - Milan Farm Stays`,
-          text: `Check out Day ${dayNum} of the Milan Farm Stays itinerary!`,
+          title: `Day ${dayNum}: ${summary.title} - Milan Farm Stay`,
+          text: `Check out Day ${dayNum} of the Milan Farm Stay itinerary!`,
           url,
         });
       } catch (err) {

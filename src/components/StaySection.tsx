@@ -1,67 +1,101 @@
 "use client";
 
-import { useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { STAYS_DATA } from "@/data/staysData";
-import StayCard from "./StayCard";
 import SectionHeading from "./ui/SectionHeading";
-import StayFilterBar, { type StayFilterValue } from "./ui/StayFilterBar";
 
 export default function StaySection() {
   const t = useTranslations("Stays");
-  const [activeFilter, setActiveFilter] = useState<StayFilterValue>("all");
-
-  const filteredStays = useMemo(() => {
-    if (activeFilter === "all") return STAYS_DATA;
-    return STAYS_DATA.filter((stay) => stay.bhk === activeFilter);
-  }, [activeFilter]);
 
   return (
     <section className="pt-2 md:pt-6 pb-8 md:pb-12 scroll-mt-24" id="stay">
       <div className="container mx-auto px-4 sm:px-6 max-w-5xl lg:max-w-7xl">
-        <SectionHeading title={t("sectionTitle")} className="mb-2.5 md:mb-3" />
+        <SectionHeading title={t("sectionTitle")} className="mb-4 md:mb-6" />
 
-        {/* Subtitle */}
-        <p className="text-center text-xs md:text-sm text-text-muted max-w-2xl mx-auto mb-5 md:mb-6 leading-relaxed">
-          {t("sectionSubtitle")}
-        </p>
-
-        <StayFilterBar
-          activeFilter={activeFilter}
-          onChange={setActiveFilter}
-          size="sm"
-          className="mb-6"
-        />
-
-        {/* Horizontal Scroll Container on Mobile, 3-Column Grid on Desktop */}
-        <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
-          {filteredStays.map((property) => (
-            <div
-              key={property.id}
-              className="snap-center md:snap-none shrink-0 w-[84vw] max-w-[340px] md:w-auto flex flex-col"
-            >
-              <StayCard property={property} minimal={true} />
-            </div>
-          ))}
-        </div>
-
-        {/* Mobile Swipe Hint */}
-        <div className="flex md:hidden items-center justify-center gap-1.5 text-[11px] text-text-muted mt-1 mb-4">
-          <i className="ph-bold ph-arrows-left-right text-xs"></i>
-          <span>{t("swipeToExplore")}</span>
-        </div>
-
-        {/* Bottom Banner to dedicated /stay guide */}
-        <div className="mt-4 md:mt-8 text-center">
+        {/* Single Editorial Stay Showcase Card (links to /stay) */}
+        <div className="group relative overflow-hidden rounded-3xl border border-border shadow-md hover:shadow-xl transition-shadow duration-300 min-h-[340px] sm:min-h-[400px] lg:min-h-[420px] flex flex-col justify-end">
           <Link
             href="/stay"
             prefetch="navigation"
-            className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-dark hover:text-airbnb-coral transition-colors px-4 py-2 rounded-full border border-control-border hover:border-airbnb-coral/50 bg-control hover:bg-control-hover shadow-[0_1px_2px_rgba(30,29,26,0.08)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-airbnb-coral"
+            aria-label={t("heroExploreCta")}
+            className="absolute inset-0 z-0"
           >
-            <span>{t("viewComparisonAndRules")}</span>
-            <i className="ph-bold ph-arrow-right text-xs"></i>
+            <Image
+              src="/images/stays/farm-stay-hero.jpg"
+              alt="Aerial view of Milan Farm Stay nestled inside a lush 3-acre coffee plantation in Mudigere, Chikmagalur"
+              fill
+              sizes="(max-width: 768px) 100vw, 1280px"
+              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
           </Link>
+
+          {/* High-Contrast Bottom Scrim */}
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10 pointer-events-none"
+            aria-hidden="true"
+          />
+
+          {/* Top-Center Brand Emblem Overlay */}
+          <div className="absolute top-4 sm:top-6 inset-x-0 flex justify-center z-10 pointer-events-none">
+            <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-black/45 backdrop-blur-md border border-white/15 shadow-md">
+              <Image
+                src="/images/logo-emblem-dark.png"
+                alt="Milan Farm Stay"
+                width={32}
+                height={32}
+                className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+              />
+              <span className="font-serif text-xs sm:text-sm font-semibold text-white tracking-tight pr-0.5">
+                Milan Farm Stay
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom Content & CTA */}
+          <div className="relative z-10 p-5 sm:p-8 lg:p-10 mt-auto pointer-events-none">
+            {/* Compact Trust Meta Strip */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] sm:text-xs font-medium text-white/90 mb-2.5">
+              <span className="inline-flex items-center gap-1">
+                <i className="ph-fill ph-star text-[#FF6B70]" aria-hidden="true"></i>
+                <span>{t("heroStatRating").replace("★", "")}</span>
+              </span>
+              <span className="text-white/40" aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <i className="ph-fill ph-users text-[#58C48B]" aria-hidden="true"></i>
+                <span>{t("heroStatGuests")}</span>
+              </span>
+              <span className="text-white/40 hidden sm:inline" aria-hidden="true">·</span>
+              <span className="hidden sm:inline-flex items-center gap-1">
+                <i className="ph-fill ph-plant text-[#58C48B]" aria-hidden="true"></i>
+                <span>{t("vegOnly")}</span>
+              </span>
+            </div>
+
+            <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 tracking-tight max-w-2xl">
+              {t("heroTitle")}
+            </h3>
+
+            <p className="text-xs sm:text-sm md:text-base text-white/85 leading-relaxed max-w-2xl mb-5 line-clamp-2 sm:line-clamp-none">
+              {t("sectionSubtitle")}
+            </p>
+
+            {/* Primary Full-Width CTA */}
+            <div className="pointer-events-auto">
+              <Link
+                href="/stay"
+                prefetch="navigation"
+                className="group/btn w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#1E1D1A] hover:bg-white/90 transition-colors shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <i className="ph-fill ph-house text-sm text-[#CC333C]" aria-hidden="true"></i>
+                <span>{t("heroExploreCta")}</span>
+                <i
+                  className="ph-bold ph-arrow-right text-xs transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                  aria-hidden="true"
+                ></i>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>

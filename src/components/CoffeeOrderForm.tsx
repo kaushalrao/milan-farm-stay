@@ -225,14 +225,14 @@ export default function CoffeeOrderForm() {
           <div className="w-8 h-8 rounded-full bg-coffee-soft flex items-center justify-center border border-coffee-border p-1">
             <Image
               src="/images/logo-emblem.png"
-              alt="Milan Farm Stays"
+              alt="Milan Farm Stay"
               width={26}
               height={26}
               className="w-5 h-5 object-contain dark:hidden"
             />
             <Image
               src="/images/logo-emblem-dark.png"
-              alt="Milan Farm Stays"
+              alt="Milan Farm Stay"
               width={26}
               height={26}
               className="w-5 h-5 object-contain hidden dark:block"

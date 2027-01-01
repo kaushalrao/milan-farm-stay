@@ -5,11 +5,11 @@ import CoffeeOrderForm from "@/components/CoffeeOrderForm";
 import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
-  title: "Order Estate Coffee Powder | Milan Farm Stays",
+  title: "Order Estate Coffee Powder | Milan Farm Stay",
   description:
     "Order authentic, shade-grown Arabica + Chicory filter coffee powder freshly roasted from Milan Farm Stay plantation in Mudigere / Chikmagalur.",
   openGraph: {
-    title: "Estate Coffee Powder | Milan Farm Stays",
+    title: "Estate Coffee Powder | Milan Farm Stay",
     description:
       "Shade-grown Arabica & Robusta filter coffee powder freshly roasted at Milan Farm Stay, Chikmagalur.",
   },

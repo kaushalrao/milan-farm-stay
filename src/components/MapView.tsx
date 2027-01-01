@@ -974,7 +974,7 @@ export default function MapView({
           >
             {!isModal && (
               <Tooltip direction="top" offset={[0, -16]}>
-                <span className="font-bold text-[11px]">Milan Farm Stays</span>
+                <span className="font-bold text-[11px]">Milan Farm Stay</span>
               </Tooltip>
             )}
             <Popup className="custom-popup" closeButton={false} minWidth={200} maxWidth={200}>
@@ -984,7 +984,7 @@ export default function MapView({
                     <i className="ph-fill ph-house text-lg" aria-hidden="true"></i>
                   </div>
                   <h3 className="font-serif font-bold text-dark text-[15px] leading-tight mb-1">
-                    Milan Farm Stays
+                    Milan Farm Stay
                   </h3>
                   <p className="text-[11px] text-text-muted mb-2.5">Your beautiful home base.</p>
                   <a

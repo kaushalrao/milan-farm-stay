@@ -1,6 +1,6 @@
 {
   "Navbar": {
-    "title": "Milan Farm Stays",
+    "title": "Milan Farm Stay",
     "plan": "Itinerary",
     "contacts": "Host",
     "food": "Food",
@@ -121,7 +121,7 @@
       {
         "id": "1",
         "hash": "day-1",
-        "destination": "Milan Farm Stays",
+        "destination": "Milan Farm Stay",
         "metadata": "6 hrs Drive",
         "highlights": "📍 Bangalore • Hassan • Sakleshpur",
         "tags": [
@@ -837,7 +837,7 @@
     "shareWhatsappFooter": "View full route, timings & live map"
   },
   "Footer": {
-    "title": "Milan Farm Stays",
+    "title": "Milan Farm Stay",
     "desc": "Curated road trips, hidden gems & unforgettable coffee estate experiences.",
     "googleMaps": "Google Maps",
     "whatsapp": "WhatsApp",
@@ -860,7 +860,7 @@
     "whatsappHost": "WhatsApp Host",
     "contactCook": "Contact Cook",
     "contactDelivery": "Contact Delivery",
-    "milanFarmStays": "Milan Farm Stays",
+    "milanFarmStays": "Milan Farm Stay",
     "orderCoffee": "Order Coffee Powder",
     "searchPlacesAndFood": "Search Places & Food"
   },
@@ -939,7 +939,7 @@
     "sakleshpurSpotlightTitle": "Explore Sakleshpur on Wheels",
     "sakleshpurSpotlightDesc": "Rent scooters (Activa, Dio), off-road & cruiser motorcycles (Royal Enfield, Himalayan), or self-drive cars directly in Sakleshpur via selfdrive.bike. Ideal for Bisle Ghat, Manjarabad Fort, Bettada Byraveshwara temple, and winding coffee estate roads.",
     "vendorCtaTitle": "Are you a vehicle rental service in Sakleshpur or Chikmagalur?",
-    "vendorCtaDesc": "Get your self-drive rental or cab service listed on Milan Farm Stays for visiting tourists and guests.",
+    "vendorCtaDesc": "Get your self-drive rental or cab service listed on Milan Farm Stay for visiting tourists and guests.",
     "contactUs": "Contact Us to List",
     "tip1Title": "Original Driving License & ID",
     "tip1Desc": "Always carry your original physical Driving License (matching the vehicle class: two-wheeler gear/non-gear or light motor vehicle) and a valid government photo ID (Aadhaar or Passport).",
@@ -1096,7 +1096,7 @@
     "title": "JioMart",
     "deliveryName": "HOME DELIVERY",
     "homeDelivery": "Home Delivery",
-    "homeDeliveryDesc": "Delivers directly to Milan Farm Stays",
+    "homeDeliveryDesc": "Delivers directly to Milan Farm Stay",
     "items": "Available Items",
     "itemsDesc": "Groceries, snacks, dairy, drinks & daily essentials",
     "playStore": "Google Play",
@@ -1169,7 +1169,7 @@
     "backToHome": "Back to Guide",
     "radiusBadge": "Western Ghats · 15 km radius",
     "pageTitle": "Western Ghats Biodiversity",
-    "pageSubtitle": "Discover research-grade birds, butterflies, native plants, and wildlife spotted within 15 km of Milan Farm Stays.",
+    "pageSubtitle": "Discover research-grade birds, butterflies, native plants, and wildlife spotted within 15 km of Milan Farm Stay.",
     "poweredBy": "Powered by iNaturalist Open Data",
     "cachedNotice": "Showing saved sightings (24h cache)",
     "refreshLabel": "Refresh",

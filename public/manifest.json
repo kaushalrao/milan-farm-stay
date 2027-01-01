@@ -1,7 +1,7 @@
 {
-  "name": "Milan Farm Stays",
+  "name": "Milan Farm Stay",
   "short_name": "Milan Farm",
-  "description": "Your digital concierge and itinerary for Milan Farm Stays.",
+  "description": "Your digital concierge and itinerary for Milan Farm Stay.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#181513",

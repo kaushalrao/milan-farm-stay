@@ -116,7 +116,7 @@ export default function Navbar() {
                   {/* Light mode: Charcoal logo emblem */}
                   <Image
                     src="/images/logo-emblem.png"
-                    alt="Milan Farm Stays Logo"
+                    alt="Milan Farm Stay Logo"
                     width={36}
                     height={36}
                     className="w-full h-full object-contain dark:hidden shrink-0 transition-transform duration-300 group-hover:scale-105"
@@ -124,7 +124,7 @@ export default function Navbar() {
                   {/* Dark mode: White logo emblem */}
                   <Image
                     src="/images/logo-emblem-dark.png"
-                    alt="Milan Farm Stays Logo"
+                    alt="Milan Farm Stay Logo"
                     width={36}
                     height={36}
                     className="w-full h-full object-contain hidden dark:block shrink-0 transition-transform duration-300 group-hover:scale-105"

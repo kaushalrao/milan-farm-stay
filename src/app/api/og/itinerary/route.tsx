@@ -25,7 +25,7 @@ const ITINERARY_OG_CONFIGS: Record<string, ItineraryOgConfig> = {
     statsBadge: "8 Stops · 265 km",
     title: "The Road Trip",
     description:
-      "Bangalore to Milan Farm Stays — Scenic NH75 drive, Belur & Yagachi stops.",
+      "Bangalore to Milan Farm Stay — Scenic NH75 drive, Belur & Yagachi stops.",
     footerPrimary: "~6 hrs Drive",
     footerSecondary: "Live Route & Stops",
     imageFile: "milan_stay_arrival.jpg",
@@ -190,7 +190,7 @@ export async function GET(request: NextRequest) {
             >
               <img
                 src={logoSrc}
-                alt="Milan Farm Stays Logo"
+                alt="Milan Farm Stay Logo"
                 width={54}
                 height={54}
                 style={{
@@ -311,7 +311,7 @@ export async function GET(request: NextRequest) {
                   borderRadius: "9999px",
                 }}
               >
-                Milan Farm Stays · {config.footerSecondary}
+                Milan Farm Stay · {config.footerSecondary}
               </div>
             </div>
           </div>

@@ -19,23 +19,23 @@ import { useTranslations } from "next-intl";
 
 const ITINERARY_META: Record<string, { title: string; description: string }> = {
   "1": {
-    title: "Day 1: The Road Trip | Milan Farm Stays",
-    description: "8 Stops · 265 km · ~6 hrs — Bangalore to Milan Farm Stays scenic NH75 drive, Belur & Yagachi stops.",
+    title: "Day 1: The Road Trip | Milan Farm Stay",
+    description: "8 Stops · 265 km · ~6 hrs — Bangalore to Milan Farm Stay scenic NH75 drive, Belur & Yagachi stops.",
   },
   "2": {
-    title: "Day 2: Chikmagalur Adventure | Milan Farm Stays",
+    title: "Day 2: Chikmagalur Adventure | Milan Farm Stay",
     description: "6 Stops · 90 km · 8 hrs — Mullayanagiri Peak, Baba Budangiri, Jhari Waterfalls & Hirekolale Lake.",
   },
   "3": {
-    title: "Day 3: Mudigere Exploration | Milan Farm Stays",
+    title: "Day 3: Mudigere Exploration | Milan Farm Stay",
     description: "3 Stops · 70 km — Devaramane Viewpoint, Bettada Bhairaveshwara & heritage Malnad coffee trails.",
   },
   "4": {
-    title: "Day 4: Kalasa & Kelagur Route | Milan Farm Stays",
+    title: "Day 4: Kalasa & Kelagur Route | Milan Farm Stay",
     description: "5 Stops · 110 km — Kelagur Tea Estate, Horanadu Annapoorneshwari Temple & hanging bridge.",
   },
   "5": {
-    title: "Chikmagalur Treks | Milan Farm Stays",
+    title: "Chikmagalur Treks | Milan Farm Stay",
     description: "3 Curated Trails — Netravati Peak, Kudremukh & Bandaje Falls with trailheads, permits & elevation.",
   },
 };

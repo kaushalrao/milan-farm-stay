@@ -106,7 +106,7 @@ export default function StayOpenGraphImage() {
             >
               <img
                 src={logoSrc}
-                alt="Milan Farm Stays Logo"
+                alt="Milan Farm Stay Logo"
                 width={54}
                 height={54}
                 style={{

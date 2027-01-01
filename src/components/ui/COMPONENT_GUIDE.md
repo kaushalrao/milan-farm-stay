@@ -1,4 +1,4 @@
-# Milan Farm Stays — React Component & UI Style Guide
+# Milan Farm Stay — React Component & UI Style Guide
 
 This guide defines the shared UI primitives in `src/components/ui/` and the React 19 / Tailwind CSS v4 conventions used across the application.
 

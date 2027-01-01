@@ -16,7 +16,7 @@ export default function Footer() {
             <div className="flex items-center gap-3 mb-3">
               <Image
                 src="/images/logo-emblem-dark.png"
-                alt="Milan Farm Stays"
+                alt="Milan Farm Stay"
                 width={36}
                 height={36}
                 className="w-9 h-9 object-contain shrink-0"

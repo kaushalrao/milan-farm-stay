@@ -5,7 +5,7 @@ import RentalsDirectory from "@/components/RentalsDirectory";
 import { pickMessages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
-  title: "Self-Drive Vehicle Rentals & Local Taxis | Milan Farm Stays",
+  title: "Self-Drive Vehicle Rentals & Local Taxis | Milan Farm Stay",
   description:
     "Book self-drive bikes, scooters, and cars in Sakleshpur (selfdrive.bike) and Chikmagalur, or find trusted local taxis for Milan Farm Stay guests.",
 };

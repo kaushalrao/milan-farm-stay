@@ -65,7 +65,7 @@ export default function AppLogoLoader({
         <div className={`${dims.pad} relative flex items-center justify-center animate-pulse motion-reduce:animate-none`}>
           <Image
             src="/images/logo-emblem.png"
-            alt="Milan Farm Stays"
+            alt="Milan Farm Stay"
             width={dims.img}
             height={dims.img}
             priority
@@ -73,7 +73,7 @@ export default function AppLogoLoader({
           />
           <Image
             src="/images/logo-emblem-dark.png"
-            alt="Milan Farm Stays"
+            alt="Milan Farm Stay"
             width={dims.img}
             height={dims.img}
             priority

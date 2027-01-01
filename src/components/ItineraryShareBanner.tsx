@@ -102,7 +102,7 @@ export default function ItineraryShareBanner({
     .join("\n");
 
   const whatsappMessage = [
-    `*${dayLabel}: ${title}* — Milan Farm Stays ${theme.emoji}`,
+    `*${dayLabel}: ${title}* — Milan Farm Stay ${theme.emoji}`,
     "",
     `📍 ${metaSummary}`,
     highlights ? `\n${highlights}` : "",
