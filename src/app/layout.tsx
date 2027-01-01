@@ -73,7 +73,7 @@ export default async function RootLayout({
             swUrl="/serwist/sw.js"
             disable={process.env.NODE_ENV === "development"}
           >
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
               <MotionProvider>
                 <SearchProvider>
                   {children}
