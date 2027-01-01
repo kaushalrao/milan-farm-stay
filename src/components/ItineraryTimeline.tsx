@@ -809,144 +809,150 @@ function DaySummaryCard({
   return (
     <>
       {/* Non-sticky Day Overview Header (scrolls naturally so cards get maximum screen room) */}
-      <div className="mx-auto max-w-xl lg:max-w-7xl bg-warm-white border border-border rounded-2xl px-3.5 py-3 sm:px-4 mb-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        {/* Row 1: Title & Actions */}
-        <div className="flex items-start justify-between gap-2.5">
-          <h3 className="font-serif text-[17px] sm:text-[19px] md:text-[20px] font-bold text-dark leading-snug min-w-0">
+      <div className="mx-auto max-w-xl lg:max-w-7xl bg-warm-white border border-border rounded-2xl p-3.5 sm:px-5 sm:py-4 mb-2.5 shadow-xs">
+        {/* Row 1: Title & Uniform 44px Actions */}
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-serif text-[18px] sm:text-[21px] font-bold text-dark leading-snug min-w-0">
             {summary.title}
           </h3>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {hasElevationProfile && (
               <button
                 type="button"
                 onClick={() => setShowElevation((prev) => !prev)}
                 aria-expanded={showElevation}
                 aria-label={showElevation ? t("hideElevationLabel") : t("showElevationLabel")}
-                className={`inline-flex items-center gap-1 px-2.5 min-h-[36px] rounded-full text-[11px] font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
+                className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:px-3.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2 ${
                   showElevation
                     ? "bg-inverted text-inverted-fg border-transparent"
                     : "bg-soft-beige text-dark hover:bg-muted border-border"
                 }`}
                 title={t("elevationProfileTitle")}
               >
-                <i className="ph-bold ph-mountains text-[14px]" aria-hidden="true"></i>
+                <i className="ph-bold ph-mountains text-[16px]" aria-hidden="true"></i>
                 <span className="hidden sm:inline">{t("elevationButton")}</span>
               </button>
             )}
 
             <m.button
               type="button"
-              whileTap={{ scale: 0.92 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
               onClick={handleShare}
               aria-label={t("shareThisDay")}
-              className="w-11 h-11 flex items-center justify-center bg-soft-beige rounded-full text-dark hover:bg-muted transition-colors border border-border cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
+              className="w-11 h-11 flex items-center justify-center bg-soft-beige rounded-xl text-dark hover:bg-muted transition-colors border border-border cursor-pointer focus-visible:outline-2 focus-visible:outline-airbnb-coral focus-visible:outline-offset-2"
               title={t("shareThisDay")}
             >
               <i
-                className={`ph-bold ${copied ? "ph-check text-success" : "ph-share-network"} text-[15px]`}
+                className={`ph-bold ${copied ? "ph-check text-success" : "ph-share-network"} text-[16px]`}
                 aria-hidden="true"
               ></i>
             </m.button>
           </div>
         </div>
 
-        {/* Row 2: Cohesive Pill Strip (Trip Facts vs Live Conditions) */}
-        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-2 text-[10.5px] sm:text-[11.5px] font-medium leading-snug">
-          <span className="inline-flex items-center gap-1 min-h-[24px] sm:min-h-[26px] py-0.5 px-2 sm:px-2.5 rounded-full bg-soft-beige/70 text-text-secondary border border-border/70 tabular-nums">
-            <MapPin className="w-3 h-3 text-text-muted shrink-0" aria-hidden="true" />
+        {/* Tier 1: Full-Width Quiet Inline Trip Summary */}
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary font-medium tabular-nums">
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="w-3.5 h-3.5 text-text-muted shrink-0" aria-hidden="true" />
             <span>{stopsText}</span>
           </span>
 
           {routePillText && (
             <span
-              className="inline-flex items-center gap-1 min-h-[24px] sm:min-h-[26px] py-0.5 px-2 sm:px-2.5 rounded-full bg-soft-beige/70 text-dark font-semibold border border-border/70 tabular-nums whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-dark font-semibold whitespace-nowrap"
               title={driveSummaryText ? t("liveDriveLabel") : undefined}
             >
-              <Car className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-text-muted shrink-0" aria-hidden="true" />
+              <Car className="w-3.5 h-3.5 text-text-muted shrink-0" aria-hidden="true" />
               <span>{routePillText}</span>
             </span>
           )}
 
           {noteText && (
-            <span className="inline-flex items-center gap-1 min-h-[24px] sm:min-h-[26px] py-0.5 px-2 sm:px-2.5 rounded-full bg-soft-beige/70 text-text-secondary border border-border/70">
-              <Clock className="w-3 h-3 text-text-muted shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <Clock className="w-3.5 h-3.5 text-text-muted shrink-0" aria-hidden="true" />
               <span>{noteText}</span>
             </span>
           )}
-
-          {weatherLabel && weatherIcon && (
-            <span
-              className="inline-flex items-center gap-1 min-h-[24px] sm:min-h-[26px] py-0.5 px-2 sm:px-2.5 rounded-full bg-warm-white text-dark font-semibold border border-border shadow-[0_1px_2px_rgba(0,0,0,0.03)] tabular-nums whitespace-nowrap"
-              title="Chikmagalur Forecast"
-            >
-              <i
-                className={`ph-fill ${weatherIcon} text-warning text-[12px] sm:text-[13px] shrink-0`}
-                aria-hidden="true"
-              ></i>
-              <span>{weatherLabel}</span>
-            </span>
-          )}
-
-          {showVisibilityPill && visibility && visibilityText && (
-            <span
-              className={`inline-flex items-center gap-1 min-h-[24px] sm:min-h-[26px] py-0.5 px-2 sm:px-2.5 rounded-full font-semibold border whitespace-nowrap ${
-                visibility.level === "clear"
-                  ? "bg-success-soft/80 text-success border-success-border/80"
-                  : visibility.level === "misty"
-                    ? "bg-warning-soft/80 text-warning border-warning-border/80"
-                    : "bg-danger-soft/80 text-danger border-danger-border/80"
-              }`}
-              title={
-                visibility.visibilityKm !== null
-                  ? `Visibility ${visibility.visibilityKm} km`
-                  : visibilityText
-              }
-            >
-              {visibility.level === "clear" ? (
-                <Binoculars className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-              ) : visibility.level === "misty" ? (
-                <CloudFog className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <EyeOff className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span>{visibilityText}</span>
-            </span>
-          )}
-
-          {advisoryHasMounted && onOpenAdvisories && (
-            <button
-              type="button"
-              onClick={onOpenAdvisories}
-              className={`inline-flex items-center gap-1 min-h-[24px] sm:min-h-[26px] py-0.5 px-2 sm:px-2.5 rounded-full font-semibold border whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer ${
-                advisoryStatus === "alerts" && advisoryCount > 0
-                  ? hasClosedAdvisory
-                    ? "bg-danger-soft/80 text-danger border-danger-border/80"
-                    : "bg-warning-soft/80 text-warning border-warning-border/80"
-                  : advisoryStatus === "unavailable"
-                    ? "bg-soft-beige/80 text-text-secondary border-border"
-                    : "bg-success-soft/80 text-success border-success-border/80"
-              }`}
-            >
-              {advisoryStatus === "alerts" && advisoryCount > 0 ? (
-                <>
-                  <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{tAdv("pillAlerts", { count: advisoryCount })}</span>
-                </>
-              ) : advisoryStatus === "unavailable" ? (
-                <>
-                  <WifiOff className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{tAdv("pillOffline")}</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{tAdv("pillClear")}</span>
-                </>
-              )}
-            </button>
-          )}
         </div>
+
+        {/* Tier 2: Compact Live Conditions & Advisory Bar */}
+        {(weatherLabel || (showVisibilityPill && visibilityText) || (advisoryHasMounted && onOpenAdvisories)) && (
+          <div className="mt-2.5 pt-2.5 border-t border-border/60 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-[11.5px] font-medium">
+            {weatherLabel && weatherIcon && (
+              <span
+                className="inline-flex items-center gap-1 min-h-[26px] px-2 sm:px-2.5 py-0.5 rounded-lg bg-soft-beige/80 text-dark font-semibold border border-border/70 tabular-nums whitespace-nowrap"
+                title="Chikmagalur Forecast"
+              >
+                <i
+                  className={`ph-fill ${weatherIcon} text-warning text-[12px] sm:text-[13px] shrink-0`}
+                  aria-hidden="true"
+                ></i>
+                <span>{weatherLabel}</span>
+              </span>
+            )}
+
+            {showVisibilityPill && visibility && visibilityText && (
+              <span
+                className={`inline-flex items-center gap-1 min-h-[26px] px-2 sm:px-2.5 py-0.5 rounded-lg font-semibold border whitespace-nowrap ${
+                  visibility.level === "clear"
+                    ? "bg-success-soft/80 text-success border-success-border/80"
+                    : visibility.level === "misty"
+                      ? "bg-warning-soft/80 text-warning border-warning-border/80"
+                      : "bg-danger-soft/80 text-danger border-danger-border/80"
+                }`}
+                title={
+                  visibility.visibilityKm !== null
+                    ? `Visibility ${visibility.visibilityKm} km`
+                    : visibilityText
+                }
+              >
+                {visibility.level === "clear" ? (
+                  <Binoculars className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                ) : visibility.level === "misty" ? (
+                  <CloudFog className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{visibilityText}</span>
+              </span>
+            )}
+
+            {advisoryHasMounted && onOpenAdvisories && (
+              <button
+                type="button"
+                onClick={onOpenAdvisories}
+                className={`inline-flex items-center gap-1 min-h-[26px] px-2 sm:px-2.5 py-0.5 rounded-lg font-semibold border whitespace-nowrap transition-opacity hover:opacity-90 cursor-pointer sm:ml-auto ${
+                  advisoryStatus === "alerts" && advisoryCount > 0
+                    ? hasClosedAdvisory
+                      ? "bg-danger-soft/80 text-danger border-danger-border/80"
+                      : "bg-warning-soft/80 text-warning border-warning-border/80"
+                    : advisoryStatus === "unavailable"
+                      ? "bg-soft-beige/80 text-text-secondary border-border"
+                      : "bg-success-soft/80 text-success border-success-border/80"
+                }`}
+              >
+                {advisoryStatus === "alerts" && advisoryCount > 0 ? (
+                  <>
+                    <AlertTriangle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{tAdv("pillAlerts", { count: advisoryCount })}</span>
+                  </>
+                ) : advisoryStatus === "unavailable" ? (
+                  <>
+                    <WifiOff className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{tAdv("pillOffline")}</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{tAdv("pillClear")}</span>
+                  </>
+                )}
+                <i className="ph-bold ph-caret-right text-[10px] opacity-75" aria-hidden="true"></i>
+              </button>
+            )}
+          </div>
+        )}
 
         {hasElevationProfile && elevationPoints && (
           <AnimatePresence initial={false}>
