@@ -36,7 +36,7 @@ export async function GET() {
       signal: AbortSignal.timeout(3500),
       next: { revalidate: 1800 },
       headers: {
-        "User-Agent": "MilanFarmStaysConcierge/1.0 (+https://milan-farm-stay.vercel.app)",
+        "User-Agent": "MilanFarmStayConcierge/1.0 (+https://milanfarmstay.com)",
         Accept: "application/json",
       },
     });

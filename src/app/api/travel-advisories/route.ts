@@ -20,7 +20,7 @@ export async function GET() {
         signal: AbortSignal.timeout(ADVISORY_CONFIG.requestTimeoutMs),
         next: { revalidate: 900 },
         headers: {
-          "User-Agent": "MilanFarmStaysConcierge/1.0 (+https://milan-farm-stay.vercel.app)",
+          "User-Agent": "MilanFarmStayConcierge/1.0 (+https://milanfarmstay.com)",
           Accept: "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
         },
       });

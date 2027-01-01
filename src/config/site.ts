@@ -1,4 +1,4 @@
-export const SITE_URL = "https://milan-farm-stay.vercel.app";
+export const SITE_URL = "https://milanfarmstay.com";
 
 export const SUPPORTED_LOCALES = ["en", "kn", "te", "ta", "ml", "hi"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
