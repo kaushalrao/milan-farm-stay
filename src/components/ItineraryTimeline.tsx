@@ -23,7 +23,6 @@ import {
 import GoogleMapsIcon from "./GoogleMapsIcon";
 import AppLogoLoader from "./ui/AppLogoLoader";
 import ElevationProfile from "./ElevationProfile";
-import ItineraryShareBanner from "./ItineraryShareBanner";
 import type { MapStop } from "./MapView";
 import type { TimelineStop, RestaurantStop, DaySummaryEntry } from "@/types/itinerary";
 import type { AdvisoryFeedStatus, TravelAdvisory } from "@/types/advisory";
@@ -1981,29 +1980,6 @@ export default function ItineraryTimeline({
               />
             </div>
           </div>
-
-          <ItineraryShareBanner
-            dayNum={activeTab}
-            dayLabel={daySummaries[String(activeTab)]?.day || `Day ${activeTab}`}
-            title={daySummaries[String(activeTab)]?.title || ""}
-            metaSummary={(() => {
-              const summary = daySummaries[String(activeTab)];
-              const activeCount = currentStops.length - skippedSet.size;
-              const rawStops = (summary?.stopsLabel || summary?.text.split("•")[0]?.trim() || "").replace(/^📍\s*/, "");
-              const stopsPart =
-                activeCount !== currentStops.length && rawStops
-                  ? rawStops.replace(/\d+/, String(activeCount))
-                  : rawStops;
-              const routePart =
-                activeOsrmRoute && activeOsrmRoute.totalDistanceMeters > 0 && activeOsrmRoute.totalDurationSeconds > 0
-                  ? `~${formatDistanceKm(activeOsrmRoute.totalDistanceMeters)} · ${formatDurationShort(Math.max(daySchedule.totalDriveMinutes * 60, Math.round(activeOsrmRoute.totalDurationSeconds * 1.35)))}`
-                  : summary?.fallbackRoute || "";
-              return [stopsPart, routePart].filter(Boolean).join(" · ");
-            })()}
-            stopTitles={currentStops
-              .filter((_, idx) => !skippedSet.has(idx))
-              .map((stop) => stop.title || "")}
-          />
         </m.div>
       </AnimatePresence>
       </LayoutGroup>
