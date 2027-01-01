@@ -11,9 +11,18 @@ interface StayCardProps {
   preload?: boolean;
   priority?: boolean;
   minimal?: boolean;
+  showLocation?: boolean;
+  showVegBadge?: boolean;
 }
 
-export default function StayCard({ property, preload, priority, minimal = false }: StayCardProps) {
+export default function StayCard({
+  property,
+  preload,
+  priority,
+  minimal = false,
+  showLocation = true,
+  showVegBadge = true,
+}: StayCardProps) {
   const t = useTranslations("Stays");
   const shouldPreload = preload ?? priority ?? false;
 
@@ -91,17 +100,23 @@ export default function StayCard({ property, preload, priority, minimal = false 
       {/* BOTTOM: Seamless Card Content */}
       <div className="p-4 sm:p-5 pt-2.5 flex-1 flex flex-col justify-between gap-3 bg-warm-white">
         <div>
-          {/* Location & Pure Veg Tag */}
-          <div className="flex items-center justify-between text-xs text-text-secondary mb-2">
-            <span className="flex items-center gap-1.5 truncate max-w-[65%] font-medium text-text-main">
-              <i className="ph-fill ph-map-pin text-airbnb-coral shrink-0 text-xs"></i>
-              <span className="truncate">{property.location}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success bg-success-soft border border-success-border px-2 py-0.5 rounded-full shrink-0">
-              <i className="ph-fill ph-plant text-success"></i>
-              {t("vegOnly")}
-            </span>
-          </div>
+          {/* Location & Pure Veg Tag (only shown when enabled) */}
+          {(showLocation || showVegBadge) && (
+            <div className="flex items-center justify-between text-xs text-text-secondary mb-2">
+              {showLocation && (
+                <span className="flex items-center gap-1.5 truncate max-w-[65%] font-medium text-text-main">
+                  <i className="ph-fill ph-map-pin text-airbnb-coral shrink-0 text-xs" aria-hidden="true"></i>
+                  <span className="truncate">{property.location}</span>
+                </span>
+              )}
+              {showVegBadge && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success bg-success-soft border border-success-border px-2 py-0.5 rounded-full shrink-0">
+                  <i className="ph-fill ph-plant text-success" aria-hidden="true"></i>
+                  {t("vegOnly")}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Title */}
           <a
@@ -148,18 +163,6 @@ export default function StayCard({ property, preload, priority, minimal = false 
 
         {/* Action Button Row */}
         <div className="pt-3 flex items-center gap-2 border-t border-border">
-          {/* Direct WhatsApp Quick Inquiry */}
-          <IconLink
-            href={whatsappHref}
-            tone="subtle"
-            size="md"
-            className="hover:bg-whatsapp text-success hover:text-white border border-border-strong transition-all duration-200 active:scale-95 shadow-2xs focus-visible:outline-whatsapp"
-            title={t("inquireOnWhatsapp")}
-            aria-label={t("inquireOnWhatsapp")}
-          >
-            <i className="ph-fill ph-whatsapp-logo text-lg" aria-hidden="true"></i>
-          </IconLink>
-
           {/* Primary Pill Button: Book on Airbnb */}
           <ButtonLink
             href={property.airbnbUrl}
@@ -176,6 +179,18 @@ export default function StayCard({ property, preload, priority, minimal = false 
           >
             <span>{t("bookOnAirbnb")}</span>
           </ButtonLink>
+
+          {/* Direct WhatsApp Quick Inquiry */}
+          <IconLink
+            href={whatsappHref}
+            tone="subtle"
+            size="md"
+            className="hover:bg-whatsapp text-success hover:text-white border border-border-strong transition-all duration-200 active:scale-95 shadow-2xs focus-visible:outline-whatsapp"
+            title={t("inquireOnWhatsapp")}
+            aria-label={t("inquireOnWhatsapp")}
+          >
+            <i className="ph-fill ph-whatsapp-logo text-lg" aria-hidden="true"></i>
+          </IconLink>
         </div>
       </div>
     </div>

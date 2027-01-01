@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Stay With Us - Airbnb Cottages & 4BHK Villa | Milan Farm Stays",
     description:
       "Explore our 2 BHK plantation cottages and 4 BHK grand estate villa at Milan Farm Stay in Mudigere, Chikmagalur.",
-    images: ["/images/stays/hornbill-1.jpg"],
+    images: ["/images/stays/farm-stay-hero.jpg"],
   },
 };
 

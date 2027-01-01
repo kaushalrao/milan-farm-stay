@@ -824,7 +824,17 @@
     "skipStopHint": "Skip this stop",
     "keepOneStopHint": "Keep at least 1 stop in itinerary",
     "includeStopHint": "Include stop back in route",
-    "shareThisDay": "Share this Day"
+    "shareThisDay": "Share this Day",
+    "shareBannerTitle": "Share {title}",
+    "shareBannerDesc1": "Send the Bangalore-to-estate route, breakfast stops & live map to your carpool.",
+    "shareBannerDesc2": "Share peak timings, jeep points & live weather with your travel group.",
+    "shareBannerDesc3": "Send this relaxed Mudigere & coffee-country trail to your companions.",
+    "shareBannerDesc4": "Share the Kalasa & Kelagur tea estate loop with your travel group.",
+    "shareBannerDesc5": "Share trek trailheads, permit reminders & elevation info with fellow trekkers.",
+    "shareBannerWhatsapp": "Share on WhatsApp",
+    "shareBannerCopyLink": "Copy Link",
+    "shareBannerCopied": "Copied!",
+    "shareWhatsappFooter": "View full route, timings & live map"
   },
   "Footer": {
     "title": "Milan Farm Stays",
@@ -1137,7 +1147,23 @@
     "whatsappUs": "Chat on WhatsApp",
     "chatDirectlyDesc": "Reach out to your host directly on WhatsApp for live booking inquiries, custom arrangements, or coffee estate walks.",
     "swipeToExplore": "Swipe to explore all stays",
-    "bedBathFormat": "{bedrooms} Bed · {bathrooms} Bath"
+    "bedBathFormat": "{bedrooms} Bed · {bathrooms} Bath",
+    "heroEstateTag": "Mudigere, Chikmagalur · 3-Acre Coffee Estate",
+    "heroStatGuests": "Up to 12 Guests",
+    "heroStatRating": "4.97★ Guest Favorite",
+    "heroExploreCta": "Explore Stays",
+    "heroDirectionsCta": "Get Directions",
+    "experienceTitle": "The Estate Experience",
+    "experienceSubtitle": "Thoughtful comforts surrounded by working coffee plantations and Western Ghats mist.",
+    "exp1Title": "3-Acre Coffee Estate",
+    "exp1Desc": "Wake up to birdsong, pepper vines, and guided morning walks through our working plantation.",
+    "exp2Title": "Pure Vegetarian Dining",
+    "exp2Desc": "Freshly prepared homely Malnad vegetarian meals and estate filter coffee available on request.",
+    "exp3Title": "Wi-Fi & Private Parking",
+    "exp3Desc": "Reliable high-speed Wi-Fi for remote work and spacious, gated courtyard parking for cars.",
+    "exp4Title": "Prime Malnad Base",
+    "exp4Desc": "Conveniently located near Mudigere for Mullayanagiri, Charmadi Ghat, and Devaramane.",
+    "callHost": "Call Host"
   },
   "Biodiversity": {
     "backToHome": "Back to Guide",
