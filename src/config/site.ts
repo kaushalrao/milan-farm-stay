@@ -86,6 +86,7 @@ export const STORAGE_KEYS = {
   recentSearches: "milan_recent_searches",
   biodiversityCache: "milan_biodiversity_cache_v2",
   travelAdvisories: "milan_travel_advisories_v5",
+  stayAvailabilityCache: "milan_stay_availability_v1",
 } as const;
 
 export const ADVISORY_CONFIG = {

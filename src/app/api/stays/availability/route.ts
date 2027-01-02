@@ -58,9 +58,11 @@ export async function GET(request: Request) {
     });
   }
 
+const HALF_DAY_SECONDS = 12 * 60 * 60; // 43200s (12 hours)
+
   try {
     const response = await fetch(stay.icalUrl, {
-      next: { revalidate: 1800 },
+      next: { revalidate: HALF_DAY_SECONDS },
       headers: {
         "User-Agent":
           "Mozilla/5.0 (compatible; MilanFarmStayConcierge/1.0; +https://milanfarmstay.com)",
@@ -75,11 +77,18 @@ export async function GET(request: Request) {
     const icsText = await response.text();
     const events = parseIcalEvents(icsText);
 
-    return NextResponse.json({
-      stayId: stay.id,
-      configured: true,
-      events,
-    });
+    return NextResponse.json(
+      {
+        stayId: stay.id,
+        configured: true,
+        events,
+      },
+      {
+        headers: {
+          "Cache-Control": `public, s-maxage=${HALF_DAY_SECONDS}, stale-while-revalidate=3600`,
+        },
+      }
+    );
   } catch (error) {
     console.error("Stay availability iCal fetch error:", error);
     return NextResponse.json(
