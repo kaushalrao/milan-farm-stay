@@ -1,23 +1,63 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { STAYS_DATA, HOST_PHONE } from "@/data/staysData";
 import { CONTACTS, EXTERNAL_LINKS } from "@/config/site";
 import { buildWhatsAppUrl } from "@/utils/browser";
 import StayCard from "./StayCard";
+import StayAvailabilityCalendar from "./StayAvailabilityCalendar";
 import SubpageHeader from "./ui/SubpageHeader";
 import StayFilterBar, { type StayFilterValue } from "./ui/StayFilterBar";
 
 export default function StayDirectory() {
   const t = useTranslations("Stays");
   const [activeFilter, setActiveFilter] = useState<StayFilterValue>("all");
+  const [selectedStayId, setSelectedStayId] = useState<string>(STAYS_DATA[0].id);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const scrollRafRef = useRef<number | null>(null);
 
   const filteredStays = useMemo(() => {
     if (activeFilter === "all") return STAYS_DATA;
     return STAYS_DATA.filter((stay) => stay.bhk === activeFilter);
   }, [activeFilter]);
+
+  const activeCalendarStayId = useMemo(() => {
+    if (filteredStays.some((s) => s.id === selectedStayId)) return selectedStayId;
+    return filteredStays[0]?.id ?? STAYS_DATA[0].id;
+  }, [filteredStays, selectedStayId]);
+
+  // Auto-select the centered villa card when horizontally scrolling on mobile
+  const handleCarouselScroll = useCallback(() => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = carouselRef.current;
+      if (!container || container.scrollWidth <= container.clientWidth) return;
+
+      const containerCenter = container.scrollLeft + container.clientWidth / 2;
+      let closestId: string | null = null;
+      let closestDist = Infinity;
+
+      const children = container.children;
+      for (let i = 0; i < children.length; i++) {
+        const el = children[i] as HTMLElement;
+        const stayId = el.dataset.stayId;
+        if (!stayId) continue;
+        const elCenter = el.offsetLeft + el.offsetWidth / 2;
+        const dist = Math.abs(elCenter - containerCenter);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestId = stayId;
+        }
+      }
+
+      if (closestId) {
+        setSelectedStayId(closestId);
+      }
+    });
+  }, []);
 
   const generalWhatsappHref = buildWhatsAppUrl(
     `91${HOST_PHONE}`,
@@ -74,30 +114,9 @@ export default function StayDirectory() {
                 {t("heroTitle")}
               </h1>
 
-              <p className="text-xs sm:text-base text-white/85 leading-relaxed max-w-xl mb-5 line-clamp-3 sm:line-clamp-none">
+              <p className="text-xs sm:text-base text-white/85 leading-relaxed max-w-xl line-clamp-3 sm:line-clamp-none">
                 {t("heroSubtitle")}
               </p>
-
-              {/* Minimal Hero CTAs */}
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <a
-                  href="#accommodations"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#1E1D1A] hover:bg-white/90 transition-colors shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <i className="ph-fill ph-house text-sm text-[#CC333C]" aria-hidden="true"></i>
-                  <span>{t("heroExploreCta")}</span>
-                </a>
-
-                <a
-                  href={generalWhatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-whatsapp hover:bg-whatsapp-hover text-white transition-colors shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <i className="ph-fill ph-whatsapp-logo text-base" aria-hidden="true"></i>
-                  <span>{t("whatsappUs")}</span>
-                </a>
-              </div>
             </div>
           </div>
 
@@ -154,7 +173,7 @@ export default function StayDirectory() {
       </section>
 
       {/* Accommodations Filter & Listings */}
-      <main id="accommodations" className="container mx-auto px-4 sm:px-6 max-w-7xl mb-14 sm:mb-16 scroll-mt-20">
+      <main id="accommodations" className="container mx-auto px-4 sm:px-6 max-w-7xl mb-6 sm:mb-10 scroll-mt-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-airbnb-coral mb-1">
@@ -174,10 +193,15 @@ export default function StayDirectory() {
         </div>
 
         {/* Horizontal Snap Scroll on Mobile, 3-Column Grid on Desktop */}
-        <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
+        <div
+          ref={carouselRef}
+          onScroll={handleCarouselScroll}
+          className="flex md:grid md:grid-cols-3 gap-4 md:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar"
+        >
           {filteredStays.map((property, idx) => (
             <div
               key={property.id}
+              data-stay-id={property.id}
               className="snap-center md:snap-none shrink-0 w-[84vw] max-w-[340px] md:w-auto flex flex-col"
             >
               <StayCard
@@ -186,6 +210,8 @@ export default function StayDirectory() {
                 minimal={false}
                 showLocation={false}
                 showVegBadge={false}
+                isSelected={property.id === activeCalendarStayId}
+                onSelect={() => setSelectedStayId(property.id)}
               />
             </div>
           ))}
@@ -197,6 +223,12 @@ export default function StayDirectory() {
           <span>{t("swipeToExplore")}</span>
         </div>
       </main>
+
+      {/* Airbnb-Style Availability Calendar (updates based on selected stay card above) */}
+      <StayAvailabilityCalendar
+        stays={filteredStays}
+        selectedStayId={activeCalendarStayId}
+      />
 
       {/* The Estate Experience (Included Highlights) */}
       <section className="container mx-auto px-4 sm:px-6 max-w-7xl mb-14 sm:mb-16">

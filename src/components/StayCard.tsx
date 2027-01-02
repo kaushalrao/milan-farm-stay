@@ -13,6 +13,8 @@ interface StayCardProps {
   minimal?: boolean;
   showLocation?: boolean;
   showVegBadge?: boolean;
+  isSelected?: boolean;
+  onSelect?: () => void;
 }
 
 export default function StayCard({
@@ -22,6 +24,8 @@ export default function StayCard({
   minimal = false,
   showLocation = true,
   showVegBadge = true,
+  isSelected = false,
+  onSelect,
 }: StayCardProps) {
   const t = useTranslations("Stays");
   const shouldPreload = preload ?? priority ?? false;
@@ -30,7 +34,14 @@ export default function StayCard({
 
   return (
     <div
-      className="group relative overflow-hidden rounded-3xl bg-warm-white border border-border text-text-main flex flex-col justify-between shadow-sm hover:shadow-xl transition-shadow duration-200 ease-[var(--ease-out)] h-full"
+      onClick={onSelect}
+      className={`group relative overflow-hidden rounded-3xl bg-warm-white border text-text-main flex flex-col justify-between shadow-sm hover:shadow-xl transition-[box-shadow,border-color] duration-200 ease-[var(--ease-out)] h-full ${
+        onSelect ? "cursor-pointer" : ""
+      } ${
+        isSelected
+          ? "border-airbnb-coral ring-2 ring-airbnb-coral/35"
+          : "border-border"
+      }`}
     >
       {/* TOP: Image with Floating Badges & Theme-Aware Color Bleed */}
       <div className="relative w-full aspect-16/11 sm:aspect-16/10 overflow-hidden shrink-0">

@@ -1163,7 +1163,20 @@
     "exp3Desc": "Reliable high-speed Wi-Fi for remote work and spacious, gated courtyard parking for cars.",
     "exp4Title": "Prime Malnad Base",
     "exp4Desc": "Conveniently located near Mudigere for Mullayanagiri, Charmadi Ghat, and Devaramane.",
-    "callHost": "Call Host"
+    "callHost": "Call Host",
+    "availabilityTitle": "Availability Calendar",
+    "availabilitySubtitle": "Select check-in and check-out dates to check availability or message the host.",
+    "selectCheckIn": "Select check-in date",
+    "selectCheckOut": "Select check-out date",
+    "clearDates": "Clear dates",
+    "nightsCount": "{count, plural, one {# night} other {# nights}}",
+    "legendAvailable": "Available",
+    "legendBooked": "Booked",
+    "legendSelected": "Selected",
+    "liveCalendarSync": "Live Airbnb Calendar",
+    "icalPendingNotice": "Confirm live availability on Airbnb or message the host on WhatsApp.",
+    "inquireSelectedDates": "Inquire for Dates",
+    "selectedStayLabel": "Showing availability for"
   },
   "Biodiversity": {
     "backToHome": "Back to Guide",

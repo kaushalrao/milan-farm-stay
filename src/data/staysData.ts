@@ -22,6 +22,8 @@ export interface StayProperty {
   highlights: string[];
   amenities: StayAmenity[];
   airbnbUrl: string;
+  /** Optional Airbnb iCal (.ics) feed URL for live availability calendar sync. */
+  icalUrl?: string;
   coverImage: string;
   hostPhone: string;
   whatsappMessage: string;
@@ -63,6 +65,7 @@ export const STAYS_DATA: StayProperty[] = [
       { icon: "ph-car", label: "Free Private Parking" },
     ],
     airbnbUrl: "https://www.airbnb.co.in/rooms/1399674360395465147?adults=1&s=67&unique_share_id=352cc09a-0156-4deb-8259-1f0892bb04be",
+    icalUrl: "https://www.airbnb.co.in/calendar/ical/1399674360395465147.ics?t=4fef0b878f004ea0818217aab5c29460",
     coverImage: "/images/stays/hornbill-1.jpg",
     hostPhone: HOST_PHONE,
     whatsappMessage: "Hi Athula, I'd like to check availability for Milan Farm Stay - Grey Hornbill Retreat (2 BHK).",
@@ -98,6 +101,7 @@ export const STAYS_DATA: StayProperty[] = [
       { icon: "ph-car", label: "Ample Parking Space" },
     ],
     airbnbUrl: "https://www.airbnb.co.in/rooms/804934854034152061?adults=1&s=67&unique_share_id=cd01e66c-9b6c-428e-b964-c9401a2563f8",
+    icalUrl: "https://www.airbnb.co.in/calendar/ical/804934854034152061.ics?t=38861b84482c46ffb2b2b8579fc9eeda",
     coverImage: "/images/stays/serene-1.jpg",
     hostPhone: HOST_PHONE,
     whatsappMessage: "Hi Athula, I'd like to check availability for Milan Farm Stay - Serene Coffee Plantation Retreat (2 BHK).",
@@ -132,6 +136,7 @@ export const STAYS_DATA: StayProperty[] = [
       { icon: "ph-tree", label: "Surrounded by Nature" },
     ],
     airbnbUrl: "https://www.airbnb.co.in/rooms/1400719731118946743?adults=1&s=67&unique_share_id=16560c5c-7cfc-4238-a47d-25b73aee7296",
+    icalUrl: "https://www.airbnb.com/calendar/ical/1400719731118946743.ics?t=5fadc40d3dd241c1ad76e4dfcf13586b&locale=en-GB",
     coverImage: "/images/stays/villa4bhk-1.jpg",
     hostPhone: HOST_PHONE,
     whatsappMessage: "Hi Athula, I'd like to check availability for Milan Farm Stay - Grand Plantation Estate Villa (4 BHK).",

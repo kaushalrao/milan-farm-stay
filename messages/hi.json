@@ -1163,7 +1163,20 @@
     "exp3Desc": "रिमोट वर्क के लिए हाई-स्पीड वाई-फ़ाई और कारों के लिए विशाल सुरक्षित पार्किंग।",
     "exp4Title": "मालनाड का प्रमुख केंद्र",
     "exp4Desc": "मुडिगेरे के पास स्थित, जहां से मुल्लायनगिरी, चारमाडी घाट और देवरामने आसानी से पहुंचा जा सकता है।",
-    "callHost": "होस्ट को कॉल करें"
+    "callHost": "होस्ट को कॉल करें",
+    "availabilityTitle": "उपलब्धता कैलेंडर",
+    "availabilitySubtitle": "उपलब्धता जांचने के लिए चेक-इन और चेक-आउट की तारीखें चुनें।",
+    "selectCheckIn": "चेक-इन तारीख चुनें",
+    "selectCheckOut": "चेक-आउट तारीख चुनें",
+    "clearDates": "तारीखें साफ़ करें",
+    "nightsCount": "{count, plural, one {# रात} other {# रातें}}",
+    "legendAvailable": "उपलब्ध",
+    "legendBooked": "बुक किया हुआ",
+    "legendSelected": "चयनित",
+    "liveCalendarSync": "लाइव एयरबीएनबी कैलेंडर",
+    "icalPendingNotice": "एयरबीएनबी पर लाइव उपलब्धता जांचें या व्हाट्सएप पर होस्ट से पूछें।",
+    "inquireSelectedDates": "तारीखों के लिए पूछें",
+    "selectedStayLabel": "उपलब्धता दिखाई जा रही है:"
   },
   "Biodiversity": {
     "backToHome": "गाइड पर वापस जाएं",
